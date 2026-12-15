@@ -1,0 +1,6 @@
+#destinations .xiangshan-card{grid-column:1/-1;min-height:clamp(182px,28vw,335px);aspect-ratio:auto;background:#321814}
+#destinations .xiangshan-card img{object-position:center 44%}
+#destinations .xiangshan-card .card-copy{padding:clamp(15px,3.4vw,38px)}
+#destinations .xiangshan-card .card-copy h3{font-size:clamp(1.5rem,3.3vw,3.15rem);color:#fff4dc}
+#destinations .xiangshan-card .card-copy p{color:#ffe1a7}
+#destinations .xiangshan-card .card-copy span{font-size:clamp(.78rem,1.18vw,1.05rem);color:#fff1dd}

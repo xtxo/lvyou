@@ -91,10 +91,21 @@
       const k=e.pointerType==='touch'?.006:.0035;
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       yaw-=dx*k;pitch=clamp(pitch+dy*k,-1.1,1.1);
+      if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>8)drag.moved=true;
       drag.x=e.clientX;drag.y=e.clientY;
     }
-    stage.addEventListener('pointerdown',e=>{if(drag||e.button!==0)return;stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
+    stage.addEventListener('pointerdown',e=>{if(drag||e.button!==0)return;stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false}});
     stage.addEventListener('pointermove',dragView);
+    if(typeof data.tap==='function'){
+      const ray=new T.Raycaster(),point=new T.Vector2();
+      stage.addEventListener('pointerup',e=>{
+        if(drag?.id!==e.pointerId||drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>8)return;
+        const rect=stage.getBoundingClientRect();
+        point.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2);
+        ray.setFromCamera(point,cam);data.tap(ray);
+      });
+    }
+    addEventListener('lvyou:wish-open',clearWalk);
     for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null});
     function joystick(e){
       if(e.pointerId!==stickId)return;
@@ -110,7 +121,7 @@
     const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
     const has=(...v)=>v.some(k=>keys.has(k))?1:0;
     addEventListener('keydown',e=>{
-      if(e.altKey||e.metaKey||e.ctrlKey||e.target?.closest?.('input,textarea,select'))return;
+      if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('#wish-dialog[open]')||e.target?.closest?.('input,textarea,select'))return;
       if(movement.includes(e.code)){e.preventDefault();keys.add(e.code)}
       if(e.code==='Escape'&&!document.querySelector('#lv-flight'))detail.hidden=true;
     });

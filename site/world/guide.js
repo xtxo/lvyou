@@ -19,7 +19,7 @@
   const openTime=()=>{
     if(timeDialog.open)return;
     const seen=window.lvTime?.visited()||[];
-    $('#time-passport').textContent='本次旅程 · 已到 '+seen.length+' / 3 站';
+    $('#time-passport').textContent='本次旅程 · 已到 '+seen.length+' / '+(window.lvTime?.sites.length||0)+' 站';
     timeDialog.querySelectorAll('.timeline a').forEach(a=>a.classList.toggle('stamped',seen.includes(a.dataset.era)));
     timeDialog.showModal();
   };

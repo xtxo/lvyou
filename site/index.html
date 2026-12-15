@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070e1b">
 <title>网上旅游 LVYOU.APP｜去任何地方，去任何时候</title>
-<meta name="description" content="网上旅游 LVYOU.APP。转动 3D 地球。一步走进《红楼梦》的大观园，回家过一个千禧年春节，或去 2186 年看第一班鲸舟。">
+<meta name="description" content="网上旅游 LVYOU.APP。转动 3D 地球。在香山挂一张红签，一步走进《红楼梦》的大观园，回家过一个千禧年春节，或去 2186 年看第一班鲸舟。">
 <link rel="icon" href="./assets/mark.svg">
 <link rel="canonical" href="https://lvyou.app/">
 <script>(()=>{function forwardLegacy(){const old=location.hash;const known=/^#work\/(nanning|yuanmingyuan)$/.exec(old);if(known){location.replace("./world/?site="+known[1]);return}if(old.startsWith("#view/"))history.replaceState(null,"","#destinations")}forwardLegacy();addEventListener("hashchange",forwardLegacy)})();</script>
@@ -14,12 +14,13 @@
 <!-- flight:start -->
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
 <link rel="stylesheet" href="./assets/cloud-flight-v4.css">
-<script defer src="./assets/time-stops.js"></script>
+<script defer src="./assets/time-stops.js?v=xiangshan1"></script>
 <script defer src="./assets/cloud-flight-v4.js"></script>
 <!-- flight:end -->
 <script defer src="./assets/home-globe-v1.js?v=era-1"></script>
 <script defer src="./assets/home-v1.js?v=era-1"></script>
 <script defer src="./assets/community-works.js"></script>
+<link rel="stylesheet" href="./assets/xiangshan-feature.css">
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0">
@@ -113,6 +114,11 @@
 <section id="destinations" class="dest" aria-labelledby="stops">
   <div class="dest-top"><h2 id="stops">今天去哪里？</h2><a href="./world/?view=map" id="map-link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 6 12 12 12h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>打开全景地图</span></a></div>
   <div class="cards">
+    <a href="./era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.4">
+      <img src="./assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy">
+      <div class="card-copy"><p>北京西山 · 新景点</p><h3>香山 · 红叶有信</h3><span>走进深秋，在树上挂一张许愿红签</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
     <a href="./world/?site=nanning" class="card" data-place="nanning" data-lat="22.82" data-lon="108.32" data-side="-0.8" data-row="1.94">
       <img src="./assets/featured-nanning-home.webp" alt="南宁总部基地夜色" width="900" height="560" loading="lazy">
       <div class="card-copy"><p>广西 · 城市游戏</p><h3>网上南宁</h3><span>沿邕江穿过灯火里的城市</span></div>

@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#102b35">
 <title>旅行基地 · 网上旅游 LVYOU.APP</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="./world.css?v=base-1">
+<link rel="stylesheet" href="./world.css?v=xiangshan1">
 <!-- flight:start -->
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
 <link rel="stylesheet" href="../assets/cloud-flight-v4.css">
-<script defer src="../assets/time-stops.js"></script>
+<script defer src="../assets/time-stops.js?v=xiangshan1"></script>
 <script defer src="../assets/cloud-flight-v4.js"></script>
 <!-- flight:end -->
-<script defer src="./guide.js?v=base-1"></script>
+<script defer src="./guide.js?v=xiangshan1"></script>
 </head>
 <body>
 <header>
@@ -47,13 +47,14 @@
 </main>
 <dialog id="time-dialog" aria-labelledby="time-title">
   <button id="time-close" type="button" aria-label="关闭时空站">×</button>
-  <header class="time-heading"><p>网上旅游 / LVYOU.APP　·　时空站 01</p><h2 id="time-title">下一站，不一定是今天</h2><p>选一扇门。它通向书里、旧日家中，或尚未到来的天空。</p></header>
+  <header class="time-heading"><p>网上旅游 / LVYOU.APP　·　时空站 01</p><h2 id="time-title">下一站，不一定是今天</h2><p>选一扇门。它通向北京西山、书里、旧日家中，或尚未到来的天空。</p></header>
   <div class="timeline">
+    <a href="../era/?site=xiangshan" data-era="xiangshan"><img src="../assets/era-xiangshan.webp" alt="" loading="lazy" width="960" height="540"><span><small>北京西山 · 深秋</small><strong>香山 · 许愿树</strong></span><i aria-hidden="true">↗</i></a>
     <a href="../era/?site=garden" data-era="garden"><img src="../assets/era-garden.webp" alt="" loading="lazy" width="960" height="540"><span><small>书中 · 红楼梦</small><strong>大观园</strong></span><i aria-hidden="true">↗</i></a>
     <a href="../era/?site=spring" data-era="spring"><img src="../assets/era-spring.webp" alt="" loading="lazy" width="960" height="540"><span><small>约 2000 年代</small><strong>千禧年春节</strong></span><i aria-hidden="true">↗</i></a>
     <a href="../era/?site=future" data-era="future"><img src="../assets/era-future.webp" alt="" loading="lazy" width="960" height="540"><span><small>公元 2186 年</small><strong>云海天港</strong></span><i aria-hidden="true">↗</i></a>
   </div>
-  <div class="time-bottom"><button id="time-random" data-random type="button">随机一站 <span aria-hidden="true">↝</span></button><p id="time-passport">本次旅程 · 已到 0 / 3 站</p></div>
+  <div class="time-bottom"><button id="time-random" data-random type="button">随机一站 <span aria-hidden="true">↝</span></button><p id="time-passport">本次旅程 · 已到 0 / 4 站</p></div>
 </dialog>
 <dialog id="story" aria-labelledby="name">
 <button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>

@@ -1,0 +1,38 @@
+body[data-era=xiangshan]{--glass:#2e211ee8;--line:#f7d9a251;--accent:#ffe0a4}
+body[data-era=xiangshan] #tag #title{color:#fff3d9;text-shadow:0 3px 26px #2e1510,0 2px 4px #35231f}
+body[data-era=xiangshan] .shade{background:linear-gradient(#2c140a9c,transparent 27%,transparent 62%,#24140fe0),linear-gradient(105deg,#41261a5c,transparent 37%)}
+.wish-dock{position:fixed;z-index:4;right:var(--pad);bottom:calc(112px + env(safe-area-inset-bottom))}
+.wish-dock button{display:flex;align-items:center;gap:11px;padding:8px 13px 8px 8px;min-height:49px;border:1px solid #edc07a99;border-radius:15px;background:#3d211cea;color:#fff4dc;box-shadow:0 7px 25px #27120d55;text-align:left}
+.wish-dock button:hover{background:#632820}
+.wish-dock strong,.wish-dock small{display:block;line-height:1.25}
+.wish-dock small{font-size:.67rem;color:#f4cb93;margin-top:3px}
+.wish-seal{display:grid;place-items:center;width:31px;height:31px;background:#a43129;color:#fff1d7;border:1px solid #efae7990;border-radius:8px;font:800 18px/1 serif}
+.wish-dialog{color:#281512;background:#f6ead5;border:1px solid #fef1d7;border-radius:21px;padding:0;width:min(520px,calc(100% - 26px));max-height:min(90dvh,820px);box-shadow:0 22px 85px #16090494;overflow:auto;overscroll-behavior:contain}
+.wish-dialog::backdrop{background:#2a140fac;backdrop-filter:blur(6px)}
+.wish-sheet{position:relative;padding:clamp(17px,4.5vw,33px);background:radial-gradient(ellipse at 93% 0%,#eeae8890 0,transparent 49%),#f7ecd7}
+.wish-close{position:absolute;right:13px;top:13px;background:#582a1c13;color:#54231a;width:42px;height:42px;border-radius:50%;font-size:25px}
+.wish-kicker{color:#872d25;font-size:.74rem;letter-spacing:.13em;font-weight:800;margin:0 45px 8px 0}
+.wish-sheet h2{font:800 clamp(1.65rem,6vw,2.45rem)/1.17 'Noto Serif CJK SC','Songti SC',SimSun,serif;letter-spacing:.025em;margin:0 30px 8px 0;color:#531e18}
+.wish-intro{margin:0 0 15px;color:#68483a;font-size:.88rem}
+.wish-form fieldset{margin:0;padding:0;border:0}
+.wish-form legend,.wish-own{font-weight:780;font-size:.88rem;color:#4d281d;margin:0 0 7px}
+.wish-picks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.wish-picks button{min-height:42px;background:#fffbf18c;border:1px solid #ad725455;color:#661f18;border-radius:8px;padding:5px;font-size:.84rem;font-weight:640}
+.wish-picks button[aria-pressed=true]{background:#8e3027;border-color:#8e3027;color:#fffaeb}
+.wish-own{margin-top:13px;display:flex;justify-content:space-between}
+.wish-own small{font-weight:500;color:#815a49}
+#wish-text{font:inherit;font-size:16px;min-height:56px;display:block;width:100%;resize:vertical;background:#fffaf2;border:1px solid #a56a5580;color:#371914;border-radius:8px;padding:7px 10px}
+#wish-rules{color:#745243;margin:6px 0 12px;font-size:.76rem}
+.wish-submit{color:#fff4df;background:#842a22;min-height:44px;width:100%;border-radius:9px;font-weight:780}
+.wish-submit:disabled{opacity:.65;cursor:wait}
+.wish-status{color:#6b241c;font-weight:670;font-size:.84rem;margin:7px 0;min-height:1.24em}
+.wish-public{border-top:1px solid #a9654850;padding-top:8px;font-size:.81rem}
+.wish-public p{margin:0;color:#5a291f}.wish-total{margin-left:9px;color:#81513e}
+.wish-public ul{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:5px 0;padding:0}
+.wish-public li{border-radius:4px;background:#a2352220;padding:3px 7px;overflow-wrap:anywhere;max-width:100%}
+.wish-about{font-size:.77rem;color:#6b4939}.wish-about summary{cursor:pointer}.wish-about p{margin:5px 0 0}.wish-about a{text-decoration:underline;font-weight:750}
+.wish-toast{z-index:8;position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#662820;color:#fff6e4;border:1px solid #eeb47f;border-radius:12px;padding:11px 14px;box-shadow:0 8px 26px #3317095e;max-width:90%;width:max-content;font-weight:750;pointer-events:none}
+.wish-dialog :focus-visible{outline:2px solid #972c24;outline-offset:2px}
+@media(max-width:580px){.wish-dock{bottom:calc(112px + env(safe-area-inset-bottom));right:13px}.wish-dock button{padding:6px 9px 6px 6px}.wish-toast{bottom:calc(177px + env(safe-area-inset-bottom))}}
+@media(max-height:540px) and (orientation:landscape){.wish-dock{right:16px;bottom:90px}.wish-dialog{max-height:90dvh}}
+@media(max-width:580px){body[data-era=xiangshan] #markers .scene-pin:first-child{display:none}}
