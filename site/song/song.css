@@ -115,3 +115,4 @@ body:not(.ready) :is(#stick,#overview,.tip),.ready #loading,.fallback #loading{d
   .credit span{font-size:9px}
   .journey{padding-bottom:calc(9px + env(safe-area-inset-bottom))}
 }
+#song-pass-number{position:absolute;right:var(--pad,18px);top:68px;z-index:2;margin:0;color:#fff0c8;text-shadow:0 1px 6px #3c3222;pointer-events:none}

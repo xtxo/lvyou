@@ -1,0 +1,37 @@
+.lv-pass-dialog{box-sizing:border-box;color:#1c343b;background:#fbf5e9;border:1px solid #d0c5ad;border-radius:21px;padding:0;width:min(92vw,526px);max-height:min(83dvh,700px);overflow:auto;box-shadow:0 30px 95px #142b3890;font:15px/1.55 system-ui,-apple-system,sans-serif;scrollbar-color:#947f656d #fcf6ea}
+.lv-pass-dialog::backdrop{background:#0d2432ac;backdrop-filter:blur(6px)}
+.lv-pass-dialog .lv-pass-shell{padding:clamp(17px,5vw,32px);position:relative;min-width:0}
+.lv-pass-dialog .lv-pass-head{display:block;position:relative;inset:auto;pointer-events:auto;background:none;padding:0;width:auto;max-width:none}
+.lv-pass-dialog h2{font:650 clamp(31px,7vw,49px)/1.0 'Noto Serif CJK SC','Songti SC','SimSun',serif;margin:.12em 0 .2em;letter-spacing:.05em;color:#213a3d}
+.lv-pass-eyebrow{font-size:10px;letter-spacing:.13em;font-weight:750;margin:0;color:#6b644f}
+.lv-pass-x{position:absolute;right:-4px;top:-6px;background:none;color:#263f43;border:1px solid #d0c2a9;border-radius:100%;width:40px;height:40px;font-size:26px;line-height:1;cursor:pointer}
+.lv-pass-summary{margin:12px 0 16px;color:#53615b}
+.lv-pass-stamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.lv-pass-stamp{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:76px;flex-direction:column;border:1px dashed #a59e87;border-radius:14px;color:#676857}
+.lv-pass-stamp b{font:650 24px/1 'Songti SC','Noto Serif CJK SC',serif}
+.lv-pass-stamp.collected{background:#f2e3cf;border:1px solid #ae8b59;color:#634824}
+.lv-pass-visit{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;gap:3px 10px;padding:7px 0 8px;border-bottom:1px solid #e2d8c5}
+.lv-pass-visit a,.lv-pass-foot a{color:#154b52;text-decoration:underline;text-underline-offset:.19em}
+.lv-pass-visit a{font-weight:660;min-width:0}
+.lv-pass-visit small{color:#596056;font-size:12px}
+.lv-pass-visit .lv-pass-total{grid-column:2;font-size:11px}
+.lv-pass-foot{position:static;background:none;color:#64716a;font:12px/1.55 system-ui,-apple-system,sans-serif}
+.lv-pass-foot p{margin:7px 0}
+.lv-pass-pref{min-height:42px;display:flex;align-items:center;gap:8px;color:#2a3e40;margin-top:14px}
+.lv-pass-pref input{width:17px;height:17px;accent-color:#295860}
+.lv-pass-toast{z-index:1800;position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);border-radius:99px;padding:10px 17px;color:#fff5dc;background:#203d43f0;box-shadow:0 8px 30px #0b22384a;font:650 13px/1.2 system-ui,sans-serif;text-align:center;box-sizing:border-box;width:max-content;max-width:90vw;pointer-events:none}
+[data-lv-number]{font:550 12px/1.28 system-ui,sans-serif;color:#f3dfb7;letter-spacing:.045em}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.lv-pass-dialog,.lv-pass-toast{scroll-behavior:auto;animation:none;transition:none}}
+.lv-pass-stamp b{border:3px double currentColor;border-radius:50%;padding:9px 10px;font-size:23px;filter:contrast(.91);transform:rotate(-9deg)}
+.lv-pass-stamp:nth-child(1).collected{color:#8f392c;border-color:#c59e84}
+.lv-pass-stamp:nth-child(2).collected{color:#396248;border-color:#95b299}
+.lv-pass-stamp:nth-child(2) b{transform:rotate(7deg)}
+.lv-pass-stamp:nth-child(3).collected{color:#365572;border-color:#a2aec1}
+.lv-pass-stamp:nth-child(3) b{transform:rotate(-5deg)}
+.lv-pass-visit a{display:block;text-align:left;justify-self:start}
+.lv-pass-wipe{margin:4px 0 4px 8px;padding:3px 9px;min-height:32px;border-radius:8px;background:#efe5d2;border:1px solid #c8b99f;color:#6b493b;font:600 12px/1.3 system-ui,sans-serif;cursor:pointer}
+.lv-pass-confirm-box{display:block;margin-top:8px;padding:7px;border:1px solid #cabc9b;border-radius:9px}.lv-pass-confirm-box[hidden]{display:none}
+.lv-pass-postcard{display:block;margin:-4px 0 10px auto;min-height:39px;border:1px solid #929c74;border-radius:99px;padding:0 14px;background:#e2e8d2;color:#2f5247;font:690 13px/1 system-ui,sans-serif;cursor:pointer}
+.lv-pass-date{grid-column:1;color:#6e6a5d;font-size:11px}
+.lv-pass-total{grid-column:2;justify-self:end}

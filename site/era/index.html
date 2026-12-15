@@ -12,6 +12,8 @@
 <script defer src="../assets/time-stops.js?v=spring2000real1"></script>
 <script defer src="../assets/cloud-flight-v4.js"></script>
 <script defer src="./scene-loader.js?v=spring2000family1"></script>
+<link rel="stylesheet" href="../assets/travel-passport.css?v=1">
+<script defer src="../assets/travel-passport.js?v=3"></script>
 </head>
 <body>
 <main>
@@ -20,9 +22,9 @@
 <div class="shade" aria-hidden="true"></div>
 <header>
 <a class="brand" href="../"><img src="../assets/mark.svg" alt=""><span>网上旅游 <small>LVYOU.APP</small></span></a>
-<nav aria-label="漫游导航"><button data-random aria-label="再抽随机一站"><span aria-hidden="true">↝</span> 随机一站</button><a href="../world/?view=map" id="atlas">返回基地</a></nav>
+<nav aria-label="漫游导航"><button type="button" data-lv-passport>护照</button><button data-random aria-label="再抽随机一站"><span aria-hidden="true">↝</span> 随机一站</button><a href="../world/?return=time" id="atlas">返回基地</a></nav>
 </header>
-<div id="tag" aria-live="off"><p id="eyebrow"></p><h1 id="title">时空漫游</h1><p id="subtitle"></p></div>
+<div id="tag" aria-live="off"><p id="eyebrow"></p><h1 id="title">时空漫游</h1><p id="subtitle"></p><p data-lv-number="active" hidden></p></div>
 <div id="loading" role="status">正在打开时空舱门…</div>
 <section id="lift-ui" hidden aria-label="铁塔观光电梯">
   <div><span aria-hidden="true">↑</span><strong id="lift-label">观光电梯</strong><small aria-hidden="true">ASCENSEUR</small></div>

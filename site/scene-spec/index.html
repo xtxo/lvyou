@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>场景接入规范 · LVYOU.APP</title><link rel="icon" href="../assets/mark.svg">
+<style>:root{color:#223e42;background:#f6efe2;font:16px/1.65 system-ui,sans-serif}body{margin:0;padding:26px}main{max-width:750px;margin:0 auto;padding:18px 0 48px}h1,h2{font-family:'Songti SC','Noto Serif CJK SC',serif;color:#254549;line-height:1.2}h1{font-size:clamp(2.3rem,8vw,4.2rem);margin:.24em 0}h2{margin:1.6em 0 .6em}a{color:#285c63;text-underline-offset:.2em}em{font-style:normal;font-weight:650}pre{overflow:auto;background:#233e43;color:#fff4db;border-radius:12px;padding:14px;font-size:13px}code{font-family:ui-monospace,monospace}.over{letter-spacing:.1em;text-transform:uppercase;color:#736744;font-size:.76rem}footer{margin:2.2em 0 0;border-top:1px solid #d0c3a7;padding:1em 0;color:#556660}p,li{max-width:59ch}</style>
+</head><body><main>
+<a href="../world/">← 返回旅行基地</a>
+<p class="over">LVYOU.APP / Scene Contract v1</p>
+<h1>场景接入规范</h1>
+<p>网上旅游欢迎任何时间、任何地方的原创场景。这里约定一个世界如何被找到、进入，并留下经得起解释的到访记录。</p>
+<h2>1. 提交一站</h2>
+<ul><li><em>稳定标识：</em>用小写英文、数字和短横线，例如 <code>moon-harbor</code>。一旦发布，不变更、不复用。</li><li><em>可访问入口：</em>提供 HTTPS 场景或作品原站、简短介绍、16:9 封面、素材授权和作者署名。注明适配设备及是否为实景、复原或原创想象。</li><li><em>走得进，也走得出：</em>加载失败时要有可用的图文说明；不强制声音；保留返回与键盘入口，支持减少动态效果。</li></ul>
+<p>可以先走<a href="../submit/">提交入口</a>或<a href="https://github.com/xtxo/lvyou/issues/new/choose">GitHub 共建入口</a>。场景须经人工检查，当前不自动执行投稿代码。</p>
+<p>创作者可复制 <a href="./example.scene.json">提交样例 JSON</a>，用 <a href="./scene.schema.json">JSON Schema</a> 校验。这是提交格式，不是可直接发布的写入接口。示例链接是占位地址。</p>
+<h2>2. 什么算到过</h2>
+<p>站内 3D 场景只在第一帧或可观看的降级内容就绪后登记；仅看全景地图、点击列表、悬停、预加载不计。像网上南宁和圆明园这样托管在外站的作品，只能显示 LVYOU.APP 里的到站，不代表在对方网站里的访问量。浏览器同一站重访不会重复编号。</p>
+<h2>3. 站内接入</h2>
+<p>为已审核且写入允许名单的站点接入统一护照。应从你的第一帧或降级就绪回调里调用，不由作者自行生成编号、榜单或伪造访问。</p>
+<pre><code>&lt;link rel="stylesheet" href="/assets/travel-passport.css"&gt;
+&lt;script defer src="/assets/travel-passport.js"&gt;&lt;/script&gt;
+
+// 场景已可以游览时调用；仅用于经过审核的 LVYOU.APP 站内页。
+window.lvPassport?.arrive('moon-harbor');</code></pre>
+<p>公开累计数可读取 <code>GET /api/visits</code>。写入仅限 LVYOU.APP 同源、已批准的站点，不开放给外站直接调用。无需登录；使用每站独立的随机浏览器护照，保护模式或主动关闭编号时不提交。初次领号需要本机存储和 Web Locks 来避免多个标签页重复发号。场景已加载时，断网、无法申领或关闭编号仍可继续漫游并保留有权限写入的本机足迹，但不伪造编号。清除本机记录不改变公开累计数。</p>
+<footer>编号从功能上线后开始，不回填历史流量，不等于实名人数。</footer>
+</main></body></html>

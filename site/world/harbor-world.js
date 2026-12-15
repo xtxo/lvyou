@@ -1,0 +1,437 @@
+import * as T from '../assets/three.module.min.js';
+import {moonGate,traveler,batch} from './island.js?v=harbor1';
+import {city,ruins} from './scenes.js';
+import {createTianmen} from './tianmen.js';
+import {timeGate} from './time-yard.js';
+import * as coast from './base-landscape.js?v=harbor1';
+import {buildBaseLandmarks} from './base-landmarks.js?v=harbor4';
+import {createBaseNetwork} from './base-network.js?v=harbor4';
+const $=s=>document.querySelector(s),V=(...xyz)=>new T.Vector3(...xyz);
+const Y=V(0,1,0), clamp=T.MathUtils.clamp, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const labels={post:'往返邮局',tide:'收潮亭',echo:'回声塔',time:'时空站'};
+const chapter={post:'邮局广场',tide:'西岸渡口',echo:'东岸灯塔',time:'时空站'};
+const movement=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
+
+export function createWorld({places,select,visit,initial,fallback,openTime,openLandmark,onReady,onArrive}){
+  const stage=$('#stage'),stick=$('#stick'),knob=$('#stick span'),story=$('#story'),timeDialog=$('#time-dialog'),stamp=$('#harbor-detail');
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(59,1,.10,690);
+  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});
+  renderer.outputColorSpace=T.SRGBColorSpace;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)'),coarse=matchMedia('(pointer:coarse)');
+  const pauseDynamic=()=>motion.matches||document.hidden;
+  scene.fog=new T.FogExp2('#c7d5ca',.0074);
+  scene.add(new T.HemisphereLight('#fcf2e0','#354e4c',1.5));
+  const sun=new T.DirectionalLight('#fff1d7',2.12);sun.position.set(-35,49,32);scene.add(sun);
+  const fill=new T.DirectionalLight('#bcdde4',.65);fill.position.set(24,11,-32);scene.add(fill);
+
+  const landmarks=buildBaseLandmarks(T,scene);
+  const updateKeepsakes=()=>{
+    const marks=window.lvPassport?.state().landmarks||{};
+    landmarks.setKeepsakes?.(Object.fromEntries(['post','tide','echo'].map(id=>[id,!!marks[id]])));
+    dirty=true;
+  };
+  const network=createBaseNetwork(landmarks,coast.BASE_LANDSCAPE_OBSTACLES||[]);
+  const sea=coast.buildBaseLandscape(T,scene,network);
+  const {hub,timeLanding,places:portals}=network;
+  const models=[],portalAnimations=[];
+  for(const p of portals){
+    if(p.id==='song'){portalAnimations.push(moonGate(scene,p));continue;}
+    if(p.id==='tianmen'){
+      const art=createTianmen(T);art.position.copy(p.end);scene.add(art);batch(art);continue;
+    }
+    const art=(p.id==='nanning'?city:ruins)();art.g.position.copy(p.end);art.g.rotation.y=p.yaw;scene.add(art.g);batch(art.g);models.push(art);
+  }
+  const markerSpecs=Object.entries(network.landmarks).map(([id,m])=>({
+    id,anchor:V(...m.anchor),point:V(...m.land),yaw:m.yaw,radius:m.radius,title:labels[id],kind:'landmark'
+  }));
+  const animateGate=timeGate(T,scene,network.time.x,network.time.z);
+  const waypoints=[...markerSpecs,
+    {id:'time',anchor:V(network.time.x,4.1,network.time.z),point:timeLanding,yaw:0,radius:4.8,title:labels.time,kind:'station'},
+    ...portals.map(p=>({...p,title:places[p.id].name,kind:'portal',radius:4.3}))];
+  const byId=new Map(waypoints.map(p=>[p.id,p]));
+  // Two permanent stone fingers mark real west/east paths. At the compass the
+  // same two station buttons use these anchors; later they use their buildings.
+  const forks=new Map(),forkGroup=new T.Group();scene.add(forkGroup);
+  const bronze=new T.MeshStandardMaterial({color:'#665b44',roughness:.76,metalness:.24});
+  const rock=new T.MeshStandardMaterial({color:'#8b8c7d',roughness:.89});
+  function forkPart(geometry,mat,x,y,z,rx=0,ry=0){
+    const m=new T.Mesh(geometry,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,0);forkGroup.add(m);return m;
+  }
+  for(const [id,side,shade,glint] of [['tide',-1,'#507d75','#c5d8a9'],['echo',1,'#9e5947','#ffd893']]){
+    const stone=new T.MeshStandardMaterial({color:shade,roughness:.78,emissive:shade,emissiveIntensity:.19});
+    const pts=[[1.42,5.11],[2.65,4.46],[3.82,3.57],[4.76,2.63],[5.44,2.28]].map(([x,z])=>V(x*side,.066,z));
+    const path=new T.CatmullRomCurve3(pts);
+    for(const [offset,mat] of [[-.078,bronze],[.078,stone]]){
+      const band=pts.map(p=>V(p.x+offset,p.y,p.z));
+      forkPart(new T.TubeGeometry(new T.CatmullRomCurve3(band),24,mat===stone?.038:.025,5),mat,0,0,0);
+    }
+    const tri=new T.Shape();tri.moveTo(0,.48);tri.lineTo(-.32,-.25);tri.lineTo(0,-.11);tri.lineTo(.32,-.25);tri.closePath();
+    const arrow=forkPart(new T.ShapeGeometry(tri),stone,5.53*side,.069,2.21,-Math.PI/2);
+    arrow.rotation.z=-side*1.06;
+    forkPart(new T.CylinderGeometry(.25,.34,.13,10),rock,3.35*side,.066,2.61);
+    forkPart(new T.CylinderGeometry(.045,.075,.73,7),bronze,3.35*side,.44,2.61);
+    forkPart(new T.BoxGeometry(.77,.38,.082),bronze,3.35*side,.87,2.61,-.13,-side*.32);
+    forkPart(new T.BoxGeometry(.72,.32,.048),stone,3.35*side,.87,2.646,-.13,-side*.32);
+    const spark=new T.MeshBasicMaterial({color:glint});
+    forkPart(new T.SphereGeometry(.047,7,5),spark,3.35*side,1.09,2.61);
+    const runners=[0,1].map(()=>forkPart(new T.SphereGeometry(.059,7,4),spark,0,.068,0));
+    forks.set(id,{anchor:V(3.35*side,1.58,2.61),ray:V(3.35*side,.75,2.61),path,runners});
+  }
+  // Stones light only on the chosen route (including the bends through bridges).
+  const trace=new T.InstancedMesh(new T.CircleGeometry(.112,9),
+    new T.MeshBasicMaterial({color:'#edce91',transparent:true,opacity:.83,depthWrite:false}),76);
+  trace.count=0;trace.frustumCulled=false;trace.renderOrder=1;scene.add(trace);
+  const traceMat=new T.Matrix4().makeRotationX(-Math.PI/2);
+  function traceRoute(points){
+    let from=pos.clone(),n=0,left=1.7;
+    for(const to of points){
+      const len=from.distanceTo(to);if(len<.02){from.copy(to);continue;}
+      for(;left<len&&n<76;left+=1.72){
+        const p=V().lerpVectors(from,to,left/len);
+        traceMat.setPosition(p.x,p.y+.091,p.z);trace.setMatrixAt(n++,traceMat);
+      }
+      left-=len;from.copy(to);if(n>=76)break;
+    }
+    trace.count=n;trace.instanceMatrix.needsUpdate=true;
+  }
+
+  const markers=$('#markers');
+  const svgNS='http://www.w3.org/2000/svg';
+  const lines=document.createElementNS(svgNS,'svg');lines.classList.add('harbor-leaders');lines.setAttribute('aria-hidden','true');markers.prepend(lines);
+  const leader=(d,on)=>{d.line.style.display=on?'':'none';};
+  for(const d of waypoints){
+    const marker=document.createElement('button');marker.type='button';marker.className='marker harbor-pin '+d.kind;
+    marker.dataset.pin=d.id;
+    const glyph=document.createElement('i');glyph.setAttribute('aria-hidden','true');glyph.textContent={post:'✉',tide:'≋',echo:'◉',time:'✧'}[d.id]||'◇';
+    marker.append(glyph,document.createTextNode(d.title));marker.hidden=true;
+    marker.onclick=()=>follow(d.id);markers.append(marker);d.pin=marker;
+    d.line=document.createElementNS(svgNS,'line');lines.append(d.line);leader(d,false);
+  }
+  const person=traveler(scene),pos=person.root.position;
+  const desired=V(),target=V(),smoothTarget=V(),center=V(),mapCamera=V(),oneRay=new T.Raycaster(),floor=new T.Plane(Y,0);
+  const dot=$('#you'),region=$('#harbor-region'),near=$('#harbor-near');
+  let yaw=0,tilt=0,wide=false,active=null,dirty=true,alive=true,last=0,time=0,walkAmount=0,raf=0,
+    width=0,height=0,top=78,bottom=125,queue=[],planned=null,drag,stickId,ready=false;
+  let justArrived=null,firstNear=null,lastWithin=null,peek=null;
+  const viewsByLandmark={
+    post:{eye:V(4.15,4.10,-.83),look:V(4.15,.29,-2.19)},
+    tide:{eye:V(-20.8,2.32,8.98),look:V(-24.66,.90,7.94)},
+    echo:{eye:V(21.45,2.50,1.26),look:V(23.4,1.48,1.86)},
+    keepsakes:{eye:V(4.26,2.14,.04),look:V(4.26,1.60,-3.02)}
+  };
+  function inspectKeepsakes(show){
+    if(peek!=='post'&&peek!=='keepsakes')return;
+    if(landmarks.keepsakeView){
+      const {eye,look}=landmarks.keepsakeView;viewsByLandmark.keepsakes={eye:V(...eye),look:V(...look)};
+    }
+    updateKeepsakes();
+    peek=show?'keepsakes':'post';
+    if(motion.matches)snap(1);
+    dirty=true;
+  }
+  function clearPeek(close=true){
+    if(peek===null)return;peek=null;document.body.classList.remove('harbor-inspect');
+    person.root.visible=true;if(close&&stamp?.open)stamp.close();dirty=true;
+  }
+  const keys=new Set(),joystick=new T.Vector2();
+  const tall=()=>width/height<.77;
+  const modal=()=>story.open||timeDialog.open||$('#lv-passport')?.open;
+  const pause=()=>{keys.clear();joystick.set(0,0);stickId=null;drag=null;knob.style.transform='';};
+  const views=()=>{pathUI();if(!queue.length)trace.count=0;};
+  const atFork=()=>!wide&&!peek&&!planned&&pos.distanceTo(hub)<8.1;
+  const snap=a=>{followCamera(a);updatePins();};
+  function pathUI(){
+    const foot=$('#harbor-route');
+    if(foot){
+      foot.hidden=!planned;
+      foot.textContent=planned?'前往 '+(byId.get(planned)?.title||'标记点'):'';
+    }
+  }
+  function refreshSize(){
+    width=Math.max(1,stage.clientWidth);height=Math.max(1,stage.clientHeight);
+    lines.setAttribute('viewBox','0 0 '+width+' '+height);
+    cam.aspect=width/height;cam.fov=tall()?63:clamp(65-cam.aspect*5,52,60);
+    cam.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(devicePixelRatio,coarse.matches?1.36:1.55,Math.sqrt((coarse.matches?790000:1610000)/(width*height))));
+    renderer.setSize(width,height,false);
+    top=Math.min(height*.3,$('nav').getBoundingClientRect().bottom+13);
+    bottom=Math.min(height*.28,Math.max(87,($('#tools').getBoundingClientRect().height||60)+27));
+    const [ax,bx,az,bz]=network.bounds;center.set((ax+bx)*.5,0,(az+bz)*.5);
+    const normal=tall()?V(0,.979,.205).normalize():V(0,.88,.48).normalize();
+    const right=Y.clone().cross(normal).normalize(),up=normal.clone().cross(right).normalize();
+    const fov=Math.tan(cam.fov*Math.PI/360);
+    const horiz=fov*cam.aspect*(tall()?.85:.88),vert=fov*(tall()?.73:.74);
+    let length=0;
+    for(const x of [ax,bx])for(const z of [az,bz]){
+      const t=V(x,0,z).sub(center);
+      length=Math.max(length,t.dot(normal)+Math.max(Math.abs(t.dot(right))/horiz,Math.abs(t.dot(up))/vert));
+    }
+    mapCamera.copy(center).addScaledVector(normal,length+8);dirty=true;
+  }
+  function followCamera(amount){
+    // A slightly wider lens inside the signpost keeps the three cubbies in
+    // frame on narrow phones without seeing the back of the outdoor sign.
+    const zoom=!wide&&peek==='keepsakes'?Math.min(1,cam.aspect*1.23):1;
+    if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
+    if(wide){desired.copy(mapCamera);target.copy(center);scene.fog.density=.00112;}
+    else if(peek){const m=viewsByLandmark[peek];desired.copy(m.eye);target.copy(m.look);if(tall())desired.y+=peek==='post'?1.17:peek==='keepsakes'?.06:.13;scene.fog.density=.00625;}
+    else {
+      const tallScreen=tall(),fromHub=pos.distanceTo(hub),intro=clamp(1-fromHub/19,0,1);
+      const back=(tallScreen?11.9:11.5)+intro*(tallScreen?6.1:5.4);
+      const rise=back*((tallScreen?.52:.49)+tilt*.52);
+      const tx=Math.sin(yaw),tz=Math.cos(yaw);
+      const corridor=clamp((3.4-Math.abs(pos.x))/1.4,0,1)*clamp((6.2-Math.abs(pos.z+7))/1.55,0,1);
+      let boom=T.MathUtils.lerp(back,2.9,corridor);
+      if(corridor>.42&&landmarks.blocked){
+        for(let d=.40;d<boom;d+=.18){
+          if(landmarks.blocked(pos.x+tx*d,pos.z+tz*d,.11)){boom=Math.max(.44,d-.23);break;}
+        }
+      }
+      const lift=T.MathUtils.lerp(rise,2.43,corridor);
+      const offset=T.MathUtils.lerp(1.4+intro*2.0,1.36,corridor);
+      desired.set(pos.x+tx*boom,lift+pos.y,pos.z+tz*boom);
+      target.set(pos.x-tx*offset,pos.y+T.MathUtils.lerp(2.5+intro*1.3-tilt*2.7,1.30,corridor),pos.z-tz*offset);
+      scene.fog.density=.00625;
+    }
+    cam.position.lerp(desired,amount);smoothTarget.lerp(target,amount);cam.lookAt(smoothTarget);cam.updateMatrixWorld();
+  }
+  function state(id,overhead=wide,record=true){
+    const wasWide=wide;active=id;wide=overhead;select(id,overhead);
+    if(record&&ready&&wasWide&&!wide)onArrive?.(id||'base');
+    if(dot)dot.hidden=!wide;if(near)near.hidden=wide||!firstNear;dirty=true;
+  }
+  function setPosition(at,heading=0){pos.copy(at);yaw=heading;tilt=0;person.person.rotation.y=yaw;snap(1);}
+  function enterAt(id){
+    const dest=byId.get(id);
+    clearPeek();pause();queue=[];planned=null;views();
+    if(dest&&dest.kind==='portal'){
+      wide=false;setPosition(dest.point,dest.yaw);state(id,false);if(ready)onArrive?.(id);return;
+    }
+    const p=id==='time'?byId.get('time'):null;
+    wide=false;setPosition(p?.point||hub,p?.yaw||0);state(null,false);if(ready&&!p)onArrive?.('base');
+  }
+  function showMap(record=true){
+    clearPeek();pause();planned=null;queue=[];views();
+    state(active,!wide,record);if(wide||motion.matches)snap(1);
+  }
+  function goTianmen(){const p=byId.get('tianmen');if(!p)return;enterAt(p.id);
+    const requested=V(0,0,p.end.z-3.38);const to=network.nearest(requested).point;
+    if(network.canWalk(to.x,to.z))walkTo(to,p.id,false);
+  }
+  const motionLabel=id=>id==='tianmen'?'天门栈桥':places[id]?.name||chapter[id]||'潮汐驿港';
+  function presentation(id){
+    const d=byId.get(id);if(!d)return;
+    if(d.kind==='landmark'){
+      if(Number.isFinite(d.yaw))yaw=d.yaw;
+      landmarks.trigger?.(id,time);
+      if(viewsByLandmark[id]){
+        peek=id;person.root.visible=false;document.body.classList.add('harbor-inspect');
+        if(motion.matches)snap(1);
+      }
+      window.lvPassport?.discover(id,true);
+      openLandmark?.(id);
+    }else if(d.kind==='station')openTime?.();
+    else if(id==='song')visit('song');
+    else {onArrive?.(id);visit(id);}
+    dirty=true;
+  }
+  function walkTo(raw,id,inspect=true){
+    const to=network.nearest(raw).point;
+    const path=network.itinerary(pos,to);
+    if(!path.length&&pos.distanceTo(to)>.5)return false;
+    queue=path.map(p=>p.clone());planned=id;justArrived=inspect?id:null;
+    if(id&&['tide','echo','post','time'].includes(id))traceRoute(queue);else trace.count=0;views();
+    if(!queue.length){if(justArrived){const next=justArrived;justArrived=null;presentation(next);}planned=null;views();}
+    dirty=true;return true;
+  }
+  function follow(id){
+    const d=byId.get(id);if(!d)return;
+    if(peek&&peek!==id)clearPeek();
+    if(wide){ // the map is an optional direct access path, not a compulsory shortcut
+      showMap(d.kind!=='portal');
+      if(d.kind==='portal'){enterAt(id);presentation(id);return;}
+      setPosition(d.point,d.yaw||0);state(null,false);presentation(id);return;
+    }
+    if(pos.distanceTo(d.point)<(d.kind==='landmark'?3.8:3.2)){presentation(id);return;}
+    if(!walkTo(d.point,id))return;
+    const direction=d.point.clone().sub(pos);
+    if(direction.lengthSq()>4)yaw+=wrap(Math.atan2(-direction.x,-direction.z)-yaw)*.45;
+  }
+  function scanRegion(){
+    let candidate=null,dist=8;
+    for(const d of waypoints){
+      const r=pos.distanceTo(d.point);
+      if(r<Math.min(dist,d.kind==='portal'?5.0:5.8)){candidate=d;dist=r;}
+    }
+    if(candidate?.id!==firstNear){
+      firstNear=candidate?.id||null;
+      if(near){near.hidden=!candidate||wide;near.textContent=candidate?(candidate.kind==='landmark'?'看看':'进入')+' '+candidate.title:'';}
+
+    }
+    const district=firstNear?motionLabel(firstNear):pos.z< -17?'北岛栈桥':pos.x< -9?'西岸风廊':pos.x>9?'东岸石径':pos.z>4?'南岸 · 抵达':'潮汐广场';
+    if(region&&region.textContent!==district)region.textContent=district;
+    const id=candidate?.kind==='portal'?candidate.id:null;
+    if(!wide&&active!==id)state(id,false);
+    const qualifying=!wide&&id&&dist<3.3?id:null;
+    if(qualifying!==lastWithin){lastWithin=qualifying;if(qualifying&&ready)onArrive?.(qualifying);}
+  }
+  function project(p){const n=p.clone().project(cam);return {x:(n.x+1)*width*.5,y:(1-n.y)*height*.5,z:n.z}}
+  function updatePins(){
+    if(wide&&dot){
+      const q=project(pos);const x=clamp(q.x,16,width-16),y=clamp(q.y,top+15,height-bottom);
+      dot.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-50%)';
+    }
+    const used=[],fork=atFork();
+    if(!wide){const j=stick.getBoundingClientRect();if(j.width&&j.height)used.push({x:j.x+j.width/2,y:j.y+j.height/2,half:j.width/2+6,vertical:j.height/2+24});}
+    if(wide){const q=project(pos);used.push({x:clamp(q.x,16,width-16),y:clamp(q.y,top+15,height-bottom),half:13});}
+    const priority=(p)=>pos.distanceTo(p.point)-(p.id===planned?25:0)-(p.id==='post'?4:0);
+    const sorted=waypoints.slice().sort((a,b)=>priority(a)-priority(b));
+    for(const p of sorted){
+      const shortcut=fork?forks.get(p.id):null;
+      p.pin.classList.toggle('fork-pin',!!shortcut);
+      const {x,y,z}=project(shortcut?.anchor||p.anchor),range=pos.distanceTo(p.point);leader(p,false);
+      if(peek||z<-.7||z>1||x<0||x>width||y<top-12||y>height-bottom+17||(!wide&&!shortcut&&range>52)){p.pin.hidden=true;continue;}
+      const half=width<=560?44:width<=1024?48:58,py=clamp(y-10,top+15,height-bottom-15);
+      let chosen=null,score=Infinity;
+      const mx=wide?180:42, my=wide?120:40,sx=wide?18:21,sy=wide?12:20;
+      for(let dy=-my;dy<=my;dy+=sy)for(let dx=-mx;dx<=mx;dx+=sx){
+        const xx=clamp(x+dx,half+2,width-half-2),yy=clamp(py+dy,top+13,height-bottom-15);
+        const d=(yy-py)**2+(xx-x)**2*.92;
+        if(d>=score||used.some(q=>Math.abs(q.x-xx)<half+q.half+3&&Math.abs(q.y-yy)<(q.vertical||(wide?40:35))))continue;
+        chosen={x:xx,y:yy,half};score=d;
+      }
+      if(!chosen){p.pin.hidden=true;continue;}
+      used.push(chosen);p.pin.hidden=false;
+      p.pin.style.transform='translate('+Math.round(chosen.x)+'px,'+Math.round(chosen.y)+'px) translate(-50%,-50%)';
+      if((wide||shortcut)&&Math.hypot(chosen.x-x,chosen.y-y)>(shortcut?11:17)){
+        p.line.setAttribute('x1',x);p.line.setAttribute('y1',y);
+        p.line.setAttribute('x2',chosen.x);p.line.setAttribute('y2',chosen.y);leader(p,true);
+      }
+    }
+  }
+  function move(dt){
+    let dx=joystick.x+(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0);
+    let dz=joystick.y+(keys.has('ArrowDown')||keys.has('KeyS')?1:0)-(keys.has('ArrowUp')||keys.has('KeyW')?1:0);
+    const dir=V(dx,0,dz).applyAxisAngle(Y,yaw);
+    const manual=dir.lengthSq()>.005;
+    if(manual&&peek)clearPeek();
+    if(manual&&queue.length){queue=[];planned=null;justArrived=null;views();}
+    const destination=queue[0];
+    if(destination)dir.copy(destination).sub(pos);
+    const mag=dir.length(),speed=dt*(destination?7.8:6.2)*(destination?1:Math.min(mag,1));
+    let moving=false;
+    if(mag>.001){
+      const raw=pos.clone().addScaledVector(dir,Math.min(speed,mag)/mag);
+      const next=network.step(pos,raw);
+      if(next.distanceToSquared(pos)>.000003){
+        const angle=Math.atan2(-dir.x,-dir.z);
+        const personYaw=person.person.rotation.y;
+        person.person.rotation.y+=wrap(angle-personYaw)*Math.min(1,dt*15);
+        pos.copy(next);moving=true;
+      }else if(destination){queue=[];planned=null;justArrived=null;views();}
+    }
+    if(destination&&pos.distanceTo(destination)<.065){
+      queue.shift();
+      if(!queue.length){
+        const id=justArrived;justArrived=null;planned=null;views();
+        if(id)presentation(id);
+      }
+    }
+    person.animate(time,walkAmount=clamp(walkAmount+(moving?dt*10:-dt*13),0,1));
+    scanRegion();
+  }
+  function click(x,y){
+    const rect=stage.getBoundingClientRect();
+    oneRay.setFromCamera(new T.Vector2((x-rect.x)/width*2-1,1-(y-rect.y)/height*2),cam);
+    let hit=null,dist=Infinity;
+    for(const d of waypoints){
+      const v=oneRay.ray.intersectSphere(new T.Sphere(d.anchor.clone().add(V(0,-1.1,0)),d.radius*.66),V());
+      if(v&&v.distanceTo(cam.position)<dist){dist=v.distanceTo(cam.position);hit=d.id;}
+    }
+    if(atFork())for(const [id,f] of forks){
+      const v=oneRay.ray.intersectSphere(new T.Sphere(f.ray,.52),V());
+      if(v&&v.distanceTo(cam.position)<dist){dist=v.distanceTo(cam.position);hit=id;}
+    }
+    if(hit){follow(hit);return;}
+    const pt=oneRay.ray.intersectPlane(floor,V());if(!pt)return;
+    const to=network.nearest(pt);
+    if(pt.distanceTo(to.point)>1.55)return;
+    if(wide)showMap();
+    walkTo(to.point,null,false);
+  }
+  function frame(now){
+    if(!alive)return;
+    raf=requestAnimationFrame(frame);
+    if(document.hidden||(ready&&modal())){last=now;return;}
+    if(now-last<(coarse.matches?34:24)&&!dirty)return;
+    const dt=Math.min(.09,((now-last)||16)*.001);last=now;
+    if(!dirty&&pauseDynamic()&&!queue.length&&!keys.size&&stickId==null)return;
+    dirty=false;
+    if(!motion.matches)time+=dt;
+    if(!wide)move(dt);
+    followCamera(motion.matches?1:1-Math.exp(-dt*9));
+    updatePins();
+    try{
+      if(typeof sea==='function')sea(time,cam,motion.matches);else sea?.update?.(time,cam,motion.matches);
+      for(const m of models)m.tick(time);
+      for(const f of portalAnimations)f(time);
+      animateGate(time);
+      landmarks.update?.(time,dt,motion.matches);
+      for(const {path,runners} of forks.values())for(const [i,r] of runners.entries()){
+        r.visible=!motion.matches&&!wide&&!peek&&pos.distanceTo(hub)<11;
+        if(r.visible){r.position.copy(path.getPoint((time*.50+i*.20)%1));r.position.y+=.025;}
+      }
+      renderer.render(scene,cam);
+      if(typeof window.lvHarborFrame==='function'){
+        const f=window.lvHarborFrame;window.lvHarborFrame=null;
+        try{f({x:pos.x,z:pos.z,yaw,map:wide,scene:active,peek,keepsakes:landmarks.visibleKeepsakes?.(),route:planned,trace:trace.count,eye:cam.position.toArray()});}catch{}
+      }
+      if(!ready){ready=true;onReady?.();if(!wide)onArrive?.(initial||'base');}
+    }catch(e){console.warn('驿港暂未打开',e);alive=false;cancelAnimationFrame(raf);pause();fallback();}
+  }
+
+  function changed(e){
+    if(e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select')||modal())return;
+    if(movement.has(e.code)){e.preventDefault();if(wide)showMap();keys.add(e.code);dirty=true;}
+    if(e.repeat)return;
+    if(e.code==='KeyM')showMap();
+    if(e.code==='Escape'&&wide)showMap();
+    else if(e.code==='Escape'&&peek)clearPeek();
+    if(e.code==='KeyE'&&firstNear&&!wide)follow(firstNear);
+  }
+  window.addEventListener('keydown',changed);
+  window.addEventListener('keyup',e=>keys.delete(e.code));
+  window.addEventListener('blur',pause);
+  window.addEventListener('resize',refreshSize);
+  window.addEventListener('lvyou:passport-updated',updateKeepsakes);
+  window.addEventListener('storage',e=>{if(e.key==='lvyou.passport.v1')updateKeepsakes();});
+  stamp?.addEventListener('close',()=>clearPeek(false));
+  for(const d of [story,timeDialog,stamp])d?.addEventListener('close',()=>{pause();dirty=true;});
+  document.addEventListener('close',e=>{if(e.target.id==='lv-passport'){pause();dirty=true;}},true);
+  motion.addEventListener('change',()=>{dirty=true;});window.addEventListener('pageshow',()=>{dirty=true;});
+  stage.onpointerdown=e=>{if(drag||e.button!==0)return;if(peek)clearPeek();stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,tilt,dragged:false};};
+  stage.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;
+    if(Math.hypot(x,y)>5)drag.dragged=true;if(!drag.dragged||wide)return;
+    yaw=drag.yaw-x*.0052;tilt=clamp(drag.tilt+y*.0028,-.27,.53);dirty=true;
+  };
+  stage.onpointerup=e=>{if(drag?.id===e.pointerId){const tap=!drag.dragged;drag=null;if(tap)click(e.clientX,e.clientY);}};
+  stage.onlostpointercapture=e=>{if(e.target===stage)drag=null;};stage.onpointercancel=()=>{drag=null;};
+  stick.onpointerdown=e=>{if(stickId!==null&&stickId!==undefined)return;if(wide)showMap();stick.setPointerCapture(e.pointerId);stickId=e.pointerId;stick.onpointermove(e);};
+  stick.onpointermove=e=>{if(stickId!==e.pointerId)return;
+    const s=stick.getBoundingClientRect();
+    joystick.set((e.clientX-s.x-s.width/2)/31,(e.clientY-s.y-s.height/2)/31).clampLength(0,1);
+    knob.style.transform='translate('+joystick.x*27+'px,'+joystick.y*27+'px)';dirty=true;
+  };
+  stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=()=>{stickId=null;joystick.set(0,0);knob.style.transform='';};
+  renderer.domElement.addEventListener('webglcontextlost',()=>{alive=false;cancelAnimationFrame(raf);pause();fallback();},{once:true});
+  stage.replaceChildren(renderer.domElement);
+  if(dot)dot.onclick=showMap;
+  if(near)near.onclick=()=>firstNear&&follow(firstNear);
+  refreshSize();updateKeepsakes();
+  const url=new URL(location.href),returned=url.searchParams.get('return');
+  enterAt(initial||(returned==='time'?'time':returned==='song'?'song':null));
+  if(url.searchParams.get('view')==='map')showMap();
+  requestAnimationFrame(frame);
+  return {jump:enterAt,overview:showMap,lookout:goTianmen,follow,inspectKeepsakes,hasKeepsakes:typeof landmarks.setKeepsakes==='function'};
+}

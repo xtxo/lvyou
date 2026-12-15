@@ -13,7 +13,7 @@ function group(parent,x=0,y=0,z=0){
   const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g;
 }
 // Repeated static pieces share one draw call per geometry / material pair.
-function batch(g){
+export function batch(g){
   g.updateWorldMatrix(true,true);
   const batches=new Map(),inv=g.matrixWorld.clone().invert();
   g.traverseVisible(o=>{
@@ -80,7 +80,7 @@ function swifts(scene){
 
 // A small stand-alone moon gate suggests the Song district, without fetching
 // its JS, textures or scene. The travel link is a regular document navigation.
-function moonGate(scene,p){
+export function moonGate(scene,p){
   const root=group(scene,p.end.x,0,p.end.z);root.rotation.y=p.yaw;
   const cinnabar='#ad351e',tile='#18545a',gold='#ffd28b';
   const foot=new T.CylinderGeometry(4.23,4,1,32);

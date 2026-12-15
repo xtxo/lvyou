@@ -13,16 +13,18 @@
 <script defer src="../assets/cloud-flight-v4.js"></script>
 <!-- flight:end -->
 <script defer src="./path.js"></script>
+<link rel="stylesheet" href="../assets/travel-passport.css?v=1">
+<script defer src="../assets/travel-passport.js?v=3"></script>
 </head>
 <body>
 <header>
   <a href="../" aria-label="返回首页 · 网上旅游 LVYOU.APP" class="brand"><img src="../assets/mark.svg" alt="" width="36" height="36"><span>网上旅游<small>LVYOU.APP</small></span></a>
-  <nav aria-label="漫游工具">
+  <nav aria-label="漫游工具"><button type="button" data-lv-passport>护照</button>
     <button id="overview" aria-pressed="true" title="切换全景和步行视角 (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8s-2 1-2 3 4 4 9 4 9-2 9-4-2-3-2-3M8 12l4 3-4 3M8 9v-3l4-3 4 3v3"/></svg><span>步行</span></button>
-    <a class="back" href="../world/?view=map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>返回基地</a>
+    <a class="back" href="../world/?return=song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>返回基地</a>
   </nav>
 </header>
-<main>
+<main><p id="song-pass-number" data-lv-number="active" hidden></p>
   <div id="stage" role="group" aria-label="汴河两岸的三维画境。拖动环顾，方向键或 WASD 行走，也可选择下方的三站。"></div>
   <div class="title"><h1>清明上河图</h1><span>北宋</span></div>
   <div id="loading" role="status">展开汴京画卷…</div>

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "moon-harbor",
+  "title": "月下港湾",
+  "summary": "原创想象示例：追着海面的灯塔光，在一座会涨潮的小港口慢慢走。",
+  "kind": "external",
+  "representation": "imagined",
+  "entry": "https://example.com/moon-harbor/",
+  "cover": {
+    "url": "https://example.com/moon-harbor/cover.webp",
+    "width": 960,
+    "height": 540,
+    "alt": "夜色里的石堤、白色灯塔与水上灯光",
+    "credit": "示例创作者 · 原创截图",
+    "license": "作者授权 LVYOU.APP 展示"
+  },
+  "author": {"displayName": "示例作者", "homepage": "https://example.com/"},
+  "access": {"mobile": true, "keyboard": true, "reducedMotion": true, "requiresWebGL": true, "fallback": "https://example.com/moon-harbor/about/"}
+}

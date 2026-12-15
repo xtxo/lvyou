@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LVYOU.APP creator scene submission v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "title", "summary", "kind", "entry", "cover", "author", "access"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "minLength": 2, "maxLength": 48},
+    "title": {"type": "string", "minLength": 2, "maxLength": 45},
+    "summary": {"type": "string", "minLength": 12, "maxLength": 220},
+    "kind": {"enum": ["external", "lvyou-scene"]},
+    "representation": {"enum": ["documentary", "reconstruction", "imagined", "interactive-exhibit"]},
+    "entry": {"$ref": "#/$defs/httpsUrl"},
+    "cover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "width", "height", "alt", "credit", "license"],
+      "properties": {
+        "url": {"$ref": "#/$defs/httpsUrl"},
+        "width": {"type": "integer", "minimum": 480, "maximum": 3840},
+        "height": {"type": "integer", "minimum": 270, "maximum": 2160},
+        "alt": {"type": "string", "minLength": 2, "maxLength": 120},
+        "credit": {"type": "string", "minLength": 2, "maxLength": 140},
+        "license": {"type": "string", "minLength": 2, "maxLength": 100},
+        "source": {"$ref": "#/$defs/httpsUrl"}
+      }
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["displayName"],
+      "properties": {
+        "displayName": {"type": "string", "minLength": 1, "maxLength": 60},
+        "homepage": {"$ref": "#/$defs/httpsUrl"}
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mobile", "keyboard", "reducedMotion", "requiresWebGL"],
+      "properties": {
+        "mobile": {"type": "boolean"},
+        "keyboard": {"type": "boolean"},
+        "reducedMotion": {"type": "boolean"},
+        "requiresWebGL": {"type": "boolean"},
+        "fallback": {"$ref": "#/$defs/httpsUrl"}
+      }
+    }
+  },
+  "$defs": {
+    "httpsUrl": {"type": "string", "pattern": "^https://", "format": "uri", "maxLength": 1500}
+  }
+}
