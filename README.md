@@ -4,7 +4,7 @@
 
 网上旅游不只是在地图上换个坐标。你可以沿真实的城市散步，也可以穿进一本书、回到记忆里的一年，或去还没发生的未来。我们想和大家一起造一个可以走进去逛的世界。
 
-[开始漫游](https://lvyou.app/) · [提交你的作品](https://lvyou.app/submit/) · [经典版](https://lvyou.app/classic/)
+[开始漫游](https://lvyou.app/) · [提交你的作品](https://lvyou.app/submit/)
 
 ## 这只是几块砖
 
@@ -31,6 +31,6 @@
 - site/index.html：地球、随机一站与入口。
 - site/world/、site/song/：群岛和《清明上河图》主题漫游。
 - site/era/：三处时空场景与共用漫游界面。
-- site/classic/：原首页归档；site/submit/：投稿界面。
+- site/submit/：投稿界面；通过审核的作品会出现在新版首页的「共建作品」。
 
 第三方许可和署名见 [THIRD_PARTY.md](THIRD_PARTY.md) 以及网站图像来源。

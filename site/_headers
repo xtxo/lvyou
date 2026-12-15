@@ -16,8 +16,5 @@
 /era/*
   Cache-Control: no-cache
 
-/classic/
-  X-Robots-Tag: noindex, follow
-  Cache-Control: no-cache
 /submit/
   Cache-Control: no-cache

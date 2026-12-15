@@ -8,9 +8,9 @@
 <meta name="description" content="网上旅游 LVYOU.APP。转动 3D 地球。一步走进《红楼梦》的大观园，回家过一个千禧年春节，或去 2186 年看第一班鲸舟。">
 <link rel="icon" href="./assets/mark.svg">
 <link rel="canonical" href="https://lvyou.app/">
-<script>(()=>{if(/^#(?:view|work)\/[A-Za-z0-9_-]+$/.test(location.hash)){const old=new URL("./classic/",location.href);old.hash=location.hash;location.replace(old.href)}})();</script>
+<script>(()=>{function forwardLegacy(){const old=location.hash;const known=/^#work\/(nanning|yuanmingyuan)$/.exec(old);if(known){location.replace("./world/?site="+known[1]);return}if(old.startsWith("#view/"))history.replaceState(null,"","#destinations")}forwardLegacy();addEventListener("hashchange",forwardLegacy)})();</script>
 <link rel="preload" href="./images/earth.webp" as="image">
-<link rel="stylesheet" href="./assets/home-v1.css?v=community-1">
+<link rel="stylesheet" href="./assets/home-v1.css?v=community-2">
 <!-- flight:start -->
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
 <link rel="stylesheet" href="./assets/cloud-flight-v3.css">
@@ -19,6 +19,7 @@
 <!-- flight:end -->
 <script defer src="./assets/home-globe-v1.js?v=era-1"></script>
 <script defer src="./assets/home-v1.js?v=era-1"></script>
+<script defer src="./assets/community-works.js"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0">
@@ -155,13 +156,17 @@
   </div>
   <p class="era-caption">虚构目的地的地球标记仅作入口。场景为本站原创演绎。</p>
 </section>
+<section id="community-works" class="dest" hidden aria-labelledby="community-title">
+  <div class="dest-top"><h2 id="community-title">共建作品</h2><a href="./submit/">提交作品 →</a></div>
+  <div class="community-catalog" data-works></div>
+</section>
 <section id="join" class="dest community" aria-labelledby="join-title">
   <div class="community-copy">
     <p class="era-kicker">邀请你一起造世界　／　BUILD WITH US</p>
     <h2 id="join-title">下一站，由你来造。</h2>
     <p>网上旅游，可以去任何地方，也可以去任何时候。真实的城市、记忆里的街巷、书中的庭院，或还没人见过的未来，都可以在这里有一站。</p>
     <p>眼下这几个场景只是抛砖引玉。如果你做了能走进去逛的城市、游戏、展馆或想象世界，欢迎把它带来。作品经人工审核后收录，不会自动发布。</p>
-    <div class="community-links"><a href="./submit/" class="primary">提交作品 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><a href="./classic/" class="archive-link">浏览经典版</a></div>
+    <div class="community-links"><a href="./submit/" class="primary">提交作品 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
   </div>
   <div class="community-stamp" aria-hidden="true"><svg><use href="#brandmark"/></svg><b>LVYOU.APP</b><span>ANY PLACE · ANY TIME</span></div>
 </section>
