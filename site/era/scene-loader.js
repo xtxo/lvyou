@@ -56,7 +56,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':info.id==='spring'?'?v=1':''))]).then(([T,mod])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':info.id==='spring'?'?v=family1':''))]).then(([T,mod])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
@@ -77,7 +77,7 @@
     const lift=$('#lift-ui'),liftGauge=$('#lift-progress'),liftSkip=$('#lift-skip');
     function resize(){
       hx=Math.max(1,stage.clientWidth);yz=Math.max(1,stage.clientHeight);
-      cam.aspect=hx/yz;cam.fov=cam.aspect<.9?68:57;cam.updateProjectionMatrix();
+      cam.aspect=hx/yz;cam.fov=cam.aspect<.9?(info.id==='spring'?73:68):57;cam.updateProjectionMatrix();
       const limit=info.id==='spring'?(coarse.matches?620000:1350000):1850000;
       r.setPixelRatio(Math.min(devicePixelRatio,info.id==='spring'?1.35:1.55,Math.sqrt(limit/(hx*yz))));
       r.setSize(hx,yz,false);
@@ -112,8 +112,10 @@
     }
     function select(s,i){
       if(ride)return;
-      const delta=Math.hypot(x-s.x,z-s.z);
-      const from=pose(),to={x:s.x,z:s.z,y:(s.altitude??data.ground(s.x,s.z))+1.65,yaw:(info.id==='spring'&&hx/yz<.7?s.mobileHeading:undefined)??s.heading??(delta>.15?Math.atan2(s.x-x,s.z-z):yaw),pitch:s.pitch??0};
+      const narrow=info.id==='spring'&&hx/yz<.7;
+      const tx=(narrow?s.mobileX:undefined)??s.x,tz=(narrow?s.mobileZ:undefined)??s.z;
+      const delta=Math.hypot(x-tx,z-tz);
+      const from=pose(),to={x:tx,z:tz,y:(s.altitude??data.ground(tx,tz))+1.65,yaw:(narrow?s.mobileHeading:undefined)??s.heading??(delta>.15?Math.atan2(tx-x,tz-z):yaw),pitch:(narrow?s.mobilePitch:undefined)??s.pitch??0};
       if(!reduce.matches&&typeof data.cameraPath==='function'&&Math.abs(from.y-to.y)>7){
         clearWalk();detail.hidden=true;ride={from,to,s,i,since:elapsed,duration:4.5};
         $('#lift-label').textContent=to.y>from.y?'前往二层观景台':'返回塔下';liftGauge.value=0;

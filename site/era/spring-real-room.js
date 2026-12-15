@@ -475,16 +475,16 @@ export function makeRoom(T, scene) {
   const plateX=tx+.35,plateZ=tz-.36,plateY=tableY+.003;
   mesh(plateGeom,bowlmat,plateX,plateY,plateZ,1.11,1.11,1.11,0,.48);
   mesh(torus(.331,.005),blueRim,plateX,plateY+.121,plateZ,1,1,1,-Math.PI/2);
-  mesh(thinBowl,bowlmat,tx-.55,tableY+.003,tz-.19,1,1,1,0,1.14);
-  mesh(torus(.207,.005),blueRim,tx-.55,tableY+.182,tz-.19,1,1,1,-Math.PI/2);
+  mesh(thinBowl,bowlmat,tx-.55,tableY+.003,tz-.48,1,1,1,0,1.14);
+  mesh(torus(.207,.005),blueRim,tx-.55,tableY+.182,tz-.48,1,1,1,-Math.PI/2);
   const mince=['#aa7e64','#936b55','#b78a6d','#777750','#697448','#b9a88e','#a58769'].map(c=>material(c,{roughness:.71}));
   const crumb=new T.SphereGeometry(1,7,5);
   for(let i=0;i<128;i++){
     const a=rn(0,TAU),r=Math.sqrt(rand())*.153;
-    const x=tx-.55+r*Math.cos(a),z=tz-.19+r*Math.sin(a),rr=rn(.005,.018);
+    const x=tx-.55+r*Math.cos(a),z=tz-.48+r*Math.sin(a),rr=rn(.005,.018);
     mesh(crumb,mince[i%7],x,tableY+.086+rn(0,.027)*(1-2*r),z,rr,rn(.004,.010),rr*.78,0,rn(0,TAU),rn(-.44,.44));
   }
-  for(const a of [-1,1])rod(wood,[tx-.589+a*.023,tableY+.088,tz-.205],[tx-.69+a*.014,tableY+.442,tz-.295+a*.041],.0066);
+  for(const a of [-1,1])rod(wood,[tx-.589+a*.023,tableY+.088,tz-.495],[tx-.69+a*.014,tableY+.442,tz-.585+a*.041],.0066);
   const wrapper=lathe([[0,0],[.058,0],[.065,.0005],[.067,.003],[.061,.005],[0,.007]],23);
   const dough=['#d2bc99','#ead4ae','#d7c39e','#e1cda6'].map(c=>material(c,{roughness:.95}));
   for(let i=0;i<5;i++)mesh(wrapper,dough[i%4],tx+.328+rn(-.008,.01),tableY+.032+i*.003,tz+.235+rn(-.008,.013),1.12,1,1.12);
@@ -626,7 +626,7 @@ export function makeRoom(T, scene) {
   contact(tx,.181,tz,2.61,1.84);contact(cx,.181,cz,3.43,1.49);
   contact(ax,.181,az,1.34,1.54);contact(-2.51,.181,-5.58,3.6,.69);
   contact(4.06,.181,-1.18,.86,.66);contact(-4.09,.181,-3.19,.89,.82);
-  contact(tx-.55,tableY+.002,tz-.19,.52,.48);contact(plateX,tableY+.002,plateZ,.76,.74);contact(tx+.18,tableY+.002,tz+.20,.85,.44,-.19);
+  contact(tx-.55,tableY+.002,tz-.48,.52,.48);contact(plateX,tableY+.002,plateZ,.76,.74);contact(tx+.18,tableY+.002,tz+.20,.85,.44,-.19);
   contact(tvX,top+.002,tvZ,1.77,.82);contact(3.65,top+.002,-5.26,.41,.34);
   const obstacles=[
     [-4.41,-1.921,-4.017,-2.344],  // table and tucked chair

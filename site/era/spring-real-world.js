@@ -1,5 +1,7 @@
 import {makeYard} from './spring-real-yard.js';
-import {makeRoom} from './spring-real-room.js';
+import {makeRoom} from './spring-real-room.js?v=family1';
+import {makeMother} from './spring-family-mother.js?v=1';
+import {makeFather} from './spring-family-father.js?v=1';
 
 const wallInner=.27, pi=Math.PI;
 const insideBox=(x,z,x0,x1,z0,z1,p=.18)=>x>=x0-p&&x<=x1+p&&z>=z0-p&&z<=z1+p;
@@ -47,7 +49,11 @@ export function build(T,scene){
 
 
   const yard=makeYard(T,scene)||{},room=makeRoom(T,scene)||{};
-  let t=0, litAt=-20, channel=0, was;
+  const mother=makeMother(T,scene)||{},father=makeFather(T,scene)||{};
+  const occupied=[mother.obstacle,father.obstacle].filter(o=>Array.isArray(o)&&o.length===4&&o.every(Number.isFinite));
+  const walkable=(x,z)=>canWalk(x,z)&&!occupied.some(o=>insideBox(x,z,...o,.12));
+  let t=0, litAt=-20, channel=0, was, stillNow=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let tuneAt=Infinity,tuneUntil=0,foldAt=Infinity,foldUntil=0;
   const sparksCount=104;
   const verts=new Float32Array(sparksCount*3), colors=new Float32Array(sparksCount*3), params=[];
   const rand=(()=>{let s=20000204;return()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)})();
@@ -68,17 +74,27 @@ export function build(T,scene){
   const sparks=new T.Points(geom,pointMat);sparks.visible=false;sparks.frustumCulled=false;scene.add(sparks);
   const flare=new T.PointLight('#c77e41',0,1.1,2);flare.position.set(-1.62,.23,3.6);scene.add(flare);
   const pop=()=>{litAt=t;document.dispatchEvent(new CustomEvent('lvyou:spring-sound',{detail:'pop'}));};
-  const fold=()=>{room.fold?.();document.dispatchEvent(new CustomEvent('lvyou:spring-sound',{detail:'fold'}));};
-  const next=()=>{
+  const foldDumpling=()=>{room.fold?.();document.dispatchEvent(new CustomEvent('lvyou:spring-sound',{detail:'fold'}));};
+  const changeShow=()=>{
     channel=(channel+1)%4;room.channel?.(channel);
     document.dispatchEvent(new CustomEvent('lvyou:spring-channel',{detail:channel}));
     document.dispatchEvent(new CustomEvent('lvyou:spring-sound',{detail:'switch'}));
   };
+  const fold=()=>{
+    if(stillNow){foldDumpling();return;}
+    if(t<foldUntil)return;
+    mother.fold?.(t);foldAt=t+.48;foldUntil=t+1.02;
+  };
+  const next=()=>{
+    if(stillNow){changeShow();return;}
+    if(t<tuneUntil)return;
+    father.channel?.(t);tuneAt=t+.63;tuneUntil=t+1.52;
+  };
   const spots=[
     {x:-.55,z:5.24,heading:3.74,pitch:-.34,marker:[-1.65,.12,3.62],region:'out',label:'院里放鞭炮',description:'雪泥里还留着碎红纸。',actionLabel:'放一串鞭炮',action:pop},
-    {x:0,z:-1.13,heading:pi-.07,mobileHeading:3.80,pitch:-.15,marker:[0,1.32,.10],region:'out',label:'进屋过年',description:'跨过门槛，左手是面案，右手边是老彩电。'},
-    {x:-2.35,z:-1.38,heading:3.42,pitch:-.32,marker:[-2.624,1.10,-3.30],region:'in',label:'一起包饺子',description:'捏紧点儿，别煮破了。',actionLabel:'包一只饺子',action:fold},
-    {x:.62,z:-2.80,heading:2.49,pitch:.015,marker:[2.51,1.865,-4.94],region:'in',label:'看春晚',description:'2000 年春晚。转一下电视旋钮，换个节目。',actionLabel:'换个节目',action:next}
+    {x:0,z:-1.13,heading:3.74,mobileX:-.10,mobileZ:-.88,mobileHeading:4.06,pitch:-.124,marker:[0,1.32,.10],region:'out',label:'进屋过年',description:'“回来啦？快进屋，外头冷。”'},
+    {x:-2.48,z:-1.46,heading:3.63,pitch:-.255,mobileX:-1.73,mobileZ:-.66,mobileHeading:3.66,mobilePitch:-.195,marker:[-2.624,1.10,-3.30],region:'in',label:'一起包饺子',description:'捏紧点儿，别煮破了。',actionLabel:'包一只饺子',action:fold},
+    {x:.47,z:-2.12,heading:2.34,pitch:-.036,mobileX:.12,mobileZ:-1.65,mobileHeading:2.29,mobilePitch:-.034,marker:[2.51,1.865,-4.94],region:'in',label:'看春晚',description:'爸爸守着老彩电：“春晚开始了。”',actionLabel:'换个节目',action:next}
   ];
   // Click actual world-space props in addition to the labelled navigation.
   // The front wall can't be clicked through: only its real open doorway is a target.
@@ -100,7 +116,7 @@ export function build(T,scene){
       }
       return chosen;
     },
-    start:[-.58,8.6,pi-.067],startPitch:-.005,speed:2.20,ground,canWalk,spots,
+    start:[-.58,8.6,pi-.067],startPitch:-.005,speed:2.20,ground,canWalk:walkable,spots,
     configureRenderer(renderer){
       renderer.toneMappingExposure=1.04;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
       renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
@@ -110,7 +126,10 @@ export function build(T,scene){
       if(inside!==was){if(was!==undefined)document.dispatchEvent(new CustomEvent('lvyou:spring-sound',{detail:'door'}));was=inside;document.dispatchEvent(new CustomEvent('lvyou:spring-region',{detail:inside}));}
     },
     update(time,dt,still){
-      t=time;yard.update?.(time,dt,still);room.update?.(time,dt,still);
+      t=time;stillNow=still;
+      if(t>=foldAt||(still&&Number.isFinite(foldAt))){foldAt=Infinity;foldDumpling();}
+      if(t>=tuneAt||(still&&Number.isFinite(tuneAt))){tuneAt=Infinity;changeShow();}
+      yard.update?.(time,dt,still);room.update?.(time,dt,still);mother.update?.(time,dt,still);father.update?.(time,dt,still);
       drift.visible=!still;
       if(!still){
         for(let i=0;i<driftN;i++){const [x,y,z,a]=driftSeed[i];const j=i*3;
