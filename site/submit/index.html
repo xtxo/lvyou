@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070b13">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; object-src 'none'">
+  <title>提交作品 · LVYOU.APP 网上旅游</title>
+  <meta name="description" content="在 LVYOU.APP 提交你的城市游戏、景点体验或虚拟漫游。通过审核后，访客可以直接进入你的作品网站。">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--acid:#ceff61;--white:#f7f9fe;--muted:#acb8cc;--thin:#93a3bc;--line:#d5e5ff29;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--white);background:#060910;-webkit-font-smoothing:antialiased}
+    *{box-sizing:border-box}
+    body,p,h1,h2,fieldset,legend{margin:0;padding:0}
+    [hidden]{display:none!important}
+    body{min-height:100vh;min-height:100svh;background:radial-gradient(ellipse 47% 62% at 24% 68%,#122948 0,transparent 88%),radial-gradient(ellipse 50% 72% at 73% -20%,#13223b 0%,transparent 94%),linear-gradient(150deg,#0b121d 0%,#060911 58%,#080c13 100%)}
+    ::selection{color:#0b1308;background:var(--acid)}
+    a{text-decoration:none;color:inherit}
+    button,input,textarea{font:inherit;color:inherit}
+    button{border:none;cursor:pointer}
+    a,button,input,textarea,.kind span{transition:background .18s,color .18s,border-color .18s,box-shadow .18s,transform .18s;touch-action:manipulation}
+    :focus-visible,input:focus-visible+span{outline:3px solid #ebffbd;outline-offset:4px}
+    :target{scroll-margin-block:2rem}
+    svg{width:20px;height:20px;flex:none;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+    .wrap{width:min(90vw,1440px);margin:auto}
+    header{height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .brand{display:inline-flex;align-items:center;gap:10px;font:900 30px/1 Inter,Arial,Helvetica,sans-serif;letter-spacing:-.048em}
+    .brand b{color:var(--acid)}
+    .back{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#cfdaeb;padding:10px 0}
+    .back:hover,.again:hover{color:var(--acid)}
+    main{width:min(100%,1190px);margin:auto;min-height:calc(100svh - 86px);padding:clamp(28px,5vh,68px) 0;display:grid;grid-template-columns:minmax(0, .88fr) minmax(550px, 1.22fr);align-items:center;gap:clamp(40px,6vw,110px)}
+    .intro{align-self:center;position:relative;min-width:0;isolation:isolate}
+    .eyebrow{display:flex;align-items:center;gap:12px;color:var(--acid);font-weight:650;font-size:14px;letter-spacing:.09em}
+    .eyebrow:before{content:"";width:30px;height:2px;border-radius:2px;background:currentColor}
+    h1{margin:20px 0;font-size:clamp(48px,5.15vw,80px);font-weight:800;line-height:1.17;letter-spacing:-.04em}
+    h1 i{color:var(--acid);font-style:normal}
+    .lead{color:#b5c2d6;font-size:clamp(15px,1.17vw,18px);line-height:1.85;max-width:23em}
+    .globe{margin:20px 0 0 -5%;position:relative;width:min(113%,540px);aspect-ratio:490/333;isolation:isolate;pointer-events:none}
+    .globe svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+    .globe:before{content:"";position:absolute;left:21%;top:8%;width:57%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 59%,#488cff29 65%,#a3eeff 71%,#508eea 74%),radial-gradient(ellipse 92% 76% at 34% 18%,#387bb924 0%,#0c284a47 52%,#040c1cdb 93%),url('/images/night.webp') 91% 44%/232% 116% no-repeat,#0e2241;box-shadow:0 0 8px #5cb6ff99,-14px -6px 60px #2587fd44,inset 5px 6px 9px #90d5f9a8,inset 3px -11px 42px #020b22;transform:rotate(-12deg)}
+    .globe:after{content:"";position:absolute;width:6%;aspect-ratio:1;left:27%;top:36%;border-radius:50%;outline:1px solid var(--acid);animation:signal 3.2s infinite ease-out}
+    @keyframes signal{from{scale:.2;opacity:.9}75%,100%{scale:1.8;opacity:0}}
+    .panel{border:1px solid var(--line);border-radius:25px;background:linear-gradient(158deg,#162131eb,#0d131efa 70%);box-shadow:0 22px 84px #01040b59;padding:clamp(24px,2.55vw,40px);min-width:0}
+    h2{font-size:24px;line-height:1.3;letter-spacing:-.02em}
+    .heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:23px}
+    .heading small{color:#9dabbe;font-size:13px}
+    fieldset{border:0;min-width:0}
+    .fields{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .full{grid-column:1/-1}
+    .field, .label{display:block;min-width:0}
+    .label, legend{margin-bottom:8px;font-size:14px;font-weight:550;color:#e1e8f4}
+    .label small{color:#a8b4c9;font-weight:400;font-size:13px}
+    .counter{float:right;font:12px/1.8 var(--mono);color:var(--thin)}
+    .kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .kind{position:relative;cursor:pointer}
+    .kind input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+    .kind span{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #d6e7ff30;background:#0c1421b3;border-radius:11px;font-size:14px;white-space:nowrap;color:#bac6d8;min-height:47px}
+    .kind input:checked+span{color:var(--acid);border-color:var(--acid);background:#ceff6110;font-weight:600}
+    .kind:hover span{border-color:#d6e7ff7d}
+    input:not([type=radio],[type=checkbox]),textarea{display:block;min-width:0;width:100%;border:1px solid #d5e5ff30;background:#080e18bd;border-radius:10px;padding:11px 13px;line-height:1.45;font-size:15px;scroll-margin:32px}
+    input::placeholder,textarea::placeholder{color:#8898b0;opacity:1}
+    textarea{resize:vertical;min-height:99px;max-height:280px}
+    input:not([type=radio],[type=checkbox]):focus,textarea:focus{outline:0;border-color:var(--acid);box-shadow:0 0 0 3px #ceff611a}
+    input[aria-invalid=true],textarea[aria-invalid=true]{border-color:#ffa28f!important}
+    .consent{display:flex;align-items:flex-start;color:#bdc8da;font-size:13px;cursor:pointer;line-height:1.7;gap:9px}
+    .consent input{flex:none;accent-color:var(--acid);width:17px;height:17px;margin:2px 0 0;cursor:pointer}
+    .primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;background:var(--acid);color:#0e1709;border-radius:27px;font-size:16px;font-weight:700}
+    .primary:enabled:hover,a.primary:hover{background:#e1ff9d;box-shadow:0 3px 24px #ceff6126}
+    .primary:disabled{opacity:.66;cursor:wait}
+    .primary:active{transform:scale(.99)}
+    #error,noscript{color:#ffc0ad;font-size:14px;line-height:1.65}
+    #error{display:block;margin:14px 0 -2px}
+    .field #error{margin:5px 0 0}
+    .send{margin-top:16px}
+    .privacy{font-size:12px;color:#97a6bc;line-height:1.65;text-align:center;margin-top:13px}
+    #success{text-align:center;padding:30px 4px}
+    #success:focus{outline:none}
+    .done{display:grid;place-items:center;background:#ceff6112;border:1px solid #ceff6166;color:var(--acid);width:68px;height:68px;border-radius:50%;margin:0 auto 23px}
+    .done svg{width:35px;height:35px}
+    #success p{font-size:15px;color:#b7c3d5;line-height:1.8;margin:13px auto}
+    #success .voucher{padding:18px 12px;border:1px dashed #d1e3ff38;border-radius:16px;margin:27px 0}
+    .voucher strong{font-size:13px;color:var(--muted);font-weight:500}
+    #receipt{display:block;color:var(--acid);font:15px/1.5 var(--mono);margin:8px 0;overflow-wrap:anywhere;user-select:all}
+    .copy,.again{color:#ebf0fa;font-size:14px;background:none;padding:8px;display:inline-flex;align-items:center;gap:7px}
+    .copy svg{width:16px;height:16px}
+    .again{margin-top:12px}
+    @media(max-width:1030px){
+      main{grid-template-columns:minmax(0,1fr) minmax(505px,1.68fr);gap:32px}
+      .kind span{font-size:13px;gap:5px}.kind svg{width:17px;height:17px}.panel{padding:24px}
+    }
+    @media(min-width:861px) and (max-height:960px){
+      header{height:76px}main{min-height:calc(100svh - 76px);padding:24px 0}
+      .panel{padding-block:28px}.heading{margin-bottom:20px}.fields{row-gap:16px}
+    }
+    @media(min-width:861px) and (max-height:800px){
+      header{height:66px}main{min-height:calc(100svh - 66px);padding:16px 0}
+      .panel{padding:20px 24px}.heading{margin-bottom:12px}.fields{row-gap:9px}
+      .label,legend{margin-bottom:4px}.kind span{min-height:42px}
+      input:not([type=radio],[type=checkbox]),textarea{padding:9px 12px}textarea{height:78px;min-height:78px}
+      .primary{min-height:45px}.send{margin-top:12px}.privacy{margin-top:9px}
+      h1{font-size:clamp(48px,4.85vw,67px);margin:15px 0}.globe{width:min(107%,430px);margin-top:12px}
+    }
+    @media(max-width:860px){
+      .wrap{width:min(90vw,660px)}
+      header{height:76px}.brand{font-size:25px}.brand img{width:38px;height:38px}
+      main{display:block;min-height:0;padding:38px 0 50px}
+      .intro{padding-right:28%;margin-bottom:25px}
+      h1{margin:10px 0 12px;font-size:clamp(34px,5.8vw,45px)}
+      .lead{font-size:14px;line-height:1.8}
+      .globe{position:absolute;top:4%;right:0;width:38%;margin:0;z-index:-1}
+      .kind span{font-size:14px;gap:7px}
+    }
+    @media(max-width:590px){
+      .wrap{width:calc(100% - 36px)}
+      header{height:66px}.brand{gap:7px;font-size:23px}.brand img{width:34px;height:34px}
+      .back{font-size:13px;gap:5px}.back svg{width:16px;height:16px}
+      main{padding:26px 0 38px}
+      .intro{padding-right:0;margin-bottom:23px}
+      .eyebrow{font-size:13px;gap:8px}.eyebrow:before{width:22px}
+      h1{font-size:clamp(30px,8.8vw,40px)}
+      .lead{font-size:14px;max-width:none}
+      .globe{top:0;right:0;width:min(51%,205px)}
+      .panel{padding:22px 17px;border-radius:19px}
+      .heading{margin-bottom:18px}
+      h2{font-size:21px}.heading small{font-size:12px}
+      .fields{grid-template-columns:1fr;gap:15px}
+      .kinds{gap:6px}.kind span{font-size:12px;gap:6px;flex-direction:column;min-height:67px;line-height:1.3}
+      .kind svg{width:20px;height:20px}
+      .label,legend{font-size:14px;margin-bottom:6px}
+      input:not([type=radio],[type=checkbox]),textarea{font-size:16px}
+      .privacy{font-size:12px;text-align:left}
+      .primary{min-height:50px}.consent input{width:18px;height:18px}
+      #receipt{font-size:13px}
+    }
+    @media(max-width:355px){.wrap{width:calc(100% - 28px)}.panel{padding:18px 13px}.brand{font-size:20px}.kind span{font-size:11px}.intro{margin-bottom:16px}.globe{top:7%;width:47%}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important}.globe:after{animation:none}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="/" aria-label="LVYOU.APP 网上旅游首页"><img width="44" height="44" src="/icon.svg" alt=""><span>LVYOU<b>.APP</b></span></a>
+    <a class="back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回首页</a>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">创作者投稿</p>
+      <h1>下一站，<br>由你带路<i>。</i></h1>
+      <p class="lead">分享你的城市游戏、景点体验或虚拟漫游。<br>审核通过后，访客可直达你的作品网站。</p>
+      <div class="globe" aria-hidden="true">
+        <svg viewBox="0 0 490 333">
+          <g fill="#c9e8ff" stroke="none">
+            <circle cx="38" cy="113" r="1.5"/><circle cx="112" cy="27" r="1.3"/><circle cx="426" cy="30" r="1.2"/><circle cx="400" cy="266" r="1.9"/><circle cx="40" cy="237" r="1.4"/><circle cx="462" cy="176" r="1.4"/><circle cx="68" cy="298" r="1.1"/>
+          </g>
+          <g stroke="#b2d7ff" opacity=".44" stroke-width="1">
+            <path d="M72 65h10m-5-5v10M422 198h15m-7.5-7.5v15M340 309h6m-3-3v6"/>
+            <path d="M116 101C-112 303 123 335 388 156C506 76 445 47 365 77" stroke-dasharray="3 7"/>
+            <circle cx="242" cy="166" r="156" opacity=".48"/>
+          </g>
+          <path d="M147 130C213 152 330 149 421 66" stroke="#ceff61" stroke-width="1.8" stroke-dasharray="5 6"/>
+          <circle cx="147" cy="130" r="5" fill="#ceff61" stroke="#0f1725" stroke-width="2"/>
+          <circle cx="147" cy="130" r="12" stroke="#ceff61" opacity=".7"/>
+          <path transform="translate(419 65) rotate(-43)" fill="#ceff61" stroke="none" d="M-19-2l5-1 4 1 6-1-8-16h5L6-4l11 .5c6 .5 6 6 0 7L6 4-7 19h-5l8-16-6-1-4 2h-5l2-3z"/>
+        </svg>
+      </div>
+    </div>
+    <div class="panel">
+      <form id="entry" method="post" action="/api/works" novalidate>
+        <div class="heading"><h2>提交作品</h2><small>无需注册 · 人工审核</small></div>
+        <fieldset disabled id="inputs" class="fields">
+          <fieldset class="full">
+            <legend>作品类型</legend>
+            <div class="kinds">
+              <label class="kind"><input type="radio" name="category" value="city-game" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h8c4 0 5 4 6 10 1 5-2.3 6-5 3l-2-2H9l-2 2c-2.7 3-6 2-5-3C3 9 4 5 8 5Z M6 11h4M8 9v4m7-1h.1m2-2h.1"/></svg>城市游戏</span></label>
+              <label class="kind"><input type="radio" name="category" value="landmark"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 20 7-13 3 5 3-8 7 16ZM6 13l3 1 2-2m2-2 3 1 1-2"/><circle cx="4.2" cy="5.4" r="2"/></svg>景点体验</span></label>
+              <label class="kind"><input type="radio" name="category" value="virtual-tour"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>虚拟漫游</span></label>
+              <label class="kind"><input type="radio" name="category" value="other"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM4 14h6v6H4zM14 4h6v6h-6zM17 14v6m-3-3h6"/></svg>其他作品</span></label>
+            </div>
+          </fieldset>
+          <label class="field"><span class="label">作品名称</span><input name="title" required maxlength="48" placeholder="例如：网上南宁"></label>
+          <label class="field"><span class="label">城市或景点</span><input name="location" required maxlength="48" placeholder="例如：广西南宁"></label>
+          <label class="field full"><span class="label">作品链接</span><input name="url" type="url" required maxlength="2048" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://  可直接体验的作品页面"></label>
+          <label class="field full"><span class="label">作品介绍 <small>（至少 8 字）</small><span class="counter" aria-hidden="true"><span id="length">0</span> / 280</span></span><textarea name="description" rows="3" required minlength="8" maxlength="280" placeholder="玩家可以去哪里、怎么玩？有什么值得一试的细节？"></textarea></label>
+          <label class="field"><span class="label">创作者署名</span><input name="creator" required maxlength="40" placeholder="昵称或团队名"></label>
+          <label class="field"><span class="label">封面图片链接 <small>（选填）</small></span><input name="coverUrl" type="url" maxlength="2048" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="https://  公开图片地址"></label>
+          <label class="consent full"><input name="rights" type="checkbox" required><span>我是创作者或已获授权，同意审核通过后公开展示以上内容及封面。</span></label>
+        </fieldset>
+        <span id="error" role="alert" hidden></span>
+        <noscript>请开启 JavaScript 后提交作品。</noscript>
+        <button class="primary send" type="submit" disabled><span>提交审核</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 3 13 21l-2-8zM11 13 21 3"/></svg></button>
+        <p class="privacy">投稿限频只用每小时变化的标识，不保存原始 IP。</p>
+      </form>
+      <section id="success" tabindex="-1" aria-labelledby="received" hidden>
+        <span class="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg></span>
+        <h2 id="received">已收到你的作品</h2>
+        <p id="notice">作品已进入人工审核队列，通过后才会公开展示。</p>
+        <div class="voucher"><strong>请保存投稿回执</strong><code id="receipt"></code><button class="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16H3V3h13v1"/></svg><span aria-live="polite">复制回执</span></button></div>
+        <a href="/" class="primary">返回首页</a>
+        <button type="button" class="again">再提交一个作品</button>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = q => document.querySelector(q);
+  const form = $('#entry'), inputs = $('#inputs'), send = $('.send'), error = $('#error');
+  const success = $('#success'), receipt = $('#receipt');
+  const field = name => form.elements.namedItem(name);
+  const help = {
+    title: '请填写作品名称，最多 48 字。',
+    location: '请填写城市或景点，最多 48 字。',
+    url: '请填写公开的 HTTPS 作品链接，不要包含账号或密码。',
+    description: '请用 8 至 280 字介绍作品，不要填写 HTML 标签。',
+    creator: '请填写公开展示的昵称或团队名，最多 40 字。',
+    coverUrl: '请检查封面图片的 HTTPS 链接，也可以先留空。',
+    category: '请选择一种作品类型。',
+    rights: '请确认你有权分享作品，并同意审核后公开展示。'
+  };
+  const categoryHints = {
+    'city-game':['例如：网上南宁','例如：广西南宁','玩家可以去哪里、怎么玩？有什么值得一试的细节？'],
+    landmark:['例如：漫游圆明园','例如：北京圆明园','看哪些景观？介绍一处最值得停下来的细节。'],
+    'virtual-tour':['例如：漫步漓江','例如：广西桂林','游览从哪里出发？可以体验哪些视角或路线？'],
+    other:['你的作品叫什么？','作品里的地点或地区','访客可以在你的作品里体验什么？']
+  };
+  const updateHints = () => {
+    const hints = categoryHints[field('category').value];
+    ['title','location','description'].forEach((name,i) => field(name).placeholder = hints[i]);
+    $('#length').textContent = String(field('description').value.length);
+  };
+  const clear = () => {
+    error.hidden = true; send.before(error);
+    for(const item of form.querySelectorAll('[aria-invalid]')) {
+      item.removeAttribute('aria-invalid'); item.removeAttribute('aria-describedby');
+    }
+  };
+  const fail = (message, name) => {
+    error.textContent = message; error.hidden = false;
+    if(name && Object.hasOwn(help,name) && name !== 'category'){
+      const item = field(name);
+      item.closest('.field')?.append(error);
+      item.setAttribute('aria-invalid','true'); item.setAttribute('aria-describedby','error'); item.focus();
+      error.scrollIntoView({block:'nearest'});
+    } else error.scrollIntoView({block:'nearest'});
+  };
+  const goodURL = value => {
+    try {
+      const u = new URL(value);
+      return /^https:\/\/[^/]/i.test(value) && !/[\s\\<>"]/.test(value) && u.protocol==='https:' &&
+        !u.username && !u.password && !u.port && u.hostname.includes('.') && u.href.length<=2048;
+    } catch { return false; }
+  };
+  let busy = false, requestId;
+  const pending = value => {
+    busy = inputs.disabled = send.disabled = value;
+    form.setAttribute('aria-busy', String(value));
+    $('.send span').textContent = value ? '正在提交…' : '提交审核';
+  };
+  form.addEventListener('input', () => {clear(); updateHints();});
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy) return;
+    clear();
+    const data = Object.fromEntries(new FormData(form));
+    data.rights = field('rights').checked;
+    for (const name of ['title','location','url','description','creator','coverUrl']) {
+      data[name] = data[name].trim().replace(/\s+/g,' ');
+      if ((!data[name] && name !== 'coverUrl') || /[<>]/.test(data[name]) ||
+          (name==='description' && data[name].length < 8) ||
+          (['url','coverUrl'].includes(name) && data[name] && !goodURL(data[name]))) return fail(help[name],name);
+    }
+    if (!data.rights) return fail(help.rights, 'rights');
+    if(!window.crypto?.randomUUID || !window.fetch) return fail('当前浏览器不支持安全提交，请用新版浏览器打开本站。');
+    requestId ??= crypto.randomUUID();
+    data.requestId = requestId;
+    pending(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    let problem, target;
+    try {
+      const res = await fetch('/api/works', {
+        method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify(data),credentials:'omit',mode:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal
+      });
+      const result = (res.headers.get('content-type')||'').includes('application/json') ? await res.json() : null;
+      if (((res.status === 201 && result?.status==='pending') || (res.status === 200 && result?.status==='received')) &&
+          typeof result.receipt==='string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(result.receipt)) {
+        receipt.textContent = result.receipt;
+        $('#notice').textContent = res.status===201 ? '作品已进入人工审核队列，通过后才会公开展示。' : '这次投稿已经收到，无需再次提交。审核通过后才会公开展示。';
+        form.hidden = true; success.hidden = false; success.focus();
+      } else if(res.status===400 && Object.hasOwn(help,result?.field)) {
+        target=result.field; problem=help[target];
+      } else if(res.status===429) {
+        const retry = Number(res.headers.get('Retry-After'));
+        problem = retry>0 && retry<=3600 ? '投稿次数较多，请约 '+Math.ceil(retry/60)+' 分钟后重试。' : '投稿次数较多，请稍后再试。';
+      } else if(res.status===413) problem='内容过长，请缩短介绍或图片链接后重试。';
+      else if(res.status===403) problem='请从 LVYOU.APP 官网打开投稿页，再重新提交。';
+      else problem='暂时无法确认投稿是否成功。内容已保留在本页，请稍后直接重试。';
+    } catch {
+      problem='网络中断或响应超时。内容已保留在本页，请检查网络后直接重试。';
+    } finally {
+      clearTimeout(timer); pending(false);
+      if (problem) fail(problem,target);
+    }
+  });
+  $('.copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(receipt.textContent); $('.copy span').textContent='已复制'; }
+    catch {
+      const selection=window.getSelection(); const range=document.createRange(); range.selectNodeContents(receipt);
+      selection.removeAllRanges(); selection.addRange(range); $('.copy span').textContent='已选中，请手动复制';
+    }
+  });
+  $('.again').addEventListener('click', () => {
+    requestId = undefined; receipt.textContent=''; $('.copy span').textContent='复制回执';
+    form.reset(); clear(); updateHints(); success.hidden=true; form.hidden=false; field('title').focus();
+  });
+  updateHints(); pending(false);
+})();
+</script>
+</body>
+</html>

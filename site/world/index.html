@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b35">
+<title>漫游群岛 · 网上旅游 LVYOU.APP</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="./world.css?v=era1">
+<!-- flight:start -->
+<script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
+<link rel="stylesheet" href="../assets/cloud-flight-v3.css">
+<script defer src="../assets/time-stops.js"></script>
+<script defer src="../assets/cloud-flight-v3.js"></script>
+<!-- flight:end -->
+<script defer src="./guide.js?v=era1"></script>
+</head>
+<body>
+<header>
+<a href="../" aria-label="返回网上旅游 LVYOU.APP 首页" class="brand"><img src="../assets/mark.svg" alt="" width="36" height="36"><span>网上旅游<small>LVYOU.APP</small></span></a>
+<nav aria-label="漫游工具">
+<button id="reset" aria-label="回到出发点" title="回到出发点"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.3 7.2"/></svg></button>
+<button id="map" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6 3V6"/></svg><span>全景地图</span></button>
+<a id="exit" href="../" aria-label="退出漫游，返回首页"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6M10 12h11m-5-5 5 5-5 5"/></svg>退出<span>漫游</span></a>
+</nav>
+</header>
+<main>
+<div id="stage" role="group" aria-label="三维漫游，方向键或 WASD 行走，拖动转动视角，或用下方按钮直达景点"></div>
+<div id="markers"><button id="you" title="你在这里 · 继续漫游" aria-label="你在这里，继续漫游" hidden></button></div>
+<section id="status" role="status"><i></i><span>正在靠岸…</span></section>
+<div id="stick" aria-hidden="true"><span></span></div>
+<div id="tools">
+<p id="tip"><span>方向键 / WASD 行走　·　拖动环顾　·　点击景点直达</span><span>左侧摇杆行走 · 拖动环顾 · 轻点景点直达</span></p>
+<div id="actions" aria-live="polite" hidden>
+<button id="intro" hidden></button><a id="launch" hidden></a><button id="peak" hidden>登上观景台　→</button>
+</div>
+<button id="time-station" aria-haspopup="dialog"><span aria-hidden="true">◇</span> 时空站</button>
+<div id="guide" role="group" aria-label="景点直达">
+<button data-site="nanning"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V9h5v12m0-12V4h6v17m0-10h5v10M12 4V1"/></svg>网上南宁</button>
+<button data-site="tianmen"><svg viewBox="0 0 24 24"><path d="m1 20 9-16 6 11 3-5 4 10zM7 10l3 2 3-2"/></svg>云上天门</button>
+<button data-site="yuanmingyuan"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V6h16v15M8 21v-6a4 4 0 0 1 8 0v6M2 6h20M6 3h12"/></svg>圆明园</button>
+<a href="../song/" data-site="song"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20h20M6 20V9m12 11V9M9 20v-4a3 3 0 0 1 6 0v4M2 8h20M3 8c6-1 8-3 9-6 1 3 3 5 9 6"/></svg>清明上河图</a>
+</div>
+</div>
+<noscript><a href="../#destinations">返回景点一览</a> · <a href="https://nanningol.com/">网上南宁</a> · <a href="https://www.yuanmingyuanpark.cn/ts/szzlg/">圆明园</a> · <a href="../song/">清明上河图</a></noscript>
+</main>
+<dialog id="time-dialog" aria-labelledby="time-title">
+  <button id="time-close" type="button" aria-label="关闭时空站">×</button>
+  <header class="time-heading"><p>网上旅游 / LVYOU.APP　·　时空站 01</p><h2 id="time-title">下一站，不一定是今天</h2><p>选一扇门。它通向书里、旧日家中，或尚未到来的天空。</p></header>
+  <div class="timeline">
+    <a href="../era/?site=garden" data-era="garden"><img src="../assets/era-garden.webp" alt="" loading="lazy" width="960" height="540"><span><small>书中 · 红楼梦</small><strong>大观园</strong></span><i aria-hidden="true">↗</i></a>
+    <a href="../era/?site=spring" data-era="spring"><img src="../assets/era-spring.webp" alt="" loading="lazy" width="960" height="540"><span><small>约 2000 年代</small><strong>千禧年春节</strong></span><i aria-hidden="true">↗</i></a>
+    <a href="../era/?site=future" data-era="future"><img src="../assets/era-future.webp" alt="" loading="lazy" width="960" height="540"><span><small>公元 2186 年</small><strong>云海天港</strong></span><i aria-hidden="true">↗</i></a>
+  </div>
+  <div class="time-bottom"><button id="time-random" data-random type="button">随机一站 <span aria-hidden="true">↝</span></button><p id="time-passport">本次旅程 · 已到 0 / 3 站</p></div>
+</dialog>
+<dialog id="story" aria-labelledby="name">
+<button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+<img id="cover" alt="" width="520" height="260">
+<section>
+<p id="kind"></p><h1 id="name"></h1><p id="note"></p>
+<a id="go" class="cta" rel="noopener noreferrer" target="_blank"></a>
+<button id="look" class="cta">登上观景台　→</button>
+<p id="credit"></p>
+</section>
+</dialog>
+</body>
+</html>

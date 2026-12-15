@@ -1,0 +1,26 @@
+name: 我想造一站
+description: 推荐一个网上旅游的目的地，或分享你的新场景构想
+title: "目的地："
+body:
+  - type: input
+    id: place
+    attributes:
+      label: 这一站叫什么，位于什么地方或时代？
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: 来到这里可以做什么？
+      description: 描述一个最想让访客亲手体验的片刻；不用先做完。
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 网页体验或作品链接（可选）
+  - type: textarea
+    id: credit
+    attributes:
+      label: 作者和素材来源（如适用）
+      description: 请勿提交密码、密钥、私人联系方式或无权分享的素材。体验均由维护者审核。

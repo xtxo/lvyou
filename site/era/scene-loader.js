@@ -1,0 +1,165 @@
+(() => {
+  'use strict';
+  const $=s=>document.querySelector(s);
+  const query=new URLSearchParams(location.search);
+  const entries=window.lvTime?.sites||[];
+  const info=entries.find(s=>s.id===query.get('site'))||entries[0];
+  const stage=$('#stage'),status=$('#loading'),hud=$('#hud'),detail=$('#detail'),action=$('#interact'),stops=$('#stops');
+  const stick=$('#stick'),reset=$('#reset'),markers=$('#markers');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),coarse=matchMedia('(pointer: coarse)');
+  let active=true,data,renderer,raf=0;
+  if(!info){status.hidden=true;$('#scene-fallback').hidden=false;document.body.classList.add('fallback');return}
+  document.body.dataset.era=info.id;
+  $('#eyebrow').textContent=info.era;$('#title').textContent=info.label;$('#subtitle').textContent=info.note;
+  document.title=info.label+' · 网上旅游 LVYOU.APP';
+  function fallback(){
+    if(!active)return;
+    active=false;clearTimeout(timer);cancelAnimationFrame(raf);renderer?.dispose();
+    stage.replaceChildren();stage.style.backgroundImage='url("'+info.cover+'")';
+    stage.setAttribute('role','img');stage.setAttribute('aria-label',info.label+'的三维场景截图');
+    status.hidden=true;$('#scene-fallback').hidden=false;document.body.classList.remove('ready');document.body.classList.add('fallback');
+    stick.hidden=true;reset.hidden=true;markers.replaceChildren();stops.replaceChildren();
+    $('#help').hidden=true;action.hidden=true;
+    const captions=data?.spots||info.fallback.map(([label,description])=>({label,description}));
+    for(const [i,s] of captions.entries()){
+      const b=document.createElement('button');b.type='button';b.textContent=s.label;b.onclick=()=>explain(s,i,false);
+      stops.append(b);
+    }
+  }
+  const timer=setTimeout(fallback,14000);
+  const explain=(s,i,mayAct)=>{
+    $('#detail-index').textContent=String(i+1).padStart(2,'0');
+    $('#detail-title').textContent=s.label;
+    $('#detail-copy').textContent=s.description;
+    detail.hidden=false;action.hidden=!mayAct||typeof s.action!=='function';
+    if(!action.hidden){
+      action.textContent=s.actionLabel||'体验一下';
+      action.onclick=()=>{try{s.action()}catch(e){console.warn('场景互动暂不可用',e)}};
+    }
+  };
+  $('#dismiss').onclick=()=>{detail.hidden=true};
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file)]).then(([T,mod])=>{
+    if(!active)return;
+    const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
+    const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
+    r.outputColorSpace=T.SRGBColorSpace;
+    r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.24;
+    data=mod.build(T,world);
+    if(!data.canWalk(data.start[0],data.start[1]))throw Error('Invalid start position');
+    stage.append(r.domElement);
+    r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true});
+    const keys=new Set(),joy={x:0,y:0};
+    const vec=new T.Vector3(),look=new T.Vector3(),projection=new T.Vector3(),front=new T.Vector3();
+    const spans=data.spots.filter(s=>data.canWalk(s.x,s.z));
+    const menu=[],pins=[];
+    const clamp=T.MathUtils.clamp;
+    let [x,z,yaw]=data.start,pitch=data.startPitch??0,hx,yz,elapsed=0,previous=0;
+    let drag=null,stickId=null,current=-1;
+    function resize(){
+      hx=Math.max(1,stage.clientWidth);yz=Math.max(1,stage.clientHeight);
+      cam.aspect=hx/yz;cam.fov=cam.aspect<.9?68:57;cam.updateProjectionMatrix();
+      r.setPixelRatio(Math.min(devicePixelRatio,1.55,Math.sqrt(1850000/(hx*yz))));
+      r.setSize(hx,yz,false);
+    }
+    function camera(){
+      cam.position.set(x,data.ground(x,z)+1.65,z);
+      const flat=Math.cos(pitch);
+      look.set(x+Math.sin(yaw)*flat,cam.position.y+Math.sin(pitch),z+Math.cos(yaw)*flat);
+      cam.lookAt(look);cam.updateMatrixWorld();
+    }
+    function clearWalk(){keys.clear();drag=null;stickId=null;joy.x=joy.y=0;stick.firstElementChild.style.transform=''}
+    function select(s,i){
+      const delta=Math.hypot(x-s.x,z-s.z);
+      if(s.heading!==undefined)yaw=s.heading;
+      else if(delta>.15)yaw=Math.atan2(s.x-x,s.z-z);
+      pitch=s.pitch??0;x=s.x;z=s.z;
+      clearWalk();current=i;explain(s,i,true);
+      menu.forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'));
+    }
+    spans.forEach((s,i)=>{
+      const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
+      const n=document.createElement('small');n.textContent=String(i+1).padStart(2,'0');
+      b.append(n,document.createTextNode(s.label));b.onclick=()=>select(s,i);stops.append(b);menu.push(b);
+      const pin=document.createElement('button');pin.type='button';pin.hidden=true;pin.className='scene-pin';pin.textContent=s.label;pin.onclick=()=>select(s,i);markers.append(pin);pins.push(pin);
+    });
+    reset.onclick=()=>{
+      [x,z,yaw]=data.start;pitch=data.startPitch??0;current=-1;detail.hidden=true;clearWalk();
+      menu.forEach(b=>b.setAttribute('aria-pressed','false'));
+    };
+    function dragView(e){
+      if(drag?.id!==e.pointerId)return;
+      const k=e.pointerType==='touch'?.006:.0035;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      yaw-=dx*k;pitch=clamp(pitch+dy*k,-1.1,1.1);
+      drag.x=e.clientX;drag.y=e.clientY;
+    }
+    stage.addEventListener('pointerdown',e=>{if(drag||e.button!==0)return;stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
+    stage.addEventListener('pointermove',dragView);
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null});
+    function joystick(e){
+      if(e.pointerId!==stickId)return;
+      const rect=stick.getBoundingClientRect();
+      joy.x=(e.clientX-rect.left-rect.width*.5)/29;
+      joy.y=(e.clientY-rect.top-rect.height*.5)/29;
+      const m=Math.max(1,Math.hypot(joy.x,joy.y));joy.x/=m;joy.y/=m;
+      stick.firstElementChild.style.transform='translate('+joy.x*23+'px,'+joy.y*23+'px)';
+    }
+    stick.onpointerdown=e=>{if(stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);joystick(e)};
+    stick.onpointermove=joystick;
+    stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===stickId){stickId=null;joy.x=joy.y=0;stick.firstElementChild.style.transform=''}};
+    const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+    const has=(...v)=>v.some(k=>keys.has(k))?1:0;
+    addEventListener('keydown',e=>{
+      if(e.altKey||e.metaKey||e.ctrlKey||e.target?.closest?.('input,textarea,select'))return;
+      if(movement.includes(e.code)){e.preventDefault();keys.add(e.code)}
+      if(e.code==='Escape'&&!document.querySelector('#lv-flight'))detail.hidden=true;
+    });
+    addEventListener('keyup',e=>keys.delete(e.code));
+    addEventListener('blur',clearWalk);
+    document.addEventListener('visibilitychange',()=>{previous=0;if(document.hidden)clearWalk()});
+    addEventListener('resize',resize);
+    function walk(dt){
+      const forward=has('KeyW','ArrowUp')-has('KeyS','ArrowDown')-joy.y;
+      const right=has('KeyD','ArrowRight')-has('KeyA','ArrowLeft')+joy.x;
+      const n=Math.max(1,Math.hypot(forward,right)),speed=(data.speed||3.8)*dt/n;
+      const dx=(forward*Math.sin(yaw)-right*Math.cos(yaw))*speed;
+      const dz=(forward*Math.cos(yaw)+right*Math.sin(yaw))*speed;
+      if(!dx&&!dz)return;
+      if(data.canWalk(x+dx,z))x+=dx;
+      if(data.canWalk(x,z+dz))z+=dz;
+      if(current>=0&&Math.hypot(x-spans[current].x,z-spans[current].z)>3.3){
+        detail.hidden=true;menu[current]?.setAttribute('aria-pressed','false');current=-1;
+      }
+    }
+    function labels(){
+      const avoid=[],small=hx<560;
+      cam.getWorldDirection(front);
+      for(let i=0;i<spans.length;i++){
+        const s=spans[i],b=pins[i],distance=Math.hypot(s.x-x,s.z-z);
+        vec.set(s.x,data.ground(s.x,s.z)+(s.pinHeight??1.8),s.z);
+        projection.copy(vec).sub(cam.position);
+        const ahead=projection.dot(front);
+        projection.copy(vec).project(cam);
+        const px=(projection.x+1)*.5*hx, py=(1-projection.y)*.5*yz;
+        if(ahead<=0||distance<1.7||distance>35||Math.abs(projection.x)>.8||py<(small?195:150)||py>yz-160||avoid.some(a=>Math.abs(a[0]-px)<105&&Math.abs(a[1]-py)<40)){
+          b.hidden=true;continue;
+        }
+        avoid.push([px,py]);b.hidden=false;b.style.transform='translate('+Math.round(px)+'px,'+Math.round(py)+'px) translate(-50%,-50%)';
+      }
+    }
+    function draw(t){
+      if(!active)return;
+      if(document.hidden){previous=0;raf=requestAnimationFrame(draw);return}
+      if(previous&&t-previous<26&&coarse.matches){raf=requestAnimationFrame(draw);return}
+      const dt=previous?Math.min((t-previous)/1000,.07):0;previous=t;elapsed+=dt;
+      try{
+        walk(dt);camera();data.update?.(elapsed,dt,reduce.matches);r.render(world,cam);labels();
+        if(!document.body.classList.contains('ready')){
+          clearTimeout(timer);status.hidden=true;stick.hidden=false;reset.hidden=false;document.body.classList.add('ready');window.lvTime?.stamp(info.id);
+        }
+      }catch(e){console.warn('场景绘制失败',e);fallback();return}
+      raf=requestAnimationFrame(draw);
+    }
+    resize();raf=requestAnimationFrame(draw);
+  }).catch(e=>{console.warn('时空漫游暂不可用',e);fallback()});
+})();

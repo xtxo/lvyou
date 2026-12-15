@@ -1,0 +1,53 @@
+html.lv-incoming{background:#b0cedf}
+html.lv-incoming body{visibility:hidden}
+html.lv-incoming #lv-flight{visibility:visible}
+#lv-flight{position:fixed;inset:0;z-index:99990;overflow:hidden;display:grid;place-items:center;isolation:isolate;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#132f44;opacity:0;pointer-events:none;transition:opacity .18s ease;--cloud-color:#dfedff;--space-color:#5b89b9}
+#lv-flight[hidden]{display:none!important}
+#lv-flight[data-scene=song]{--cloud-color:#fff2d7;--space-color:#6b95a6}
+#lv-flight.lv-out{opacity:1;pointer-events:auto;animation:lv-overlay-out .59s cubic-bezier(.2,.72,.25,1) both}
+#lv-flight.lv-in{opacity:1;pointer-events:auto}
+#lv-flight.lv-reveal{pointer-events:none}
+#lv-flight .lv-paint:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 53% 47%,#ecf7ff 2%,#c2dced 25%,#769fca 67%,#284e7e)}
+#lv-flight[data-scene=song] .lv-paint:before{background:radial-gradient(ellipse at 50% 44%,#fff8de 0%,#e9d6b4 30%,#a3bac1 66%,#4c6b78)}
+#lv-flight.lv-reveal .lv-paint:before,#lv-flight.lv-reveal .lv-paint:after,#lv-flight.lv-reveal :is(.lv-horizon,.lv-concentric,.lv-cloud-copy){animation:lv-overlay-in .55s ease-out both}
+#lv-flight .lv-paint{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#lv-flight .lv-paint:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,transparent 29%,#3d698144 94%);mix-blend-mode:multiply}
+#lv-flight .lv-horizon{position:absolute;top:42%;left:50%;width:60vmax;height:60vmax;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fffdf2 0%,#eaf6ff94 16%,#dfedff24 43%,transparent 66%);mix-blend-mode:screen}
+#lv-flight .lv-vapor{position:absolute;left:50%;top:48%;width:82vmax;height:82vmax;min-width:460px;min-height:460px;display:block;user-select:none;opacity:.86;transform:translate(calc(-50% + var(--sx)*.58),calc(-50% + var(--sy)*.58)) rotate(var(--r)) scale(calc(var(--s0)*1.18));will-change:transform,opacity}
+#lv-flight .lv-vapor:nth-of-type(2n){--cloud-alpha:.79;opacity:.79}
+#lv-flight .lv-vapor img{display:block;width:100%;height:100%;object-fit:contain;animation:lv-cloud-drift var(--period) ease-in-out var(--phase) infinite alternate;will-change:transform}
+@keyframes lv-cloud-drift{from{transform:translate(-2.5%,-1.5%) scale(1.02)}to{transform:translate(3.5%,2.5%) scale(1.17)}}
+#lv-flight .lv-cloud-meter{width:clamp(90px,18vw,155px);height:2px;margin-top:9px;background:#203e5740;border-radius:9px;overflow:hidden}
+#lv-flight .lv-cloud-meter i{display:block;width:38%;height:100%;background:#1b557a;border-radius:inherit;animation:lv-meter 1.3s ease-in-out infinite}
+@keyframes lv-meter{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+#lv-flight.lv-out .lv-vapor{animation:lv-vapor-out .74s cubic-bezier(.22,.61,.29,1) both}
+#lv-flight.lv-reveal .lv-vapor{animation:lv-vapor-reveal .83s cubic-bezier(.24,.66,.28,1) both}
+#lv-flight .lv-concentric{width:95vmin;height:95vmin;position:absolute;top:48%;left:50%;border-radius:50%;transform:translate(-50%,-50%);border:1px solid #ffffff81;box-shadow:0 0 0 15px #ffffff16,0 0 0 48px #ffffff12;opacity:.4}
+#lv-flight.lv-out .lv-concentric{animation:lv-rings .6s ease-out both}
+#lv-flight .lv-cloud-copy{position:relative;text-align:center;padding:22px 20px;display:grid;place-items:center;gap:8px;text-shadow:0 1px 10px var(--cloud-color)}
+#lv-flight .lv-cloud-brand{font-size:.74rem;font-weight:800;letter-spacing:.18em;color:#365f7f}
+#lv-flight .lv-cloud-title{font-size:clamp(1.45rem,4.5vw,3.2rem);letter-spacing:.13em;font-weight:850;font-family:"Noto Serif CJK SC","Songti SC","SimSun",serif;line-height:1.16}
+#lv-flight .lv-cloud-status{font-size:.85rem;letter-spacing:.05em;color:#40647d}
+#lv-flight .lv-skip{position:absolute;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));padding:8px 12px;min-height:39px;color:#15384f;background:#ffffffe3;border:1px solid #315e8752;border-radius:3px;font:600 .78rem system-ui;cursor:pointer}
+#lv-flight .lv-skip:hover{background:white}#lv-flight .lv-skip:focus-visible{outline:2px solid #326187;outline-offset:3px}
+#lv-flight.lv-out .lv-skip{display:none}
+@keyframes lv-overlay-out{0%{opacity:0}63%,100%{opacity:1}}
+@keyframes lv-overlay-in{0%{opacity:1}100%{opacity:0}}
+@keyframes lv-vapor-out{
+ 0%{opacity:.26;transform:translate(calc(-50% + var(--sx)*1.64),calc(-50% + var(--sy)*1.64)) rotate(var(--r)) scale(calc(var(--s0)*.70))}
+ 62%{opacity:.91}
+ 100%{opacity:.96;transform:translate(calc(-50% + var(--sx)*.58),calc(-50% + var(--sy)*.58)) rotate(var(--r)) scale(calc(var(--s0)*1.28))}
+}
+@keyframes lv-vapor-reveal{
+ 0%{opacity:var(--cloud-alpha,.86)}
+ 35%{opacity:.77}
+ 100%{opacity:0;transform:translate(calc(-50% + var(--sx)*2.7),calc(-50% + var(--sy)*2.7)) rotate(var(--r)) scale(calc(var(--s0)*1.85))}
+}
+@keyframes lv-rings{0%{opacity:.63;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .58s cubic-bezier(.48,.015,.77,.45) both}
+@keyframes lv-dive{0%{scale:1}100%{scale:1.37;filter:brightness(1.31)}}
+@media(prefers-reduced-motion:reduce){
+ #lv-flight.lv-out,#lv-flight.lv-reveal,#lv-flight .lv-vapor,#lv-flight .lv-vapor img,#lv-flight .lv-cloud-meter i,#lv-flight .lv-concentric,html.lv-fly-out :is(#globe,#stage,#song-stage){animation:none!important;transition:none!important}
+ #lv-flight .lv-concentric{display:none}
+ #lv-flight .lv-paint{opacity:.65}
+}

@@ -1,0 +1,42 @@
+(() => {
+  const root=new URL('../',document.currentScript.src);
+  const sites=Object.freeze([
+    {id:'garden',label:'大观园',era:'书中 · 红楼梦',mark:'梦',note:'越过月桥，在竹影里找一找潇湘馆。文学意象，非历史复原。',file:'garden.js',fallback:[['月桥','水面把拱桥折成一轮月。越过桥才看见深处的檐角。'],['潇湘馆','竹影落在白墙上，院子清幽，是《红楼梦》中林黛玉居住的地方。']]},
+    {id:'spring',label:'千禧年春节',era:'约 2000 年代 · 中国北方',mark:'年',note:'先在雪院里看灯笼，再推门回家。电视里的晚会为原创演绎。',file:'spring.js',fallback:[['院子','雪地映着红灯笼。3D 里可以点亮一阵年响特效。'],['厨房','家人围着桌子，擀皮、和馅、包饺子。'],['电视机','老电视正在播放原创模拟春节晚会。']]},
+    {id:'future',label:'云海天港',era:'公元 2186 年 · 想象未来',mark:'未',note:'到云层之上等一艘鲸形渡船。原创科幻场景。',file:'future.js',fallback:[['云上栈桥','走过悬空栈桥，云从脚底慢慢流过去。'],['鲸舟码头','鲸形渡船穿出云层，在天港靠岸。']]}
+  ].map(s=>Object.freeze({...s,url:new URL('era/?site='+s.id,root).href,cover:new URL('assets/era-'+s.id+'.webp',root).href})));
+  function visited(){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem('lv-era-stamps')||'[]');
+      if(Array.isArray(saved))return sites.filter(s=>saved.includes(s.id)).map(s=>s.id);
+    }catch{}
+    return [];
+  }
+  function stamp(id){
+    if(!sites.some(s=>s.id===id))return;
+    try{sessionStorage.setItem('lv-era-stamps',JSON.stringify([...new Set(visited().concat(id))]))}catch{}
+  }
+  function choose(){
+    let last='';
+    try{last=sessionStorage.getItem('lv-last-stop')||''}catch{}
+    const current=new URL(location.href).searchParams.get('site');
+    const list=sites.filter(s=>s.id!==(current||last));
+    const seen=visited(),unseen=list.filter(s=>!seen.includes(s.id));
+    const pick=unseen.length?unseen:list;
+    return pick[Math.floor(Math.random()*pick.length)]||sites[0];
+  }
+  document.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button!==0||e.altKey||e.metaKey||e.ctrlKey||e.shiftKey)return;
+    const el=e.target instanceof Element?e.target.closest('[data-random]'):null;
+    if(!el)return;
+    e.preventDefault();
+    const stop=choose();
+    if(window.lvTravel)window.lvTravel(stop.url);else location.assign(stop.url);
+  });
+  const here=new URL(location.href);
+  if(here.pathname===new URL('era/',root).pathname){
+    const id=here.searchParams.get('site');
+    if(sites.some(s=>s.id===id)){try{sessionStorage.setItem('lv-last-stop',id)}catch{}}
+  }
+  window.lvTime=Object.freeze({sites,choose,stamp,visited});
+})();

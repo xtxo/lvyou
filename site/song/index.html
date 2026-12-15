@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#244341">
+<title>清明上河图 · 汴京画游 | 网上旅游 LVYOU.APP</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="./song.css">
+<!-- flight:start -->
+<script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
+<link rel="stylesheet" href="../assets/cloud-flight-v3.css">
+<script defer src="../assets/cloud-flight-v3.js"></script>
+<!-- flight:end -->
+<script defer src="./path.js"></script>
+</head>
+<body>
+<header>
+  <a href="../" aria-label="返回首页 · 网上旅游 LVYOU.APP" class="brand"><img src="../assets/mark.svg" alt="" width="36" height="36"><span>网上旅游<small>LVYOU.APP</small></span></a>
+  <nav aria-label="漫游工具">
+    <button id="overview" aria-pressed="true" title="切换全景和步行视角 (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8s-2 1-2 3 4 4 9 4 9-2 9-4-2-3-2-3M8 12l4 3-4 3M8 9v-3l4-3 4 3v3"/></svg><span>步行</span></button>
+    <a class="back" href="../world/?view=map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>返回群岛</a>
+  </nav>
+</header>
+<main>
+  <div id="stage" role="group" aria-label="汴河两岸的三维画境。拖动环顾，方向键或 WASD 行走，也可选择下方的三站。"></div>
+  <div class="title"><h1>清明上河图</h1><span>北宋</span></div>
+  <div id="loading" role="status">展开汴京画卷…</div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <section class="journey" aria-label="漫游汴京">
+    <div id="chapter" aria-live="polite" aria-atomic="true"><h2>汴河两岸</h2><p>沿着汴河，从早市走过虹桥，去城门下看看。</p></div>
+    <div class="route" role="group" aria-label="选一站出发">
+      <button data-stop="0" aria-pressed="false"><b>壹</b>河埠市集</button>
+      <button data-stop="1" aria-pressed="false"><b>贰</b>虹桥</button>
+      <button data-stop="2" aria-pressed="false"><b>叁</b>汴京城门</button>
+    </div>
+    <p class="tip"><span>方向键 / WASD 行走 · 拖动环顾 · M 切换视角</span><span>左侧摇杆行走 · 拖动环顾 · 轻点选站</span></p>
+    <div class="credit">
+      <a id="museum" target="_blank" rel="noopener noreferrer" href="https://minghuaji.dpm.org.cn/paint/detail?id=592d80e225aac624977fee2e19452c1f">去故宫名画记看原画 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <span>取意张择端画作，非史实复原或官方项目</span>
+    </div>
+  </section>
+  <noscript><style>#loading,#overview,.route,.tip,#stick{display:none}#stage{background:url('../assets/song-cover.webp') center/cover}</style></noscript>
+</main>
+</body>
+</html>

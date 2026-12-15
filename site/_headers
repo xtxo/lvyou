@@ -1,0 +1,23 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+/
+  Cache-Control: no-cache
+/world/
+  Cache-Control: no-cache
+/assets/*
+  Cache-Control: public, max-age=3600
+/images/*
+  Cache-Control: public, max-age=3600
+/song/
+  Cache-Control: no-cache
+/era/
+  Cache-Control: no-cache
+/era/*
+  Cache-Control: no-cache
+
+/classic/
+  X-Robots-Tag: noindex, follow
+  Cache-Control: no-cache
+/submit/
+  Cache-Control: no-cache
