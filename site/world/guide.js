@@ -12,7 +12,7 @@
       url:'https://www.yuanmingyuanpark.cn/ts/szzlg/',action:'进入官方数字展览馆  ↗',direct:'进入官方展馆  ↗',
       credit:'大水法遗址实景。<a href="https://commons.wikimedia.org/wiki/File:Yuanmingyuan_Ruins_of_Dashuifa_202510.jpg" target="_blank" rel="noopener noreferrer">Air7538</a> 摄 · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · 已裁切、转码'},
     tianmen:{name:'云上天门',kind:'网上旅游 · 原创漫游',cover:'tianmen-cover.webp',alt:'云上天门原创三维场景',
-      note:'沿朱红栈道走进山门，在另一侧的观景台回望这片群岛。拖动画面，可以从不同角度看夕阳和山顶的小亭子。',
+      note:'沿朱红栈道走进山门，在另一侧的观景台回望旅行基地。拖动画面，可以从不同角度看夕阳和山顶的小亭子。',
       credit:'受张家界天门山启发的原创想象场景，并非实景复原。'}
   };
   const timeDialog=$('#time-dialog');
@@ -69,7 +69,7 @@
     }
     $('#guide a').toggleAttribute('aria-current',id==='song'&&!overhead);
     buttons.forEach(b=>b.setAttribute('aria-pressed',String(!overhead&&b.dataset.site===id)));
-    document.title=(id?places[id].name:'漫游群岛')+' · 网上旅游 LVYOU.APP';
+    document.title=(id?places[id].name:'旅行基地')+' · 网上旅游 LVYOU.APP';
     const url=new URL(location.href);
     if(overhead)url.searchParams.set('view','map');else url.searchParams.delete('view');
     if(id)url.searchParams.set('site',id);else url.searchParams.delete('site');

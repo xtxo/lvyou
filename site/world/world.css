@@ -160,3 +160,7 @@ header{padding-top:8px}
 @media(max-width:620px){#tools{gap:8px}#time-station{min-height:34px}.timeline{grid-template-columns:1fr}.timeline a{min-height:73px}.timeline span{padding:10px 12px}.time-heading p{font-size:.77rem}}
 
 .time-bottom{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.time-bottom p{color:#c4d8dd;font-size:.8rem;margin:0}.timeline .stamped i{color:#172734;background:#f4d899}.timeline .stamped i:after{content:' · 已到访';font-size:.68rem}
+
+#base-label{position:absolute;left:var(--pad);top:calc(66px + env(safe-area-inset-top));z-index:2;margin:0;padding:5px 8px;border-radius:4px;border:1px solid #fce2aa5a;background:#0b2332cf;color:#ffdfaa;font-size:11px;font-weight:750;letter-spacing:.1em;pointer-events:none}
+#base-label span{font-size:9px;letter-spacing:.11em;color:#ffefcca8;margin-left:4px}
+@media(max-width:620px){#base-label{top:calc(60px + env(safe-area-inset-top));font-size:10px}}@media(max-height:430px){#base-label span{display:none}}

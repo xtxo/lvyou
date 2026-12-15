@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#102b35">
-<title>漫游群岛 · 网上旅游 LVYOU.APP</title>
+<title>旅行基地 · 网上旅游 LVYOU.APP</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="./world.css?v=era1">
+<link rel="stylesheet" href="./world.css?v=base-1">
 <!-- flight:start -->
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
-<link rel="stylesheet" href="../assets/cloud-flight-v3.css">
+<link rel="stylesheet" href="../assets/cloud-flight-v4.css">
 <script defer src="../assets/time-stops.js"></script>
-<script defer src="../assets/cloud-flight-v3.js"></script>
+<script defer src="../assets/cloud-flight-v4.js"></script>
 <!-- flight:end -->
-<script defer src="./guide.js?v=era1"></script>
+<script defer src="./guide.js?v=base-1"></script>
 </head>
 <body>
 <header>
@@ -25,9 +25,10 @@
 </nav>
 </header>
 <main>
+<p id="base-label" aria-label="旅行基地">旅行基地<span lang="en"> LVYOU BASE</span></p>
 <div id="stage" role="group" aria-label="三维漫游，方向键或 WASD 行走，拖动转动视角，或用下方按钮直达景点"></div>
 <div id="markers"><button id="you" title="你在这里 · 继续漫游" aria-label="你在这里，继续漫游" hidden></button></div>
-<section id="status" role="status"><i></i><span>正在靠岸…</span></section>
+<section id="status" role="status"><i></i><span>正在抵达旅行基地…</span></section>
 <div id="stick" aria-hidden="true"><span></span></div>
 <div id="tools">
 <p id="tip"><span>方向键 / WASD 行走　·　拖动环顾　·　点击景点直达</span><span>左侧摇杆行走 · 拖动环顾 · 轻点景点直达</span></p>
