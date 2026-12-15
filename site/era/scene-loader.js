@@ -12,6 +12,15 @@
   document.body.dataset.era=info.id;
   $('#eyebrow').textContent=info.era;$('#title').textContent=info.label;$('#subtitle').textContent=info.note;
   document.title=info.label+' · 网上旅游 LVYOU.APP';
+  if(info.id==='spring'){
+    import('./spring-film.js?v=2000v1').catch(e=>{
+      console.warn('春节影像暂不可用',e);
+      stage.style.backgroundImage='url("'+info.cover+'")';
+      status.textContent='影像暂未加载，请刷新重试。';
+      document.body.classList.add('fallback','lv-ready');
+    });
+    return;
+  }
   if(info.id==='xiangshan')import('./xiangshan-wish.js?v=ritual1').catch(e=>console.warn('许愿互动暂不可用',e));
   if(info.id==='eiffel'){
     const link=document.createElement('link');link.rel='stylesheet';link.href='./eiffel.css';document.head.append(link);
