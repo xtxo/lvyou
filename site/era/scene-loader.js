@@ -13,17 +13,27 @@
   $('#eyebrow').textContent=info.era;$('#title').textContent=info.label;$('#subtitle').textContent=info.note;
   document.title=info.label+' · 网上旅游 LVYOU.APP';
   if(info.id==='xiangshan')import('./xiangshan-wish.js?v=ritual1').catch(e=>console.warn('许愿互动暂不可用',e));
+  if(info.id==='eiffel'){
+    const link=document.createElement('link');link.rel='stylesheet';link.href='./eiffel.css';document.head.append(link);
+    import('./eiffel-ui.js').catch(e=>console.warn('巴黎标签暂不可用',e));
+  }
   function fallback(){
     if(!active)return;
     active=false;clearTimeout(timer);cancelAnimationFrame(raf);renderer?.dispose();
     stage.replaceChildren();stage.style.backgroundImage='url("'+info.cover+'")';
     stage.setAttribute('role','img');stage.setAttribute('aria-label',info.label+'的三维场景截图');
     status.hidden=true;$('#scene-fallback').hidden=false;document.body.classList.remove('ready');document.body.classList.add('fallback');
-    stick.hidden=true;reset.hidden=true;markers.replaceChildren();stops.replaceChildren();
+    stick.hidden=true;reset.hidden=true;$('#lift-ui').hidden=true;document.body.classList.remove('lv-lifting');markers.replaceChildren();stops.replaceChildren();
     $('#help').hidden=true;action.hidden=true;
     const captions=data?.spots||info.fallback.map(([label,description])=>({label,description}));
     for(const [i,s] of captions.entries()){
-      const b=document.createElement('button');b.type='button';b.textContent=s.label;b.onclick=()=>explain(s,i,false);
+      const b=document.createElement('button');b.type='button';b.textContent=s.label;b.onclick=()=>{
+        if(info.id==='eiffel'){
+          const shot=new URL('../assets/'+(['era-eiffel.webp','eiffel-base.webp','eiffel-deck.webp'][i]||'era-eiffel.webp'),location.href);
+          stage.style.backgroundImage='url("'+shot.href+'")';
+        }
+        explain(s,i,false);
+      };
       stops.append(b);
     }
   }
@@ -36,10 +46,11 @@
     if(!action.hidden){
       action.textContent=s.actionLabel||'体验一下';
       action.onclick=()=>{try{s.action()}catch(e){console.warn('场景互动暂不可用',e)}};
+      if(info.id==='eiffel'&&i===2)action.hidden=true;
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':''))]).then(([T,mod])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':''))]).then(([T,mod])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
@@ -51,32 +62,56 @@
     r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true});
     const keys=new Set(),joy={x:0,y:0};
     const vec=new T.Vector3(),look=new T.Vector3(),projection=new T.Vector3(),front=new T.Vector3();
-    const spans=data.spots.filter(s=>data.canWalk(s.x,s.z));
+    const spans=data.spots.filter(s=>Number.isFinite(s.altitude)||data.canWalk(s.x,s.z));
     const menu=[],pins=[];
     const clamp=T.MathUtils.clamp;
     let [x,z,yaw]=data.start,pitch=data.startPitch??0,hx,yz,elapsed=0,previous=0;
-    let drag=null,stickId=null,current=-1;
+    let drag=null,stickId=null,current=-1,ride=null;
+    const lift=$('#lift-ui'),liftGauge=$('#lift-progress'),liftSkip=$('#lift-skip');
     function resize(){
       hx=Math.max(1,stage.clientWidth);yz=Math.max(1,stage.clientHeight);
       cam.aspect=hx/yz;cam.fov=cam.aspect<.9?68:57;cam.updateProjectionMatrix();
       r.setPixelRatio(Math.min(devicePixelRatio,1.55,Math.sqrt(1850000/(hx*yz))));
       r.setSize(hx,yz,false);
     }
-    function camera(){
-      cam.position.set(x,data.ground(x,z)+1.65,z);
-      const flat=Math.cos(pitch);
-      look.set(x+Math.sin(yaw)*flat,cam.position.y+Math.sin(pitch),z+Math.cos(yaw)*flat);
+    function cameraPose(f){
+      cam.position.set(f.x,f.y,f.z);
+      const flat=Math.cos(f.pitch);
+      look.set(f.x+Math.sin(f.yaw)*flat,f.y+Math.sin(f.pitch),f.z+Math.cos(f.yaw)*flat);
       cam.lookAt(look);cam.updateMatrixWorld();
     }
+    function pose(){return {x,z,y:data.ground(x,z)+1.65,yaw,pitch}}
+    function endRide(){
+      lift.hidden=true;document.body.classList.remove('lv-lifting');
+      if(ride){const before=ride;ride=null;commit(before.s,before.i,before.to);}
+    }
+    function camera(){
+      if(!ride){cameraPose(pose());return;}
+      const t=clamp((elapsed-ride.since)/ride.duration,0,1);
+      liftGauge.value=t;
+      if(t>=1||reduce.matches){endRide();cameraPose(pose());return;}
+      const f=data.cameraPath(ride.from,ride.to,t,ride.s);
+      cameraPose(f&&[f.x,f.y,f.z,f.yaw,f.pitch].every(Number.isFinite)?f:ride.from);
+    }
     function clearWalk(){keys.clear();drag=null;stickId=null;joy.x=joy.y=0;stick.firstElementChild.style.transform=''}
-    function select(s,i){
-      const delta=Math.hypot(x-s.x,z-s.z);
-      if(s.heading!==undefined)yaw=s.heading;
-      else if(delta>.15)yaw=Math.atan2(s.x-x,s.z-z);
-      pitch=s.pitch??0;x=s.x;z=s.z;
+    function commit(s,i,to){
+      data.arrive?.(s,i);
+      ({x,z,yaw,pitch}=to);
       clearWalk();current=i;explain(s,i,true);
       menu.forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'));
+      if(info.id==='eiffel')window.dispatchEvent(new CustomEvent('lvyou:eiffel-stop',{detail:{index:i}}));
     }
+    function select(s,i){
+      if(ride)return;
+      const delta=Math.hypot(x-s.x,z-s.z);
+      const from=pose(),to={x:s.x,z:s.z,y:(s.altitude??data.ground(s.x,s.z))+1.65,yaw:s.heading??(delta>.15?Math.atan2(s.x-x,s.z-z):yaw),pitch:s.pitch??0};
+      if(!reduce.matches&&typeof data.cameraPath==='function'&&Math.abs(from.y-to.y)>7){
+        clearWalk();detail.hidden=true;ride={from,to,s,i,since:elapsed,duration:4.5};
+        $('#lift-label').textContent=to.y>from.y?'前往二层观景台':'返回塔下';liftGauge.value=0;
+        lift.hidden=false;document.body.classList.add('lv-lifting');
+      }else commit(s,i,to);
+    }
+    liftSkip.onclick=endRide;
     spans.forEach((s,i)=>{
       const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
       const n=document.createElement('small');n.textContent=String(i+1).padStart(2,'0');
@@ -84,6 +119,8 @@
       const pin=document.createElement('button');pin.type='button';pin.hidden=true;pin.className='scene-pin';pin.textContent=s.label;pin.onclick=()=>select(s,i);markers.append(pin);pins.push(pin);
     });
     reset.onclick=()=>{
+      ride=null;endRide();data.arrive?.(null,-1);
+      if(info.id==='eiffel')window.dispatchEvent(new CustomEvent('lvyou:eiffel-stop',{detail:{index:-1}}));
       [x,z,yaw]=data.start;pitch=data.startPitch??0;current=-1;detail.hidden=true;clearWalk();
       menu.forEach(b=>b.setAttribute('aria-pressed','false'));
     };
@@ -95,7 +132,7 @@
       if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>8)drag.moved=true;
       drag.x=e.clientX;drag.y=e.clientY;
     }
-    stage.addEventListener('pointerdown',e=>{if(drag||e.button!==0)return;stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false}});
+    stage.addEventListener('pointerdown',e=>{if(ride||drag||e.button!==0)return;stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false}});
     stage.addEventListener('pointermove',dragView);
     if(typeof data.tap==='function'){
       const ray=new T.Raycaster(),point=new T.Vector2();
@@ -120,13 +157,14 @@
       const m=Math.max(1,Math.hypot(joy.x,joy.y));joy.x/=m;joy.y/=m;
       stick.firstElementChild.style.transform='translate('+joy.x*23+'px,'+joy.y*23+'px)';
     }
-    stick.onpointerdown=e=>{if(stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);joystick(e)};
+    stick.onpointerdown=e=>{if(ride||stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);joystick(e)};
     stick.onpointermove=joystick;
     stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===stickId){stickId=null;joy.x=joy.y=0;stick.firstElementChild.style.transform=''}};
     const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
     const has=(...v)=>v.some(k=>keys.has(k))?1:0;
     addEventListener('keydown',e=>{
       if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('#wish-dialog[open]')||e.target?.closest?.('input,textarea,select'))return;
+      if(ride){if(e.code==='Escape'&&!document.querySelector('#lv-flight'))endRide();if(movement.includes(e.code))e.preventDefault();return;}
       if(movement.includes(e.code)){e.preventDefault();keys.add(e.code)}
       if(e.code==='Escape'&&!document.querySelector('#lv-flight'))detail.hidden=true;
     });
@@ -135,6 +173,7 @@
     document.addEventListener('visibilitychange',()=>{previous=0;if(document.hidden)clearWalk()});
     addEventListener('resize',resize);
     function walk(dt){
+      if(ride)return;
       const forward=has('KeyW','ArrowUp')-has('KeyS','ArrowDown')-joy.y;
       const right=has('KeyD','ArrowRight')-has('KeyA','ArrowLeft')+joy.x;
       const n=Math.max(1,Math.hypot(forward,right)),speed=(data.speed||3.8)*dt/n;
@@ -148,11 +187,12 @@
       }
     }
     function labels(){
+      if(ride){for(const b of pins)b.hidden=true;return;}
       const avoid=[],small=hx<560;
       cam.getWorldDirection(front);
       for(let i=0;i<spans.length;i++){
         const s=spans[i],b=pins[i],distance=Math.hypot(s.x-x,s.z-z);
-        vec.set(s.x,data.ground(s.x,s.z)+(s.pinHeight??1.8),s.z);
+        vec.set(s.x,(s.altitude??data.ground(s.x,s.z))+(s.pinHeight??1.8),s.z);
         projection.copy(vec).sub(cam.position);
         const ahead=projection.dot(front);
         projection.copy(vec).project(cam);
@@ -170,6 +210,10 @@
       const dt=previous?Math.min((t-previous)/1000,.07):0;previous=t;elapsed+=dt;
       try{
         walk(dt);camera();data.update?.(elapsed,dt,reduce.matches);r.render(world,cam);labels();
+        if(info.id==='eiffel'&&window.lvEiffelCapture){
+          const cb=window.lvEiffelCapture;window.lvEiffelCapture=null;
+          try{cb(r.domElement)}catch(e){console.warn('明信片暂不可用',e)}
+        }
         if(!document.body.classList.contains('ready')){
           clearTimeout(timer);status.hidden=true;stick.hidden=false;reset.hidden=false;document.body.classList.add('ready');window.lvTime?.stamp(info.id);
         }

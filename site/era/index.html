@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="./era.css">
 <link rel="stylesheet" href="../assets/cloud-flight-v4.css">
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
-<script defer src="../assets/time-stops.js?v=xiangshan1"></script>
+<script defer src="../assets/time-stops.js?v=eiffel1"></script>
 <script defer src="../assets/cloud-flight-v4.js"></script>
-<script defer src="./scene-loader.js?v=ritual1"></script>
+<script defer src="./scene-loader.js?v=eiffel1"></script>
 </head>
 <body>
 <main>
@@ -24,6 +24,11 @@
 </header>
 <div id="tag" aria-live="off"><p id="eyebrow"></p><h1 id="title">时空漫游</h1><p id="subtitle"></p></div>
 <div id="loading" role="status">正在打开时空舱门…</div>
+<section id="lift-ui" hidden aria-label="铁塔观光电梯">
+  <div><span aria-hidden="true">↑</span><strong id="lift-label">观光电梯</strong><small aria-hidden="true">ASCENSEUR</small></div>
+  <progress id="lift-progress" max="1" value="0" aria-label="电梯行程"></progress>
+  <button type="button" id="lift-skip">直接到达</button>
+</section>
 <section id="scene-fallback" hidden aria-label="图文漫游"><p>这台设备没能开启 3D，也可以看场景和站点介绍。</p></section>
 <div id="stick" hidden aria-hidden="true"><i></i></div>
 <section id="hud" aria-label="场景导航">
