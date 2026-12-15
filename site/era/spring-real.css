@@ -1,0 +1,29 @@
+body[data-era=spring]{--spring-ink:#e9d9b8;--spring-dim:#c5b79b;--spring-bg:#171613}
+body[data-era=spring] #stage{background-color:#171613}
+body[data-era=spring] .shade{background:linear-gradient(180deg,#17141094 0%,transparent 36%,transparent 68%,#15120ecc 100%);opacity:.84}
+body[data-era=spring] #eyebrow{color:#e9ca93;letter-spacing:.13em}
+body[data-era=spring] #title{font-family:"Noto Serif CJK SC","Songti SC","STSong",serif;font-weight:600;color:#f9efe0}
+body[data-era=spring] #subtitle{color:#ede2cf}
+body[data-era=spring] header{align-items:center}
+body[data-era=spring] header a,body[data-era=spring] header button{letter-spacing:.035em}
+body[data-era=spring] #spring-audio{display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--spring-ink);white-space:nowrap}
+#spring-audio svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#spring-audio[aria-pressed=true]{color:#ffdda2!important;border-color:#b18c58!important}
+.spring-music-note{position:absolute;top:100%;right:17px;color:#f7dfb5;text-shadow:0 2px 4px #000}
+body[data-era=spring] #stops button{border-color:#b5a7894f;background:#191711a1;color:#f1e2c5}
+body[data-era=spring] #stops button[aria-pressed=true]{color:#2a2116;background:#e2c9a0;border-color:#e2c9a0}
+body[data-era=spring] #stops button small{opacity:.66}
+body[data-era=spring] #detail{background:#211b14ee;border-color:#a2875765}
+body[data-era=spring] #detail-index{color:#e6ca99}
+body[data-era=spring] #detail p{color:#e4d8c2}
+body[data-era=spring] #interact{color:#271f14;background:#e1c79b}
+body[data-era=spring] .scene-pin{border-color:#e4d2ac91;color:#ffefd3;background:#1a1512c4;box-shadow:0 4px 19px #12100bbb}
+#spring-program{font-weight:550;display:inline-block;margin:5px 0 1px;font-size:13px;color:#f1d8a6;text-decoration:underline;text-underline-offset:3px}
+#spring-program[hidden]{display:none}
+@media(max-width:590px){
+ body[data-era=spring] header .brand span small{display:none}
+ body[data-era=spring] header nav{gap:5px}
+ body[data-era=spring] header nav :is(a,button){padding-inline:8px}
+ body[data-era=spring] header nav button[data-random]{display:none}
+ body[data-era=spring] #eyebrow{letter-spacing:.07em}
+}

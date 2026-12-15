@@ -13,13 +13,10 @@
   $('#eyebrow').textContent=info.era;$('#title').textContent=info.label;$('#subtitle').textContent=info.note;
   document.title=info.label+' · 网上旅游 LVYOU.APP';
   if(info.id==='spring'){
-    import('./spring-film.js?v=2000v1').catch(e=>{
-      console.warn('春节影像暂不可用',e);
-      stage.style.backgroundImage='url("'+info.cover+'")';
-      status.textContent='影像暂未加载，请刷新重试。';
-      document.body.classList.add('fallback','lv-ready');
-    });
-    return;
+    const link=document.createElement('link');link.rel='stylesheet';link.href='./spring-real.css?v=1';document.head.append(link);
+    import('./spring-real-ui.js?v=1').catch(e=>console.warn('春节配乐暂不可用',e));
+    reset.textContent='回到院门';
+    document.querySelector('meta[name="theme-color"]').content='#171613';
   }
   if(info.id==='xiangshan')import('./xiangshan-wish.js?v=ritual1').catch(e=>console.warn('许愿互动暂不可用',e));
   if(info.id==='eiffel'){
@@ -59,13 +56,14 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':''))]).then(([T,mod])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':info.id==='spring'?'?v=1':''))]).then(([T,mod])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
     r.outputColorSpace=T.SRGBColorSpace;
     r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.24;
     data=mod.build(T,world);
+    data.configureRenderer?.(r);
     if(!data.canWalk(data.start[0],data.start[1]))throw Error('Invalid start position');
     stage.append(r.domElement);
     r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()},{once:true});
@@ -80,7 +78,8 @@
     function resize(){
       hx=Math.max(1,stage.clientWidth);yz=Math.max(1,stage.clientHeight);
       cam.aspect=hx/yz;cam.fov=cam.aspect<.9?68:57;cam.updateProjectionMatrix();
-      r.setPixelRatio(Math.min(devicePixelRatio,1.55,Math.sqrt(1850000/(hx*yz))));
+      const limit=info.id==='spring'?(coarse.matches?620000:1350000):1850000;
+      r.setPixelRatio(Math.min(devicePixelRatio,info.id==='spring'?1.35:1.55,Math.sqrt(limit/(hx*yz))));
       r.setSize(hx,yz,false);
     }
     function cameraPose(f){
@@ -109,11 +108,12 @@
       clearWalk();current=i;explain(s,i,true);
       menu.forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'));
       if(info.id==='eiffel')window.dispatchEvent(new CustomEvent('lvyou:eiffel-stop',{detail:{index:i}}));
+      if(info.id==='spring')document.dispatchEvent(new CustomEvent('lvyou:spring-stop',{detail:i}));
     }
     function select(s,i){
       if(ride)return;
       const delta=Math.hypot(x-s.x,z-s.z);
-      const from=pose(),to={x:s.x,z:s.z,y:(s.altitude??data.ground(s.x,s.z))+1.65,yaw:s.heading??(delta>.15?Math.atan2(s.x-x,s.z-z):yaw),pitch:s.pitch??0};
+      const from=pose(),to={x:s.x,z:s.z,y:(s.altitude??data.ground(s.x,s.z))+1.65,yaw:(info.id==='spring'&&hx/yz<.7?s.mobileHeading:undefined)??s.heading??(delta>.15?Math.atan2(s.x-x,s.z-z):yaw),pitch:s.pitch??0};
       if(!reduce.matches&&typeof data.cameraPath==='function'&&Math.abs(from.y-to.y)>7){
         clearWalk();detail.hidden=true;ride={from,to,s,i,since:elapsed,duration:4.5};
         $('#lift-label').textContent=to.y>from.y?'前往二层观景台':'返回塔下';liftGauge.value=0;
@@ -130,6 +130,7 @@
     reset.onclick=()=>{
       ride=null;endRide();data.arrive?.(null,-1);
       if(info.id==='eiffel')window.dispatchEvent(new CustomEvent('lvyou:eiffel-stop',{detail:{index:-1}}));
+      if(info.id==='spring')document.dispatchEvent(new CustomEvent('lvyou:spring-stop',{detail:-1}));
       [x,z,yaw]=data.start;pitch=data.startPitch??0;current=-1;detail.hidden=true;clearWalk();
       menu.forEach(b=>b.setAttribute('aria-pressed','false'));
     };
@@ -149,7 +150,9 @@
         if(drag?.id!==e.pointerId||drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>8)return;
         const rect=stage.getBoundingClientRect();
         point.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2);
-        ray.setFromCamera(point,cam);data.tap(ray,{x:e.clientX,y:e.clientY});
+        ray.setFromCamera(point,cam);
+        const picked=data.tap(ray,{x:e.clientX,y:e.clientY});
+        if(info.id==='spring'&&Number.isInteger(picked)&&spans[picked])select(spans[picked],picked);
       });
     }
     addEventListener('lvyou:wish-open',clearWalk);
@@ -201,7 +204,8 @@
       cam.getWorldDirection(front);
       for(let i=0;i<spans.length;i++){
         const s=spans[i],b=pins[i],distance=Math.hypot(s.x-x,s.z-z);
-        vec.set(s.x,(s.altitude??data.ground(s.x,s.z))+(s.pinHeight??1.8),s.z);
+        if(info.id==='spring'&&((s.region==='out'&&z<-.5)||(s.region==='in'&&z>=-.5))){b.hidden=true;continue}
+        if(s.marker)vec.set(...s.marker);else vec.set(s.x,(s.altitude??data.ground(s.x,s.z))+(s.pinHeight??1.8),s.z);
         projection.copy(vec).sub(cam.position);
         const ahead=projection.dot(front);
         projection.copy(vec).project(cam);
@@ -218,7 +222,11 @@
       if(previous&&t-previous<26&&coarse.matches){raf=requestAnimationFrame(draw);return}
       const dt=previous?Math.min((t-previous)/1000,.07):0;previous=t;elapsed+=dt;
       try{
-        walk(dt);camera();data.update?.(elapsed,dt,reduce.matches);r.render(world,cam);labels();
+        walk(dt);camera();data.pose?.(x,z);data.update?.(elapsed,dt,reduce.matches);r.render(world,cam);labels();
+        if(info.id==='spring'&&window.lvSpringCapture){
+          const cb=window.lvSpringCapture;window.lvSpringCapture=null;
+          try{cb(r.domElement,{x,z,yaw,pitch})}catch(e){console.warn('春节截图暂不可用',e)}
+        }
         if(info.id==='eiffel'&&window.lvEiffelCapture){
           const cb=window.lvEiffelCapture;window.lvEiffelCapture=null;
           try{cb(r.domElement)}catch(e){console.warn('明信片暂不可用',e)}
