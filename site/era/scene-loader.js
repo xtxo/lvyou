@@ -12,6 +12,7 @@
   document.body.dataset.era=info.id;
   $('#eyebrow').textContent=info.era;$('#title').textContent=info.label;$('#subtitle').textContent=info.note;
   document.title=info.label+' · 网上旅游 LVYOU.APP';
+  if(info.id==='xiangshan')import('./xiangshan-wish.js?v=ritual1').catch(e=>console.warn('许愿互动暂不可用',e));
   function fallback(){
     if(!active)return;
     active=false;clearTimeout(timer);cancelAnimationFrame(raf);renderer?.dispose();
@@ -38,7 +39,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file)]).then(([T,mod])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':''))]).then(([T,mod])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
@@ -102,11 +103,15 @@
         if(drag?.id!==e.pointerId||drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>8)return;
         const rect=stage.getBoundingClientRect();
         point.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2);
-        ray.setFromCamera(point,cam);data.tap(ray);
+        ray.setFromCamera(point,cam);data.tap(ray,{x:e.clientX,y:e.clientY});
       });
     }
     addEventListener('lvyou:wish-open',clearWalk);
-    for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null});
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>{
+      // Touch starts on the canvas, then the stage explicitly takes capture.
+      // The canvas's bubbled loss is unrelated to losing capture on the stage.
+      if((type!=='lostpointercapture'||e.target===stage)&&drag?.id===e.pointerId)drag=null;
+    });
     function joystick(e){
       if(e.pointerId!==stickId)return;
       const rect=stick.getBoundingClientRect();

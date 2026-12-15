@@ -1,38 +1,79 @@
 body[data-era=xiangshan]{--glass:#2e211ee8;--line:#f7d9a251;--accent:#ffe0a4}
 body[data-era=xiangshan] #tag #title{color:#fff3d9;text-shadow:0 3px 26px #2e1510,0 2px 4px #35231f}
 body[data-era=xiangshan] .shade{background:linear-gradient(#2c140a9c,transparent 27%,transparent 62%,#24140fe0),linear-gradient(105deg,#41261a5c,transparent 37%)}
-.wish-dock{position:fixed;z-index:4;right:var(--pad);bottom:calc(112px + env(safe-area-inset-bottom))}
-.wish-dock button{display:flex;align-items:center;gap:11px;padding:8px 13px 8px 8px;min-height:49px;border:1px solid #edc07a99;border-radius:15px;background:#3d211cea;color:#fff4dc;box-shadow:0 7px 25px #27120d55;text-align:left}
-.wish-dock button:hover{background:#632820}
-.wish-dock strong,.wish-dock small{display:block;line-height:1.25}
-.wish-dock small{font-size:.67rem;color:#f4cb93;margin-top:3px}
-.wish-seal{display:grid;place-items:center;width:31px;height:31px;background:#a43129;color:#fff1d7;border:1px solid #efae7990;border-radius:8px;font:800 18px/1 serif}
-.wish-dialog{color:#281512;background:#f6ead5;border:1px solid #fef1d7;border-radius:21px;padding:0;width:min(520px,calc(100% - 26px));max-height:min(90dvh,820px);box-shadow:0 22px 85px #16090494;overflow:auto;overscroll-behavior:contain}
-.wish-dialog::backdrop{background:#2a140fac;backdrop-filter:blur(6px)}
-.wish-sheet{position:relative;padding:clamp(17px,4.5vw,33px);background:radial-gradient(ellipse at 93% 0%,#eeae8890 0,transparent 49%),#f7ecd7}
-.wish-close{position:absolute;right:13px;top:13px;background:#582a1c13;color:#54231a;width:42px;height:42px;border-radius:50%;font-size:25px}
-.wish-kicker{color:#872d25;font-size:.74rem;letter-spacing:.13em;font-weight:800;margin:0 45px 8px 0}
-.wish-sheet h2{font:800 clamp(1.65rem,6vw,2.45rem)/1.17 'Noto Serif CJK SC','Songti SC',SimSun,serif;letter-spacing:.025em;margin:0 30px 8px 0;color:#531e18}
-.wish-intro{margin:0 0 15px;color:#68483a;font-size:.88rem}
-.wish-form fieldset{margin:0;padding:0;border:0}
-.wish-form legend,.wish-own{font-weight:780;font-size:.88rem;color:#4d281d;margin:0 0 7px}
-.wish-picks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.wish-picks button{min-height:42px;background:#fffbf18c;border:1px solid #ad725455;color:#661f18;border-radius:8px;padding:5px;font-size:.84rem;font-weight:640}
-.wish-picks button[aria-pressed=true]{background:#8e3027;border-color:#8e3027;color:#fffaeb}
-.wish-own{margin-top:13px;display:flex;justify-content:space-between}
-.wish-own small{font-weight:500;color:#815a49}
-#wish-text{font:inherit;font-size:16px;min-height:56px;display:block;width:100%;resize:vertical;background:#fffaf2;border:1px solid #a56a5580;color:#371914;border-radius:8px;padding:7px 10px}
-#wish-rules{color:#745243;margin:6px 0 12px;font-size:.76rem}
-.wish-submit{color:#fff4df;background:#842a22;min-height:44px;width:100%;border-radius:9px;font-weight:780}
-.wish-submit:disabled{opacity:.65;cursor:wait}
-.wish-status{color:#6b241c;font-weight:670;font-size:.84rem;margin:7px 0;min-height:1.24em}
-.wish-public{border-top:1px solid #a9654850;padding-top:8px;font-size:.81rem}
-.wish-public p{margin:0;color:#5a291f}.wish-total{margin-left:9px;color:#81513e}
-.wish-public ul{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:5px 0;padding:0}
-.wish-public li{border-radius:4px;background:#a2352220;padding:3px 7px;overflow-wrap:anywhere;max-width:100%}
-.wish-about{font-size:.77rem;color:#6b4939}.wish-about summary{cursor:pointer}.wish-about p{margin:5px 0 0}.wish-about a{text-decoration:underline;font-weight:750}
-.wish-toast{z-index:8;position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#662820;color:#fff6e4;border:1px solid #eeb47f;border-radius:12px;padding:11px 14px;box-shadow:0 8px 26px #3317095e;max-width:90%;width:max-content;font-weight:750;pointer-events:none}
-.wish-dialog :focus-visible{outline:2px solid #972c24;outline-offset:2px}
-@media(max-width:580px){.wish-dock{bottom:calc(112px + env(safe-area-inset-bottom));right:13px}.wish-dock button{padding:6px 9px 6px 6px}.wish-toast{bottom:calc(177px + env(safe-area-inset-bottom))}}
-@media(max-height:540px) and (orientation:landscape){.wish-dock{right:16px;bottom:90px}.wish-dialog{max-height:90dvh}}
-@media(max-width:580px){body[data-era=xiangshan] #markers .scene-pin:first-child{display:none}}
+.rit-defs{position:absolute;width:0;height:0;overflow:hidden}
+.rit-dock{position:fixed;z-index:4;right:var(--pad);bottom:calc(109px + env(safe-area-inset-bottom));display:flex;gap:7px}
+.rit-dock button{min-width:54px;min-height:51px;display:grid;place-content:center;justify-items:center;gap:0;padding:4px 7px 5px;border:1px solid #ffdfa16d;border-radius:12px;color:#ffe6b5;background:#362219eb;font-size:.7rem;box-shadow:0 5px 14px #1a100b4d}
+.rit-dock button:hover{background:#6d2922}
+.rit-dock #rit-open{background:#773520ea}
+.rit-dock #rit-open:hover{background:#98482f}
+.rit-dock svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rit-reader{position:fixed;z-index:5;inset:0;display:grid;place-items:center;pointer-events:none;padding:30px 0}
+.rit-reader-paper{position:relative;pointer-events:auto;width:min(376px,calc(100% - 55px));min-height:252px;max-height:75dvh;padding:36px 27px 20px;display:grid;align-content:center;text-align:center;color:#461c17;border:1px solid #ffe6b785;border-radius:6px 6px 14px 14px;background:radial-gradient(ellipse at 12% 14%,#ffdb9e,transparent 64%),linear-gradient(128deg,#ffe4ad,#f6be7f 50%,#de7b57);box-shadow:0 21px 58px #27110bc9,0 0 0 1px #7e231f76,0 0 105px #ffd79a43;transform-origin:50% 0;isolation:isolate}
+.rit-reader-paper::before{content:'';position:absolute;inset:7px;z-index:-1;border:1px solid #a5443573;border-radius:3px 3px 10px 10px;pointer-events:none}
+.rit-reader-paper::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:.26;background:repeating-linear-gradient(123deg,transparent 0 4px,#a6483c28 4px 5px,transparent 5px 7px);pointer-events:none}
+.rit-arrival{animation:ritFloat .72s cubic-bezier(.18,.69,.22,1) both}
+@keyframes ritFloat{0%{opacity:0;transform:perspective(580px) translate(var(--rit-from-x),var(--rit-from-y)) scale(.14,.35) rotateX(-33deg) rotateZ(-13deg)}32%{opacity:1}65%{transform:perspective(580px) translate(0,-7px) scale(1,.96) rotateX(6deg) rotateZ(1.6deg)}100%{transform:translate(0,0) scale(1) rotate(0)}}
+.rit-thread{position:absolute;top:-32px;left:50%;transform:translateX(-50%);width:24px;height:44px;border:2px solid #b32a25;border-radius:50% 50% 44% 44%;box-shadow:0 1px 2px #5e2114;pointer-events:none}
+.rit-thread i{position:absolute;bottom:-1px;left:6px;width:8px;height:8px;border:1px solid #592018;border-radius:99px;background:#74341e;box-shadow:0 0 0 2px #ba6b3e55}
+.rit-x{position:absolute;right:10px;top:9px;display:grid;place-items:center;padding:0;width:43px;height:43px;border:0;background:#712b2013;border-radius:50%;color:#6a2d24;font-size:25px;line-height:1}
+.rit-x:hover{background:#9c543640}
+.rit-stamp{display:grid;place-items:center;justify-self:center;width:38px;height:38px;border:2px double #933326;border-radius:9px;color:#9d342a;font:850 22px/1 'Noto Serif CJK SC','Songti SC',SimSun,serif;transform:rotate(-8deg);margin-bottom:10px}
+.rit-source{margin:0;color:#823d2c;font-size:.72rem;font-weight:870;letter-spacing:.23em}
+.rit-reader blockquote{margin:13px 0 12px;line-height:1.46;font-family:'Noto Serif CJK SC','Songti SC',SimSun,serif;font-size:clamp(1.35rem,5.3vw,2rem);font-weight:790;letter-spacing:.09em;text-wrap:balance;overflow-wrap:anywhere;max-height:34dvh;overflow:auto}
+.rit-read-base{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #923d263f;margin:0 2px;color:#722b22;font-size:.78rem}
+.rit-kind{font-size:.72rem}
+.rit-next{background:transparent;min-height:42px;padding:3px;font-weight:750}
+.rit-next:hover{text-decoration:underline}
+.rit-dialog{margin:auto auto clamp(33px,8vh,98px);padding:0;width:min(420px,calc(100% - 28px));max-height:calc(100dvh - 54px);color:#fff0d1;border:1px solid #d69d62a6;border-radius:17px;overscroll-behavior:contain;box-shadow:0 24px 67px #1c0f0b9a;background:#35211dec}
+.rit-dialog[open]{animation:ritCoals .33s cubic-bezier(.17,.78,.24,1) both}
+@keyframes ritCoals{from{transform:translateY(15px) scale(.98);opacity:0}}
+.rit-dialog::backdrop{background:radial-gradient(ellipse at 50% 55%,transparent 0,#1e110c74 100%);backdrop-filter:blur(1px)}
+.rit-form{position:relative;text-align:center;padding:16px 20px 14px;background:radial-gradient(ellipse at 50% 101%,#a850318e 0,transparent 62%);}
+.rit-form .rit-close{color:#ffe7bf;background:#fff1df13}
+.rit-form h2{margin:2px auto 9px;font:780 clamp(1.35rem,5vw,1.7rem)/1.38 'Noto Serif CJK SC','Songti SC',SimSun,serif;letter-spacing:.15em}
+.rit-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rit-trio button{border:1px solid #ffe3a444;border-radius:11px;background:#c39c6b0d;color:#fae1aa;padding:5px 0 7px;display:grid;place-items:center;min-height:108px;line-height:1.1}
+.rit-trio button:hover{background:#93633a40}
+.rit-trio button[aria-pressed=true]{border-color:#ffbe7f;background:#b1653b3d;box-shadow:inset 0 0 25px #ffb47222}
+.rit-trio svg{width:48px;height:81px;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rit-stick{stroke:#d1925b;stroke-width:2.8}.rit-ember{fill:#d58e65;stroke:#5e251b;stroke-width:1}
+.rit-sand{stroke:#d79b65;stroke-width:1.2}
+.rit-smoke{stroke:#fcdcc0;stroke-width:1.2;opacity:0;transform-origin:50% 35%}
+.rit-trio button[aria-pressed=true] .rit-ember{fill:#ffc18b;filter:drop-shadow(0 0 5px #ff6c54)}
+.rit-trio button[aria-pressed=true] .rit-smoke{opacity:.7;animation:ritSmoke 2.8s cubic-bezier(.61,.05,.43,.97) infinite alternate}
+@keyframes ritSmoke{to{opacity:.25;transform:translate(4px,-4px) rotate(9deg) scale(1.05)}}
+.rit-draft{margin-top:10px}
+.rit-preview{color:#ffe5b7;font-family:'Noto Serif CJK SC','Songti SC',SimSun,serif;font-size:1.1rem;line-height:1.34;font-weight:750;letter-spacing:.05em;margin:5px 0 9px}
+#rit-text{color:#3e2119;font:inherit;font-size:16px;background:#f9e0b7;display:block;width:100%;min-height:52px;padding:7px 10px;border-radius:8px;border:1px solid #ecc597;margin:0 0 8px;resize:vertical}
+.rit-submit{width:100%;min-height:42px;background:#edd099;color:#5e271b;border-radius:8px;font-weight:840;letter-spacing:.08em}
+.rit-submit:hover{background:#ffe5ad}
+.rit-submit:disabled{opacity:.65;cursor:wait}
+.rit-status{font-size:.78rem;color:#ffe1a7;line-height:1.25;margin:8px 0 0}
+.rit-status:empty{display:none}
+.wish-root :focus-visible,.rit-dialog :focus-visible,.rit-reader :focus-visible{outline:2px solid #e88748;outline-offset:2px}
+.rit-toast{position:fixed;z-index:8;top:65%;left:50%;transform:translateX(-50%);background:#842e28;color:#ffe9bb;border:1px solid #de9560;border-radius:50px;padding:8px 15px;box-shadow:0 6px 25px #39160fa3;pointer-events:none;font-weight:790}
+.rit-toast:not([hidden]){animation:ritCoals .32s ease-out}
+@media(max-width:580px){
+ body[data-era=xiangshan] #markers .scene-pin:first-child{display:none}
+ .rit-dock{right:12px;bottom:calc(112px + env(safe-area-inset-bottom));gap:6px}
+ .rit-dock button{min-height:46px;min-width:45px;padding:3px 5px}
+ .rit-dock svg{width:26px;height:26px}
+}
+@media(max-height:540px){
+ .rit-reader-paper{min-height:190px;padding-top:19px;padding-bottom:10px}
+ .rit-stamp{width:30px;height:30px;font-size:17px;margin-bottom:6px}
+ .rit-reader blockquote{margin:8px 0}
+ .rit-dialog{margin:auto;max-height:calc(100dvh - 14px)}
+}
+@media(prefers-reduced-motion:reduce){.rit-arrival,.rit-dialog[open],.rit-toast:not([hidden]),.rit-trio button[aria-pressed=true] .rit-smoke{animation:none}}
+/* The three sticks rise out of the light, rather than living in form cards. */
+.rit-dialog{background:transparent;border-color:transparent;box-shadow:none}
+.rit-dialog::backdrop{background:linear-gradient(0deg,#25150ee6 0%,#2d1b127d 46%,#24170712 77%);backdrop-filter:none}
+.rit-form{border-radius:50% 50% 14px 14px;background:radial-gradient(ellipse at 50% 68%,#332218ef 8%,#3a251be0 46%,#36211762 69%,transparent 78%);padding-inline:23px}
+.rit-form h2{text-shadow:0 2px 10px #150a06,0 1px 2px #1d0d08}
+.rit-trio button{border-color:transparent;border-radius:50%;background:transparent;text-shadow:0 2px 7px #140905}
+.rit-trio button:hover{background:radial-gradient(ellipse,#ad774322,transparent 71%)}
+.rit-trio button[aria-pressed=true]{border-color:transparent;background:radial-gradient(ellipse,#c0773d5f,transparent 71%);box-shadow:none}
+.rit-trio button[aria-pressed=true] span::after{content:'';display:block;height:1px;width:16px;margin:5px auto 0;background:#ffd898}
+.rit-preview,.rit-status{text-shadow:0 1px 5px #190c08}

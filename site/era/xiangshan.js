@@ -109,6 +109,7 @@ export function build(T, scene) {
   function quad(a,b,c,d,col,shade=1){tri(a,b,c,col,shade);tri(a,c,d,col,shade)}
   const ink=0x463337, charcoal=0x233742, jade=0x236060, brass=0xebae55, vermilion=0xb63222;
   // Loop of pale stone below the branches, with shadows painted into the paving.
+  const bx=1.76,bz=3.19;
   const flag=painted(mobile?1024:1536,mobile?1024:1536,(c,w,h)=>{
     const u=w/30;
     c.fillStyle='#9c6946';c.fillRect(0,0,w,h);
@@ -137,6 +138,7 @@ export function build(T, scene) {
     for(let k=1;k<12;k++)shade(-.6-k*.17,k*.35,.57,.61,.37);
     for(const side of [-1,1])for(let i=0;i<5;i++)shade(side*R(7,11),R(1,10),5,5,.53);
     for(let i=0;i<1100;i++)shade(R(-7,4),R(-1,8),R(.04,.28),R(.04,.23),R(.09,.23));
+    shade(bx+.14,bz+.24,.91,.84,.63);
     // Golden circles trace the edge of the tree well.
     c.strokeStyle='#f8c978';c.lineWidth=.034;
     for(const a of [1.94,2,4.18]){c.beginPath();c.arc(-.56,0,a,0,TAU);c.stroke();}
@@ -239,6 +241,134 @@ export function build(T, scene) {
     stamp('rock',choose([0x73312d,0xaa3920,0x943027,0xe37220,0x6e4729]),x,R(-4.1,-3.5),z,R(1.3,3.2),R(2,3.48),R(1.3,3.2),a);
   }
 
+  // An aged-bronze censer, inspired by the short three-footed 宣德式 silhouette.
+  // Original prop for this virtual ritual; not a replica of a real object.
+  const burnerFaces=[];
+  function censerPart(g,m,x=0,y=0,z=0){
+    const o=mesh(g,m,bx+x,y,bz+z);burnerFaces.push(o);return o;
+  }
+  const baseStone=new T.MeshLambertMaterial({color:0xa79178,toneMapped:false});
+  const stoneEdges=new T.MeshLambertMaterial({color:0x786251,toneMapped:false});
+  censerPart(new T.CylinderGeometry(.58,.64,.19,8,1,false,PI/8),stoneEdges,0,.102);
+  censerPart(new T.CylinderGeometry(.493,.52,.5,8,1,false,PI/8),baseStone,0,.403);
+  censerPart(new T.CylinderGeometry(.57,.533,.076,8,1,false,PI/8),stoneEdges,0,.678);
+  censerPart(new T.CylinderGeometry(.592,.573,.052,8,1,false,PI/8),baseStone,0,.733);
+
+  const patina=painted(512,256,(c,w,h)=>{
+    c.fillStyle=gradient(c,0,0,0,h,[[0,'#8a6534'],[.12,'#5b5b3a'],[.36,'#6b532f'],[.57,'#6e5530'],[.76,'#3f402e'],[1,'#6e4d30']]);c.fillRect(0,0,w,h);
+    // Paint in an independent seed so the hillside remains unchanged.
+    let s=937;const n=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296);
+    for(let k=0;k<2300;k++){
+      const x=w*n(),y=h*n(),a=1+28*n()**3,b=.8+15*n()**2;
+      oval(c,x,y,a,b,n(),['#d5a25b0d','#67847a23','#180b1730','#4c634927','#dbb46f19'][k%5]);
+    }
+  });
+  const bronze=new T.MeshStandardMaterial({color:0xc6a276,map:patina,roughness:.48,metalness:.32,toneMapped:false});
+  const darkBronze=new T.MeshStandardMaterial({color:0x654327,roughness:.61,metalness:.34,toneMapped:false});
+  const brightBronze=new T.MeshStandardMaterial({color:0xca9956,roughness:.41,metalness:.29,toneMapped:false});
+  censerPart(new T.LatheGeometry([
+    [.095,.90],[.198,.895],[.297,.922],[.393,.977],[.455,1.060],[.473,1.142],
+    [.463,1.205],[.409,1.278],[.398,1.338],[.451,1.349],[.462,1.376],[.422,1.397],
+    [.378,1.383],[.368,1.336],[.371,1.258],[.413,1.163],[.393,1.11],[.324,1.064],[.1,1.023]
+  ].map(([a,b])=>new T.Vector2(a,b)),mobile?36:56),bronze);
+  function band(radius,height,width,mat){
+    const o=censerPart(new T.TorusGeometry(radius,width,7,mobile?38:60),mat,0,height);o.rotation.x=PI/2;return o;
+  }
+  band(.451,1.372,.017,brightBronze);band(.408,1.296,.010,brightBronze);
+  band(.463,1.158,.011,darkBronze);band(.462,1.134,.012,brightBronze);
+  band(.375,1.001,.01,darkBronze);
+  const ashes=painted(128,128,(c,w,h)=>{
+    c.fillStyle='#49413b';c.fillRect(0,0,w,h);
+    for(let k=0;k<733;k++){
+      const x=(k*31.577)%w,y=(k*77.668)%h;
+      oval(c,x,y,1.7+(k%11)*.15,.88+(k%17)*.09,k*.33,['#777169','#635c54','#29282a','#5c4a3f','#8b8173'][k%5]);
+    }
+  });
+  censerPart(new T.CylinderGeometry(.377,.385,.018,mobile?32:48),new T.MeshBasicMaterial({map:ashes,color:0xb0a79e,toneMapped:false}),0,1.215);
+  function censerCurve(rows,width,mat){
+    return censerPart(new T.TubeGeometry(new T.CatmullRomCurve3(rows.map(a=>V(...a))),Math.max(12,rows.length*3),width,6,false),mat);
+  }
+  for(const sgn of [-1,1]){
+    const ear=[[.386,1.265,.01],[.542,1.251,.007],[.648,1.321,0],[.655,1.478,-.021],[.588,1.543,-.037],[.507,1.543,-.04],[.465,1.493,-.03],[.498,1.445,-.018]];     
+    censerCurve(ear.map(([x,y,z])=>[sgn*x,y,z]),.052,darkBronze);
+    censerCurve(ear.map(([x,y,z])=>[sgn*x,y+.017,z+.037]),.012,brightBronze);
+    const boss=censerPart(new T.SphereGeometry(1,10,7),brightBronze,sgn*.447,1.269,.041);boss.scale.set(.064,.054,.073);
+  }
+  for(let k=0;k<3;k++){
+    const a=k*TAU/3,foot=(d,y)=>[d*sin(a),y,d*cos(a)];
+    censerCurve([foot(.225,.986),foot(.29,.884),foot(.308,.803),foot(.372,.771)],.08,darkBronze);
+    const tip=censerPart(new T.SphereGeometry(1,10,6),brightBronze,...foot(.371,.78));tip.scale.set(.137,.042,.102);tip.rotation.y=a;
+  }
+  const plaque=painted(256,160,(c,w,h)=>{
+    const g=gradient(c,0,0,w,h,[[0,'#ddb071'],[.36,'#9b6b43'],[.77,'#523b2f'],[1,'#ca995f']]);c.fillStyle=g;c.fillRect(0,0,w,h);
+    c.strokeStyle='#e9bb78';c.lineWidth=2.4;c.strokeRect(9,9,w-18,h-18);
+    c.fillStyle='#ffe4a3';c.font='bold 65px "Noto Serif CJK SC","Songti SC",serif';c.textAlign='center';c.fillText('香',w*.5,h*.67);
+    for(const a of [.126,.874])oval(c,w*a,h*.5,6,6,0,'#e3b56d');
+  });
+  censerPart(new T.PlaneGeometry(.268,.167),new T.MeshBasicMaterial({map:plaque,toneMapped:false}),0,.464,.456);
+  // A tiny cloud-scroll chased into the belly, lit from the oblique sunset.
+  for(let i=0;i<6;i++){
+    const center=i*TAU/6,rows=[];
+    for(let j=0;j<=16;j++){
+      const u=j/16,a=center+(u-.5)*.283;
+      rows.push([.461*sin(a),1.066+.045*sin(u*TAU),.461*cos(a)]);
+    }
+    censerCurve(rows,.009,brightBronze);
+  }
+  const woodInk=new T.MeshBasicMaterial({color:0x843f2f,toneMapped:false});
+  const glowingCoal=new T.MeshBasicMaterial({color:0xffaf59,toneMapped:false});
+  const incenses=[];
+  for(let i=0;i<3;i++){
+    const x=(i-1)*.113,z=[.009,-.086,.03][i],height=[.62,.81,.69][i];
+    const stick=censerPart(new T.CylinderGeometry(.012,.014,height,6),woodInk,x,1.212+height*.5,z);
+    stick.rotation.z=(1-i)*.102;
+    const head=[x-(1-i)*.102*height*.5,1.212+height-.004,z];
+    censerPart(new T.SphereGeometry(.018,8,5),glowingCoal,...head);
+    incenses.push(head);
+  }
+  const timeUniform={value:0},glowUniform={value:0};
+  const smokeG=new T.BufferGeometry(),smokeP=[],smokeU=[],smokeI=[];
+  // Three low-cost shaded ribbons, rising in the breeze from the actual tips.
+  for(const [j,head] of incenses.entries()){
+    const n=mobile?16:24,offset=smokeP.length/3;
+    for(let k=0;k<=n;k++){
+      for(let sided of [-1,1]){smokeP.push(bx+head[0],head[1],bz+head[2]);smokeU.push(sided,k/n,j)}
+      if(k<n){const i=offset+k*2;smokeI.push(i,i+1,i+2,i+1,i+3,i+2)}
+    }
+  }
+  smokeG.setAttribute('position',new T.Float32BufferAttribute(smokeP,3));
+  smokeG.setAttribute('trail',new T.Float32BufferAttribute(smokeU,3));smokeG.setIndex(smokeI);
+  const smoke=mesh(smokeG,new T.ShaderMaterial({
+    uniforms:{windTime:timeUniform,offering:glowUniform},transparent:true,depthWrite:false,side:T.DoubleSide,
+    vertexShader:`
+      attribute vec3 trail;
+      uniform float windTime;
+      varying vec3 strand;
+      void main(){
+        strand=trail;
+        float u=trail.y, phase=trail.z*3.997;
+        vec3 p=position;
+        vec3 right=normalize(vec3(cameraPosition.z-p.z,0.,p.x-cameraPosition.x)+vec3(.00001,0.,0.));
+        float edge=pow(u,1.35);
+        p.y+=u*(1.97+trail.z*.131);
+        p.x+=.40*u*u+edge*.16*sin(u*17.-windTime*1.3+phase);
+        p.z+=.27*edge*cos(u*13.-windTime*.93+phase);
+        p+=right*trail.x*(.015+.105*edge)*(1.+.23*sin(u*16.-windTime*1.07+phase));
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }`,
+    fragmentShader:`
+      uniform float windTime,offering;
+      varying vec3 strand;
+      void main(){
+        float f=strand.y;
+        float core=pow(max(0.,1.-abs(strand.x)),2.);
+        float taper=smoothstep(0.,.07,f)*(1.-smoothstep(.49,1.,f));
+        float density=.67+.33*sin(f*25.-windTime*.95+strand.z*4.);
+        gl_FragColor=vec4(.95,.9,.82,core*taper*density*(.4+.16*offering));
+      }`
+  }));smoke.frustumCulled=false;smoke.renderOrder=2;
+
+
   // Each smoke-tree tuft is an original cutout of round, overlapping leaves;
   // behind the bright edge lie plum shadows and a few sunlit ochre leaves.
   const foliage=painted(1024,1024,(c,w,h)=>{
@@ -335,18 +465,20 @@ export function build(T, scene) {
       }
     }
   });
+  const maskedSurfaces=[];
   for(const [k,instances] of columns.entries()){
     const g=tuftGeom.clone(),uv=g.attributes.uv;
     for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+(k%2))*.5,(uv.getY(i)+1-(k>>1))*.5);
     const obj=new T.InstancedMesh(g,new T.MeshBasicMaterial({map:foliage,side:T.DoubleSide,alphaTest:.43,toneMapped:false}),instances.length);
-    instances.forEach((mat,i)=>obj.setMatrixAt(i,mat));scene.add(obj);
+    instances.forEach((mat,i)=>obj.setMatrixAt(i,mat));scene.add(obj);maskedSurfaces.push(obj);
   }
   const surfaces=new T.BufferGeometry();
   surfaces.setAttribute('position',new T.Float32BufferAttribute(points,3));surfaces.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  mesh(surfaces,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));
+  const solidSurfaces=[floor,mesh(surfaces,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}))];
   for(const {kind,glow,run} of batches.values()){
     const group=new T.InstancedMesh(shapes[kind],glow?plain:lit,run.length);
     run.forEach(([mat,col],i)=>{group.setMatrixAt(i,mat);group.setColorAt(i,new T.Color(col))});scene.add(group);
+    if(!glow&&kind!=='leaf')solidSurfaces.push(group);
   }
 
   // The decorative knots are not visitor submissions. No unreviewed text ever
@@ -383,7 +515,7 @@ export function build(T, scene) {
   tagPlane.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,0,0,1,0,0,1,1,1,0,0,1,0],2));
   tagPlane.setIndex([0,2,1,2,3,1,4,6,5,6,7,5]);
   const signs=new T.InstancedMesh(tagPlane,new T.MeshBasicMaterial({map:silk,alphaTest:.48,toneMapped:false,side:T.FrontSide}),slots.length+1);
-  signs.frustumCulled=false;scene.add(signs);
+  signs.frustumCulled=false;signs.boundingSphere=new T.Sphere(V(0,2.7,0),7.7);scene.add(signs);
   const particles=new T.InstancedMesh(shapes.leaf,plain,mobile?96:152),flakes=[];
   for(let k=0;k<particles.count;k++){
     const pulse=k<34;
@@ -391,16 +523,30 @@ export function build(T, scene) {
     particles.setColorAt(k,new T.Color(pulse?0xffe493:choose([0xffd280,0xee561e,0xd32f14,0xff9e34,0xffed83])));
   }
   particles.frustumCulled=false;scene.add(particles);
-  const open=()=>window.dispatchEvent(new CustomEvent('lvyou:wish-open'));
-  let total=0,last=0,celebrate=-100,breeze=-100;
+  let total=0,last=0,celebrate=-100,breeze=-100,stoke=-100,readSlot=-1,readAt=-100,feed=0;
+  const open=()=>{stoke=last;window.dispatchEvent(new CustomEvent('lvyou:wish-open'));};
   function reflectCount(count){if(Number.isSafeInteger(count)&&count>=0)total=min(maxExtra,count)}
+  function reflectFeed(length){if(Number.isSafeInteger(length)&&length>=0)feed=min(maxExtra,length)}
   reflectCount(window.lvXiangshanWishCount);
+  reflectFeed(window.lvXiangshanWishFeedLength);
   window.addEventListener('lvyou:wish-count',e=>reflectCount(e.detail?.count));
-  window.addEventListener('lvyou:wish-hung',()=>{celebrate=last});
+  window.addEventListener('lvyou:wish-feed',e=>reflectFeed(e.detail?.length));
+  window.addEventListener('lvyou:wish-hung',()=>{celebrate=last;stoke=last});
+  // Each face keeps its position. Only its mapped, already-approved list index
+  // travels across the integration boundary. The scene never receives text.
+  const orderedSlots=[7,5,6,13,1,4,11,10,12,18,17,0,14,3,16,19,20,2];
+  const tagIndex=new Map(orderedSlots.map((slot,i)=>[slot,i]));
+  function readTag(slot,point){
+    const i=tagIndex.get(slot),visitor=Number.isInteger(i)&&i<feed;
+    const xy=Number.isFinite(point?.x)&&Number.isFinite(point?.y)?{x:point.x,y:point.y}:{};
+    readSlot=slot;readAt=last;
+    window.dispatchEvent(new CustomEvent('lvyou:wish-read',{detail:visitor?{index:i,...xy}:{sample:slot%4,...xy}}));
+  }
   const target=branchPaths[5].getPointAt(.245);
   function update(t,dt,reduce){
     last=t;const age=t-celebrate,k=reduce?0:t,gust=reduce?0:max(0,1-(t-breeze)/5);
     const visible=baseSigns+total,selected=celebrate>=0;
+    timeUniform.value=k;glowUniform.value=reduce?0:max(0,1-(t-stoke)/5);
     signs.count=visible+(selected?1:0);
     for(let i=0;i<signs.count;i++){
       const hero=i===visible,sign=hero?{p:target,scale:1.54,wave:0,a:0}:slots[i];
@@ -410,7 +556,8 @@ export function build(T, scene) {
         const u=min(1,age/1.45),fly=(1-u)**2;
         temp.position.add(V(sin(u*PI)*.83,-1.98*fly,3.85*fly));
       }
-      temp.scale.set(.365*scale,1.37*scale,1);
+      const chosen=(!reduce&&i===readSlot)?1+.12*max(0,1-(t-readAt)/.84):1;
+      temp.scale.set(.365*scale*chosen,1.37*scale*chosen,1);
       temp.rotation.set(.12*drift,a+.18*drift,(.14+.14*drift+.11*sin(k*2+wave))*(1+gust),'YXZ');
       temp.updateMatrix();signs.setMatrixAt(i,temp.matrix);
     }
@@ -431,15 +578,41 @@ export function build(T, scene) {
     particles.instanceMatrix.needsUpdate=true;
   }
   update(0,0,true);
-  const touchZones=[
-    new T.Box3(V(-1.13,.25,-.71),V(-.09,2.34,.7)),
-    new T.Box3(V(-2.7,1.6,-.7),V(2.84,3.9,2.38)),
-    new T.Box3(V(-4.8,2.35,-.8),V(4.8,4.2,1.35)),
-    new T.Box3(V(-3.4,3.12,-2.6),V(3.5,5.68,2.33))
-  ];
-  function tap(raycaster){if(touchZones.some(zone=>raycaster.ray.intersectsBox(zone)))open()}
+  // True instance hit testing with the same alpha cutout used by the GPU.
+  // Occlusion matters when walking behind branches or looking through tassels.
+  const maskData=new Map();
+  function opaque(hit,texture,alphaTest){
+    if(!hit.uv)return false;
+    const c=texture.image,w=c.width,h=c.height;
+    let stored=maskData.get(texture);
+    if(!stored){stored=c.getContext('2d').getImageData(0,0,w,h).data;maskData.set(texture,stored)}
+    const u=max(0,min(w-1,Math.floor(hit.uv.x*w)));
+    const v=max(0,min(h-1,Math.floor((1-hit.uv.y)*h)));
+    return stored[(v*w+u)*4+3]>=alphaTest*255;
+  }
+  const paddedBurner=new T.Box3(V(bx-.47,.76,bz-.44),V(bx+.47,1.43,bz+.46));
+  const hitPoint=V(0,0,0);
+  function tap(raycaster,point){
+    const tag=raycaster.intersectObject(signs,false).find(h=>opaque(h,silk,.45));
+    const hit=raycaster.intersectObjects(burnerFaces,false)[0];
+    const pad=mobile&&!hit?raycaster.ray.intersectBox(paddedBurner,hitPoint):null;
+    const burner=hit?.distance??(pad?pad.distanceTo(raycaster.ray.origin):Infinity);
+    const at=min(tag?.distance??Infinity,burner);
+    if(!Number.isFinite(at))return false;
+    const prev=raycaster.far;
+    let blocked;
+    try{
+      raycaster.far=min(prev,at-.013);
+      blocked=raycaster.intersectObjects(solidSurfaces,false).length>0 ||
+        raycaster.intersectObjects(maskedSurfaces,false).some(h=>opaque(h,foliage,.43));
+    }finally{raycaster.far=prev}
+    if(blocked)return false;
+    if(burner<=(tag?.distance??Infinity))open();
+    else readTag(tag.instanceId,point);
+    return true;
+  }
   function canWalk(x,z){
-    if(abs(x)>11.04||z>10.61||z< -5.62||hypot(x+.56,z)<1.91)return false;
+    if(abs(x)>11.04||z>10.61||z< -5.62||hypot(x+.56,z)<1.91||hypot(x-bx,z-bz)<.7)return false;
     for(const [a,b] of [[-10,3],[9,-2],[8,5.65],[-6,8.4],[5.5,9.75],[-11,9.5],[10.5,10.4]])if(hypot(x-a,z-b)<.47)return false;
     for(let i=0;i<8;i++){
       const a=(i+.5)*PI/4;if(hypot(x-px-1.88*sin(a),z-pz-1.88*cos(a))<.28)return false;
@@ -447,8 +620,9 @@ export function build(T, scene) {
     return true;
   }
   return {start:[0,9.94,PI],startPitch:.143,speed:3.28,ground:(x,z)=>hypot(x-px,z-pz)<2.24 ? .15 : 0,canWalk,update,tap,spots:[
-    {x:.17,z:5.21,heading:PI,pitch:.16,pinHeight:.73,label:'许愿树',description:'香山红叶以黄栌为主。这里的许愿树长在网上，红签只系在风里。',actionLabel:'挂一张红签',action:open},
+    {x:.17,z:5.21,heading:PI,pitch:.16,pinHeight:.73,label:'许愿树',description:'点一下风里的红签，看看上面写了什么。自己的愿望，可以在树前的香炉处写。',actionLabel:'读一张红签',action:()=>readTag(orderedSlots[0])},
     {x:-4.8,z:2.31,heading:3.73,pitch:.154,pinHeight:1.36,label:'紫烟亭',description:'香炉峰上有座紫烟亭。晨昏时，薄雾染上淡紫色，亭子在云里时隐时现。',actionLabel:'唤一阵秋风',action:()=>{breeze=last;}},
-    {x:6.08,z:-3.71,heading:2.68,pitch:.143,pinHeight:1.59,label:'琉璃塔',description:'远处的琉璃塔取材自香山昭庙。七层、八角，每个檐角悬一枚铜铃，合起来是五十六枚。'}
+    {x:6.08,z:-3.71,heading:2.68,pitch:.143,pinHeight:1.59,label:'琉璃塔',description:'远处的琉璃塔取材自香山昭庙。七层、八角，每个檐角悬一枚铜铃，合起来是五十六枚。'},
+    {x:1.97,z:5.42,heading:-3.04,pitch:-.075,pinHeight:.98,label:'香炉',description:'在三炷香前停一停。点香，写下自己的心愿。',actionLabel:'点香许愿',action:open}
   ]};
 }
