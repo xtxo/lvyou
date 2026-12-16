@@ -11,6 +11,7 @@
     uniform sampler2D dayTex, nightTex, cloudTex;
     uniform vec3 camera;
     uniform float resolution;
+    uniform vec2 detail;
     void main(){
       float l=length(uv);
       if(l>1.)discard;
@@ -19,8 +20,8 @@
       float lat=asin(clamp(n.y*camera.z+n.z*camera.y,-1.,1.));
       vec2 st=vec2(fract(.5+lon/6.28318531),.5-lat/3.14159265);
       vec3 d=texture2D(dayTex,st).rgb;
-      vec3 b=texture2D(nightTex,st).rgb;
-      float c=texture2D(cloudTex,st).r;
+      vec3 b=texture2D(nightTex,st).rgb*detail.x;
+      float c=texture2D(cloudTex,st).r*detail.y;
       float sun=dot(n,normalize(vec3(-.65,.57,.085)));
       float light=smoothstep(-.24,.38,sun);
       float sea=smoothstep(.01,.12,d.b-d.g);
@@ -55,36 +56,48 @@
     gl.enableVertexAttribArray(xy); gl.vertexAttribPointer(xy,2,gl.FLOAT,false,0,0);
     const uniform=name=>gl.getUniformLocation(program,name);
     const camera=uniform('camera'),res=uniform('resolution');
+    const detail=uniform('detail'),levels=[0,0];
+    function bind(i,image){
+      gl.activeTexture(gl.TEXTURE0+i);
+      if(image)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+    }
     maps.forEach((image,i)=>{
       gl.activeTexture(gl.TEXTURE0+i);
       gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
       for (const x of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,x,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      bind(i,image);
       gl.uniform1i(uniform(['dayTex','nightTex','cloudTex'][i]),i);
     });
-    return (lon,lat,size,busy)=>{
+    const draw=(lon,lat,size,busy)=>{
       const w=Math.round(min(size*(busy?1:devicePixelRatio),busy?520:1360));
       if(canvas.width!==w || canvas.height!==w) {canvas.width=canvas.height=w;gl.viewport(0,0,w,w);}
-      gl.uniform1f(res,w);
+      gl.uniform1f(res,w);gl.uniform2f(detail,levels[0],levels[1]);
       gl.uniform3f(camera,lon,sin(lat),cos(lat));
       gl.drawArrays(gl.TRIANGLES,0,3);
     };
+    draw.texture=bind;
+    draw.levels=levels;
+    return draw;
   }
 
   // No WebGL on some mobile browsers and locked-down desktops. Render only on demand.
   function software(canvas,maps) {
     const scratch=document.createElement('canvas');
-    scratch.width=1440;scratch.height=720;
     const ctx=scratch.getContext('2d',{willReadFrequently:true});
-    const [day,night,cloud]=maps.map(img=>{
+    function pixels(img){
+      if(!img)return null;
+      scratch.width=1440;scratch.height=720;
       ctx.drawImage(img,0,0,1440,720);
-      return ctx.getImageData(0,0,1440,720).data;
-    });
-    scratch.width=0;
-    const out=canvas.getContext('2d');
-    return (lon,lat,size,busy)=>{
+      const data=ctx.getImageData(0,0,1440,720).data;
+      scratch.width=0;
+      return data;
+    }
+    const planes=maps.map(pixels),out=canvas.getContext('2d');
+    const draw=(lon,lat,size,busy)=>{
+      const [day,night,cloud]=planes;
       const w=Math.ceil(min(size*devicePixelRatio,busy?234:760));
       if(canvas.width!==w||canvas.height!==w) canvas.width=canvas.height=w;
       const frame=out.createImageData(w,w), p=frame.data, sl=sin(lat),cl=cos(lat);
@@ -98,10 +111,10 @@
           const v=clamp(360-asin(clamp(y*cl+z*sl,-1,1))*720/PI,0,719)|0;
           const j=(v*1440+u)*4,k=(row*w+col)*4;
           const a=clamp((-.69*x+.72*y+.08*z+.24)/.62,0,1);
-          const rim=(1-z)**3*(a*.55+.45),c=cloud[j]*.82;
+          const rim=(1-z)**3*(a*.55+.45),c=cloud?cloud[j]*.82:0;
           for(let ch=0;ch<3;ch++) {
             const d=day[j+ch]*(1-c/255)+c;
-            const b=night[j+ch]*1.6+day[j+ch]*(.09+.11*ch)+c*(.08+.08*ch);
+            const b=(night?night[j+ch]*1.6:0)+day[j+ch]*(.09+.11*ch)+c*(.08+.08*ch);
             p[k+ch]=(1-a)*b+a*d+rim*(68+ch*112);
           }
           p[k+3]=255;
@@ -109,6 +122,8 @@
       }
       out.putImageData(frame,0,0);
     };
+    draw.texture=(i,image)=>{planes[i]=pixels(image)};
+    return draw;
   }
 
   window.createTravelGlobe = function(el, places, go) {
@@ -247,12 +262,27 @@
       vapor.setAttribute('d','M'+x(a+.28)+' '+y(a+.28)+'A675 210 0 0 0 '+px+' '+py);
     }
     const canMove=()=>isVisible&&!document.hidden&&!motionOff()&&!document.documentElement.classList.contains('lv-fly-out');
+    // Both lighting layers share the existing 30fps loop. Never add a second RAF
+    // or leave a half-faded texture when animation pauses or a tab is hidden.
+    const fades=[null,null];
+    function updateDetails(now,instant=false){
+      if(!draw?.levels)return false;
+      let dirty=false;
+      for(let i=0;i<fades.length;i++){
+        if(fades[i]===null)continue;
+        draw.levels[i]=instant?1:clamp((now-fades[i])/320,0,1);
+        if(draw.levels[i]===1)fades[i]=null;
+        dirty=true;
+      }
+      return dirty;
+    }
     function idle(now){
       raf=0;
       if(!canMove())return;
       const dt=prev?now-prev:42;
       if(dt>=32){
         prev=now;
+        const dirty=updateDetails(now);
         orbitTime+=min(80,dt);planeAt(orbitTime);
         if(!drag&&!rest&&document.activeElement!==walker)walkTime+=min(80,dt);
         if(center){
@@ -266,7 +296,10 @@
           lon=homeLon+.16*sin(.00029*earthTime);
           lat=homeLat+.042*sin(.00036*earthTime);
           paint();
-        }else walkAt();
+        }else{
+          if(dirty&&w)draw(lon,lat,w,!!drag);
+          walkAt();
+        }
       }
       raf=requestAnimationFrame(idle);
     }
@@ -274,6 +307,7 @@
       if(raf)cancelAnimationFrame(raf);
       raf=0;prev=0;
       document.body.classList.toggle('paused',!canMove());
+      if(!canMove()&&updateDetails(performance.now(),true)&&w)draw(lon,lat,w,!!drag);
       if(w)walkAt();
       if(canMove())raf=requestAnimationFrame(idle);
       else if(center&&motionOff())home();
@@ -354,9 +388,15 @@
     addEventListener('pageshow',e=>{if(e.persisted)playback()});
     new MutationObserver(playback).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     playback();
-    Promise.all(['earth','night','clouds'].map(key=>new Promise((resolve,reject)=>{
-      const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='./images/'+key+'.webp';
-    }))).then(maps=>{
+    // Stream optional textures without rebuilding the GL program or moving the player.
+    // The map and controls remain usable even if a lighting layer times out.
+    const loadMap=(key,priority)=>new Promise((resolve,reject)=>{
+      const img=new Image();img.fetchPriority=priority;
+      img.onload=()=>resolve(img);img.onerror=reject;img.src='./images/'+key+'.webp';
+    });
+    el.dataset.detailPending='1';
+    loadMap('earth','high').then(async day=>{
+      const maps=[day,null,null];
       const simple=()=>{
         softwareOnly=true;el.classList.add('software-globe');
         const fresh=canvas.cloneNode();
@@ -367,6 +407,18 @@
         draw=graphics(canvas,maps);
         canvas.addEventListener('webglcontextlost',simple,{once:true});paint();
       }catch{simple()}
-    }).catch(()=>{el.classList.add('no-texture');guide.textContent='地图示意 · 点选景点'});
+      if(navigator.connection?.saveData||matchMedia('(prefers-reduced-data: reduce)').matches)return;
+      const detail=async (key,i)=>{
+        const image=await loadMap(key,'low');
+        maps[i]=image;
+        draw.texture(i,image);
+        if(softwareOnly){paint();return}
+        fades[i-1]=performance.now();
+        if(!canMove()){updateDetails(performance.now(),true);paint()}
+      };
+      await Promise.allSettled([detail('night',1),detail('clouds',2)]);
+    }).catch(()=>{el.classList.add('no-texture');guide.textContent='地图示意 · 点选景点'}).finally(()=>{
+      delete el.dataset.detailPending;el.dispatchEvent(new Event('globe-settled'));
+    });
   };
 })();

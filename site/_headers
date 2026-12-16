@@ -7,8 +7,9 @@
   Cache-Control: no-cache
 /assets/*
   Cache-Control: public, max-age=3600
+# Stable home textures. Version the URL when replacing a texture.
 /images/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=604800
 /song/
   Cache-Control: no-cache
 /era/
