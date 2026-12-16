@@ -613,6 +613,10 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
 }
 </style>
 <script>if('IntersectionObserver' in window) document.documentElement.classList.add('nearby-covers')</script>
+<style>
+.footer-contact{margin-top:8px;font-size:.82rem;font-style:normal;line-height:1.5}
+.footer-contact a{color:var(--white);text-decoration:underline;text-underline-offset:.18em;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0">
@@ -803,6 +807,6 @@ if ('IntersectionObserver' in window) {
   covers.forEach(card=>watch.observe(card));
 }else covers.forEach(attachCover);
 </script>
-<footer><a class="brand" href="./"><svg aria-hidden="true"><use href="#brandmark"/></svg><span>LVYOU.APP</span></a><details><summary>图像来源</summary><ul><li>南宁实景：<a href="https://commons.wikimedia.org/wiki/File:总部基地夜间.jpg">MspreilsCN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，非游戏截图。</li><li>圆明园实景：<a href="https://commons.wikimedia.org/wiki/File:Yuanmingyuan_Ruins_of_Dashuifa_202510.jpg">Air7538</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</li><li>地球昼夜与云层贴图：<a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，在浏览器中实时渲染。</li><li>云上天门和汴河虹桥为本站原创场景，不是实景复原。</li></ul></details></footer>
+<footer><div class="footer-identity"><a class="brand" href="./"><svg aria-hidden="true"><use href="#brandmark"/></svg><span>LVYOU.APP</span></a><address class="footer-contact">联系我们 <a href="mailto:ai88@dotmail.com">ai88@dotmail.com</a></address></div><details><summary>图像来源</summary><ul><li>南宁实景：<a href="https://commons.wikimedia.org/wiki/File:总部基地夜间.jpg">MspreilsCN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，非游戏截图。</li><li>圆明园实景：<a href="https://commons.wikimedia.org/wiki/File:Yuanmingyuan_Ruins_of_Dashuifa_202510.jpg">Air7538</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</li><li>地球昼夜与云层贴图：<a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，在浏览器中实时渲染。</li><li>云上天门和汴河虹桥为本站原创场景，不是实景复原。</li></ul></details></footer>
 </body>
 </html>
