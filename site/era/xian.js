@@ -1,7 +1,7 @@
 // 西安 · 永宁门 | Original nocturne, not a measured survey. Distances are
 // compressed so visitors can walk from the bank through the court to the wall.
 // Background reading: https://qjxq.xa.gov.cn/zjqj/gyqj/tsqj/5df21c5565cbd81235fc1efa.html
-import {makeCourier} from './xian-world-lantern.js?v=1';
+import {makeCourier} from './xian-world-lantern.js?v=2';
 import {night} from './xian-night.js?v=2';
 
 export function build(T,scene){

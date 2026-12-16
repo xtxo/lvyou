@@ -1,3 +1,5 @@
+import {makeRibbon} from './xian-lantern-ribbon.js?v=1';
+
 // A lantern in the same coordinates, depth buffer and reflection pass as the gate.
 // The initial view determines a flight path only once. Neither the destination
 // nor its ornaments are subsequently attached to the camera.
@@ -8,8 +10,46 @@ export function makeCourier(T,scene,blockers){
   const object=new T.Group(),pendant=new T.Group();
   object.name='xian-courier';object.visible=false;scene.add(object);
   object.add(pendant);pendant.position.y=-.175;
-  let state='idle',camera,flight,eye,forward,right,yaw,elapsed=0,start,depart,reduced;
-  const fire={value:0};
+  let state='idle',camera,flight,eye,forward,right,yaw,elapsed=0,start,reduced;
+  const fire={value:0},fade={value:1},assembly={value:0};
+  const tRead=.95,tWait=4.45,tReturn=5.56;
+  let ribbon,escort,shell,returnFlight,parked,readAge,readable,early,lockedYaw;
+  let returningStart,formationDepth=0,detachY,detachPitch,detachRoll;
+  const trail=V(),spread=V(),tmp=new T.Object3D();
+  function escortDesign(paper){
+    const group=new T.Group();group.name='xian-flock-return';group.visible=false;scene.add(group);
+    // Distant companions are genuine small volumes, not screen overlays. Draw
+    // the entire formation with just two calls and reuse the painted silk.
+    const size=13;
+    const bodyGeo=new T.LatheGeometry([[0,-.16],[.081,-.16],[.112,-.109],[.153,-.043],
+      [.158,.027],[.13,.091],[.082,.153],[0,.153]].map(([x,y])=>new T.Vector2(x,y)),12);
+    const lit=new T.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,
+      uniforms:{paper:{value:paper},assembly},
+      vertexShader:`
+        varying vec2 cloth;varying vec3 n;
+        void main(){cloth=uv;n=mat3(modelViewMatrix)*mat3(instanceMatrix)*normal;
+          gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}
+      `,
+      fragmentShader:`
+        uniform sampler2D paper;uniform float assembly;varying vec2 cloth;varying vec3 n;
+        void main(){vec3 c=texture2D(paper,cloth).rgb*(.67+.35*abs(normalize(n).z));
+          gl_FragColor=vec4(mix(c,vec3(1.,.594,.251),.47),assembly);}
+      `});
+    const halo=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+      uniforms:{assembly},
+      vertexShader:`varying vec3 n,v;void main(){
+        vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);
+        n=mat3(modelViewMatrix)*mat3(instanceMatrix)*normal;v=-p.xyz;
+        gl_Position=projectionMatrix*p;}
+      `,
+      fragmentShader:`varying vec3 n,v;uniform float assembly;void main(){
+        float a=max(0.,dot(normalize(n),normalize(v)));
+        gl_FragColor=vec4(1.,.51,.14,assembly*.35*pow(a,7.));}
+      `});
+    const bodies=new T.InstancedMesh(bodyGeo,lit,size),lanternGlows=new T.InstancedMesh(new T.SphereGeometry(.42,10,6),halo,size);
+    bodies.frustumCulled=lanternGlows.frustumCulled=false;lanternGlows.renderOrder=4;group.add(bodies,lanternGlows);
+    return {group,bodies,lanternGlows,size};
+  }
   const send=(name,detail={})=>window.dispatchEvent(new CustomEvent('lvyou:xian-'+name,{detail}));
 
   // Hand-painted medallions on a continuous silk texture. The body, beads,
@@ -53,8 +93,9 @@ export function makeCourier(T,scene,blockers){
   }
 
   function model(){
+    const paper=silk();escort=escortDesign(paper);
     const shader=new T.ShaderMaterial({toneMapped:false,side:T.DoubleSide,
-      uniforms:{paper:{value:silk()},fire},
+      uniforms:{paper:{value:paper},fire,fade},
       vertexShader:`
         varying vec3 paint,n,v; varying vec2 uv0;
         attribute vec3 tint;
@@ -65,7 +106,7 @@ export function makeCourier(T,scene,blockers){
         }`,
       fragmentShader:`
         varying vec3 paint,n,v; varying vec2 uv0;
-        uniform sampler2D paper; uniform float fire;
+        uniform sampler2D paper; uniform float fire,fade;
         void main(){
           vec3 normal=normalize(n);
           float facing=abs(dot(normal,normalize(v)));
@@ -79,7 +120,7 @@ export function makeCourier(T,scene,blockers){
             col*=.67+.3*facing+.24*normal.y;
             col+=vec3(.72,.53,.32)*sheen*(.33+.6*col.g);
           }
-          gl_FragColor=vec4(col,1.);
+          gl_FragColor=vec4(col,fade);
         }`});
     let pos=[],uv=[],paint=[],idx=[];
     function spin(profile,tint,n=32,dx=0,dz=0){
@@ -111,7 +152,7 @@ export function makeCourier(T,scene,blockers){
     }
     spin([[.019,.174],[.019,.213],[0,.22]],0xaf3119);
     spin([[.019,.19],[.026,.195],[.024,.204],[.018,.207]],0xffc553);
-    finish(object,'lantern-shell');
+    finish(object,'lantern-shell');shell=shader;
     spin([[.008,-.101],[.008,0]],0xe49026,10);
     spin([[.01,-.073],[.022,-.059],[.022,-.043],[.01,-.026]],0xf1401e,14);
     spin([[.009,-.111],[.023,-.102],[.02,-.085],[.008,-.079]],0xf7b441,12);
@@ -120,11 +161,11 @@ export function makeCourier(T,scene,blockers){
     finish(pendant,'silk-fringe');
     // Additive falloff on a world sphere, depth-tested like the silk itself.
     const glow=new T.Mesh(new T.SphereGeometry(.59,22,14),new T.ShaderMaterial({
-      transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{fire},
+      transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{fire,fade},
       vertexShader:`varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}`,
-      fragmentShader:`varying vec3 n,v;uniform float fire;void main(){
+      fragmentShader:`varying vec3 n,v;uniform float fire,fade;void main(){
         float a=max(.0,dot(normalize(n),normalize(v)));
-        gl_FragColor=vec4(1.,.41,.067,(.16+.22*fire)*pow(a,8.));
+        gl_FragColor=vec4(1.,.41,.067,fade*(.16+.22*fire)*pow(a,8.));
       }`
     }));
     glow.name='warmth';glow.renderOrder=5;object.add(glow);
@@ -194,11 +235,16 @@ export function makeCourier(T,scene,blockers){
   }
   function reset(){
     state='idle';object.visible=false;if(embers)embers.visible=false;
+    ribbon?.hide();
+    if(escort)escort.group.visible=false;
+    if(shell){shell.transparent=false;shell.depthWrite=true;}
+    pendant.visible=true;fade.value=1;assembly.value=0;
     faces.length=0;
   }
   function abort(){reset();send('abort')}
   function launch(cam,rest){
     if(!cam){abort();return;}
+    reset();
     if(!embers)embers=model();
     camera=cam;eye=cam.position.clone();forward=cam.getWorldDirection(V());
     const elevation=Math.asin(forward.y);
@@ -237,10 +283,95 @@ export function makeCourier(T,scene,blockers){
     elapsed=0;start=performance.now();state='flight';reduced=rest;
     object.visible=true;embers.visible=!rest;
   }
-  function release(){
+  function escortPath(){
+    // The friendly flotilla stays in world space and converges on the same
+    // flight corridor. The final turn is in depth, not off the screen's top.
+    const lens=V().copy(parked).sub(eye).dot(right);
+    const space=min(1,camera.aspect/.47);
+    const aim=(depth,lane,height)=>parked.clone().addScaledVector(forward,depth)
+      .addScaledVector(right,lane*space-lens*ease(depth/8)).add(V(0,height,0));
+    return new T.CatmullRomCurve3([
+      parked.clone(),aim(.49,.075,.22),aim(2.48,.51,1.02),
+      aim(6.1,1.37,2.45),aim(12.1,1.47,4.92),aim(21.3,-.11,8.63),
+      aim(38.7,-3.8,15.22),aim(75,-7.7,30.58)
+    ],false,'centripetal');
+  }
+  function formation(t,center,opacity){
+    assembly.value=opacity;escort.group.visible=opacity>.001;
+    if(!escort.group.visible)return;
+    for(let i=0;i<escort.size;i++){
+      const side=i%2?1:-1,z=((i*13)%9-4)/4,phase=i*2.583;
+      const fill=.72+center*.36;
+      returnFlight.getPoint(min(1,max(.2,center+z*.082)),trail);
+      const dx=side*(.66+((i*61)%11)*.43)*fill;
+      const rise=(((i*71)%13)-5)*.42*fill;
+      spread.copy(trail).addScaledVector(right,dx+.46*sin(t*.57+phase))
+        .addScaledVector(forward,1.26+.93*cos(phase+t*.38));
+      spread.y+=rise+.33*sin(t*.54+phase)+(.54*z);
+      // Keep these wayfinding lights above the wall rather than under the
+      // reader's scroll. Use a soft floor so no lamp makes a hard turn.
+      const depth=(spread.x-eye.x)*forward.x+(spread.z-eye.z)*forward.z;
+      const floor=eye.y+max(1.72,.304*depth),diff=spread.y-floor;
+      spread.y=.5*(spread.y+floor+Math.sqrt(diff*diff+.14));
+      tmp.position.copy(spread);
+      tmp.rotation.set(.10*sin(phase+t),phase+t*.34,.14*sin(t*.94+phase));
+      tmp.scale.setScalar(.72+((i*11)%13)*.029);
+      tmp.updateMatrix();
+      escort.bodies.setMatrixAt(i,tmp.matrix);escort.lanternGlows.setMatrixAt(i,tmp.matrix);
+    }
+    escort.bodies.instanceMatrix.needsUpdate=escort.lanternGlows.instanceMatrix.needsUpdate=true;
+  }
+  function read(){
     if(state!=='waiting')return;
-    if(reduced){reset();return;}
-    depart=object.position.clone();state='departure';elapsed=0;start=performance.now();embers.visible=false;
+    if(!ribbon){
+      ribbon=makeRibbon(T);ribbon.object.name='xian-ribbon';
+      ribbon.object.position.y=-.181;object.add(ribbon.object);
+    }
+    state='reading';start=performance.now();elapsed=readAge=0;
+    parked=object.position.clone();lockedYaw=object.rotation.y;
+    returnFlight=escortPath();
+    readable=early=false;embers.visible=false;pendant.visible=false;
+    ribbon.object.visible=true;ribbon.update(0,{reduced,returning:false,sway:0,opacity:1});
+  }
+  function departNow(){
+    readAge=elapsed;start=performance.now();elapsed=0;state='departure';
+    returningStart=formationDepth;
+    detachY=object.position.y-parked.y;detachPitch=object.rotation.x;detachRoll=object.rotation.z;
+    send('depart',{reduced});
+  }
+  function dismiss(){
+    if(state==='reading'){
+      early=true;
+      if(readable)departNow();
+    }
+  }
+  function rejoin(){
+    const rest=reduced;
+    reset();send('rejoined',{reduced:rest});
+  }
+  function carry(t){
+    if(reduced){
+      // Same time to read, then a quiet dissolve without motion.
+      fade.value=1-ease(t/.55);
+      shell.transparent=true;shell.depthWrite=false;
+      ribbon.update(readAge,{reduced:true,returning:true,sway:0,opacity:fade.value});
+      if(t>=.55)rejoin();
+      return;
+    }
+    const k=min(1,t/tReturn);
+    const power=k<.18?k*k/(.36*(1-.09)):(k-.09)/(1-.09);
+    returnFlight.getPoint(power,object.position);
+    const turn=ease((k-.05)/.37),wind=sin(t*1.72);
+    const inertia=1-ease(t/.82);
+    object.position.y+=detachY*inertia;
+    object.rotation.set(detachPitch*inertia+.09*sin(t*1.55)*turn,
+      lockedYaw+turn*(.25+.55*sin(t*.64)),detachRoll*inertia+.084*wind*turn,'YXZ');
+    fire.value=.61+.11*sin(t*3.12);
+    fade.value=1-ease((k-.826)/.151);
+    if(fade.value<1){shell.transparent=true;shell.depthWrite=false;}
+    ribbon.update(readAge+t,{reduced:false,returning:true,sway:.27+.73*turn,opacity:fade.value});
+    formation(readAge+t,returningStart+(1-returningStart)*(k*.99)**1.72,.98*(1-ease((k-.86)/.14)));
+    if(k>=1)rejoin();
   }
   const duration=4.85;
   const path=(t,p)=>flight.getPoint(max(0,min(1,(t-.55)/(duration-.55))),p);
@@ -266,12 +397,21 @@ export function makeCourier(T,scene,blockers){
     const age=(performance.now()-start)/1000;
     elapsed=min(age,elapsed+.184);
     if(rest)reduced=true;
-    if(state==='departure'){
-      const t=elapsed/1.5;
-      if(t>=1||reduced){reset();return;}
-      object.position.copy(depart).addScaledVector(forward,2.5*t*t).addScaledVector(right,.52*t);
-      object.position.y+=t*(.61+5.6*t);
-      object.rotation.y=yaw+t*1.32;fire.value=.9;
+    if(state==='departure'){carry(elapsed);return;}
+    if(state==='reading'){
+      const t=elapsed;
+      // The note stays on the silk body's hardware, with no camera tracking.
+      object.position.copy(parked);
+      const sway=reduced?0:ease(t)*sin(t*1.72);
+      object.position.y+=.019*sway;
+      object.rotation.set(.023*sway,lockedYaw,.031*sway,'YXZ');
+      fire.value=.54+.085*(reduced?0:sin(t*3.02));
+      ribbon.update(t,{reduced,returning:false,sway,opacity:1});
+      formationDepth=.327+.11*ease(t/tWait);
+      if(!reduced)formation(t,formationDepth,.98*ease((t-.49)/1.3));
+      else escort.group.visible=false;
+      if(!readable&&(t>=tRead||reduced)){readable=true;send('ribbon-readable',{reduced});}
+      if(state==='reading'&&(t>=tWait||readable&&early))departNow();
       return;
     }
     const t=reduced?duration:elapsed,k=max(0,t-duration);
@@ -292,7 +432,8 @@ export function makeCourier(T,scene,blockers){
     if(t>=duration&&state==='flight'){state='waiting';send('landed',coords());}
   }
   window.addEventListener('lvyou:xian-claim-key',key);
-  window.addEventListener('lvyou:xian-received',release);
+  window.addEventListener('lvyou:xian-received',read);
+  window.addEventListener('lvyou:xian-dismiss',dismiss);
   window.addEventListener('lvyou:xian-reset',reset);
   return {object,launch,update,hover:pick,
     tap(ray){if(pick(ray)){request();return true;}return state!=='idle';}};
