@@ -1,3 +1,4 @@
+import {isSoundEnabled,watchSound} from '../assets/scene-sound.js?v=1';
 // 云上天门 · 受张家界天门山启发的原创想象场景，并非实景复原。
 // Metres, north = -Z. Terrain, woodwork, birds and weather are made locally.
 // A continuous path through a perforated ridge, not a skybox with a painted door.
@@ -458,10 +459,16 @@ export function build(T, scene) {
     wing.needsUpdate=true;
   }
   let audio,elapsed=0,trigger=-60,rang=-60,entered=false;
+  const sounding=new Set();
+  function silence(){for(const o of sounding){try{o.stop()}catch{}}sounding.clear();}
+  watchSound(on=>{if(!on)silence();});
+  addEventListener('pagehide',silence);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();});
   function ringBell(){
     if(elapsed-rang<.44)return;
     rang=elapsed;trigger=elapsed-2.55;
     // A gesture unlocks only this short bronze chime. No autoplay or samples.
+    if(!isSoundEnabled()||document.hidden)return;
     try{
       const Context=window.AudioContext||window.webkitAudioContext;
       if(!Context)return;
@@ -471,7 +478,9 @@ export function build(T, scene) {
         const osc=audio.createOscillator(),amp=audio.createGain(),start=audio.currentTime+delay;
         osc.frequency.value=hz;amp.gain.setValueAtTime(.0001,start);
         amp.gain.exponentialRampToValueAtTime(vol,start+.012);amp.gain.exponentialRampToValueAtTime(.0001,start+2.6);
-        osc.connect(amp).connect(audio.destination);osc.start(start);osc.stop(start+2.72);
+        osc.connect(amp).connect(audio.destination);sounding.add(osc);
+        osc.onended=()=>{sounding.delete(osc);osc.disconnect();amp.disconnect();};
+        osc.start(start);osc.stop(start+2.72);
       }
     }catch{/* Audio is optional; the bell and birds work without it. */}
   }

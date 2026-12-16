@@ -1,3 +1,4 @@
+import {isSoundEnabled,setSoundEnabled,watchSound,onAudioGesture} from '../assets/scene-sound.js?v=1';
 // Local light controls and opt-in synthesized sound; the wish is painted on world geometry.
 const $ = selector => document.querySelector(selector);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -43,6 +44,7 @@ const caption = lamp.querySelector('span');
 const sound = document.createElement('button');
 sound.type = 'button';
 sound.id = 'xian-audio';
+sound.setAttribute('data-lv-audio','');
 sound.setAttribute('aria-label','漫游音效');
 sound.setAttribute('aria-pressed','false');
 sound.title = '开启漫游音效';
@@ -78,7 +80,7 @@ main.append(sound,dock,spark,receipt,claim,live);
 // Give the primer a user gesture (including on iOS); the active bus can then
 // deliver delayed musical accents and footsteps without asking to play again.
 let ac, bus, grain;
-let muted = true, lastStep = -Infinity, beat = 0;
+let muted = !isSoundEnabled(), lastStep = -Infinity, beat = 0;
 const playing = new Set();
 function hush() {
   if (!ac || !bus) return;
@@ -89,14 +91,17 @@ function hush() {
   }
   playing.clear();
 }
-function mute() {
-  muted = true;
-  sound.setAttribute('aria-pressed','false');
-  sound.title = '开启漫游音效';
+function releaseAudio() {
   hush();
   if (ac) ac.close().catch(() => {});
   ac = bus = grain = null;
 }
+watchSound(on=>{
+  muted = !on;
+  sound.setAttribute('aria-pressed',String(on));
+  sound.title = on?'关闭漫游音效':'开启漫游音效';
+  if (!on) releaseAudio();
+});
 function unlock() {
   if (!audio || muted || document.hidden) return false;
   try {
@@ -114,11 +119,11 @@ function unlock() {
     }
     if (ac.state !== 'running') {
       const current = ac;
-      ac.resume().catch(() => { if (ac===current) mute(); });
+      ac.resume().catch(() => { if (ac===current && current.state === 'closed') releaseAudio(); });
     }
     bus.gain.setValueAtTime(.24,ac.currentTime);
     return true;
-  } catch { mute(); return false; }
+  } catch { releaseAudio(); return false; }
 }
 function voice(source,t,peak,tail,attack=.008,filter=null) {
   const env = ac.createGain();
@@ -183,21 +188,14 @@ function play(kind,surface,startDelay=0,primed=false) {
     if (kind==='light') grit(now,1692,.17,.094);
     if (kind==='seal') grit(now,1445,.23,.083);
     for (const [hz,peak,sec,offset,end] of patterns[kind]||[]) tone(now+offset,hz,peak,sec,end);
-  } catch { mute(); }
+  } catch { releaseAudio(); }
 }
-function warmByGesture(event) {
-  if (event.isTrusted && !muted && ac?.state !== 'running') unlock();
-}
-window.addEventListener('pointerdown',warmByGesture,{capture:true,passive:true});
-window.addEventListener('keydown',warmByGesture,{capture:true,passive:true});
-sound.addEventListener('click',e => {
+onAudioGesture(()=>{if(ac?.state!=='running')unlock();});
+sound.addEventListener('click',e=>{
   if (!e.isTrusted) return;
-  if (!muted) { mute(); return; }
-  muted = false;
-  if (!unlock()) return;
-  sound.setAttribute('aria-pressed','true');
-  sound.title = '关闭漫游音效';
-  play('on',undefined,0,true);
+  const on=!isSoundEnabled();
+  setSoundEnabled(on);
+  if(on&&unlock())play('on',undefined,0,true);
 });
 
 const landmarks = {bridge:'踏上吊桥',court:'抵达瓮城',climb:'沿阶登城',rampart:'登上城墙'};
@@ -363,7 +361,7 @@ const observer = new MutationObserver(() => {
 observer.observe(stops,{childList:true,subtree:true,attributeFilter:['aria-pressed']});
 observer.observe(body,{attributeFilter:['class']});
 refresh();
-window.addEventListener('pagehide',() => { resetLight(false); mute(); });
+window.addEventListener('pagehide',() => { resetLight(false); releaseAudio(); });
 document.addEventListener('visibilitychange',() => {
   if (!document.hidden) return;
   resetLight(false);

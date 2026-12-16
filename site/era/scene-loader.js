@@ -14,7 +14,7 @@
   document.title=info.label+' · 网上旅游 LVYOU.APP';
   if(info.id==='spring'){
     const link=document.createElement('link');link.rel='stylesheet';link.href='./spring-real.css?v=1';document.head.append(link);
-    import('./spring-real-ui.js?v=1').catch(e=>console.warn('春节配乐暂不可用',e));
+    import('./spring-real-ui.js?v=sound1').catch(e=>console.warn('春节配乐暂不可用',e));
     reset.textContent='回到院门';
     document.querySelector('meta[name="theme-color"]').content='#171613';
   }
@@ -25,6 +25,13 @@
   }
   if(info.id==='tianmen'){
     reset.textContent='回到松风栈道';
+    if(window.AudioContext||window.webkitAudioContext)import('../assets/scene-sound.js?v=1').then(({isSoundEnabled,setSoundEnabled,watchSound})=>{
+      const b=document.createElement('button');b.type='button';b.className='tian-audio';b.id='tian-audio';
+      b.setAttribute('data-lv-audio','');b.setAttribute('aria-label','风铃音效');
+      b.addEventListener('click',e=>{if(e.isTrusted)setSoundEnabled(!isSoundEnabled());});
+      watchSound(on=>{b.textContent=on?'音效开':'音效关';b.setAttribute('aria-pressed',String(on));});
+      document.querySelector('main').append(b);
+    }).catch(()=>{});
     document.querySelector('meta[name=theme-color]').content='#33494c';
   }
   if(info.id==='xian'){
@@ -33,7 +40,7 @@
     }
     journeyVeil=document.createElement('div');journeyVeil.id='xian-climb-veil';journeyVeil.setAttribute('aria-hidden','true');
     document.querySelector('main').append(journeyVeil);
-    import('./xian-ui.js?v=hanging-blessing1').catch(e=>console.warn('西安灯影暂不可用',e));
+    import('./xian-ui.js?v=sound1').catch(e=>console.warn('西安灯影暂不可用',e));
     reset.textContent='回到护城河';
     const source=document.createElement('a');
     source.href=info.source;source.target='_blank';source.rel='noopener noreferrer';
@@ -78,7 +85,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=traveler1':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=hanging-blessing1':info.id==='tianmen'?'?v=1':'')),import('../assets/traveler-avatar.js?v=1')]).then(([T,mod,{createTraveler}])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=traveler1':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=hanging-blessing1':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=1')]).then(([T,mod,{createTraveler}])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);

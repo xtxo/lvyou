@@ -62,3 +62,4 @@ body[data-era=future]{--accent:#a8e9fa}
   main>header nav :is(a,button){min-height:44px;padding-inline:8px;font-size:.76rem}
   main>header nav [data-random] span{display:none}
 }
+.tian-audio{position:absolute;z-index:4;right:var(--pad);top:calc(70px + env(safe-area-inset-top));min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:100px;background:var(--glass);font-size:.76rem}
