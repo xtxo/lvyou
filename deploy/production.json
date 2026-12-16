@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "2e9fc47f25e9110e2728b5cc4252ab4a79a117c4",
-  "pagesDeployment": "ec459cf2-6231-4c55-a787-f3a6cbd80404",
+  "runtimeCommit": "7bf1b822c3bc5ee719ba050bfe298f03503a6f33",
+  "pagesDeployment": "c43b9589-cdf6-4128-8980-ebcf76b1eb3f",
   "verification": "Cloudflare commit_hash and two public domains verified against the same previewed release."
 }
