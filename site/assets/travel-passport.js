@@ -167,7 +167,7 @@
   function entryUrl(id){
     if(id==='base')return '/world/';
     if(id==='song')return '/song/';
-    if(['tianmen','nanning','yuanmingyuan'].includes(id))return '/world/?site='+id;
+    if(['nanning','yuanmingyuan'].includes(id))return '/world/?site='+id;
     return '/era/?site='+id;
   }
   function renderRecord(row){
@@ -215,7 +215,7 @@
   window.lvPassport=Object.freeze({arrive,focus,discover,open,totals,labels,landmarkLabels,state:()=>structuredClone(sync())});
   // Non-base internal scene entries are recorded only after meaningful content is available.
   const epoch=new URL(location.href).searchParams.get('site');
-  const era=['spring','xiangshan','eiffel','xian','garden','future'];
+  const era=['spring','xiangshan','eiffel','xian','garden','future','tianmen'];
   const scene=/^\/song(?:\/|$)/.test(location.pathname)?'song':(/^\/era(?:\/|$)/.test(location.pathname)&&era.includes(epoch)?epoch:null);
   if(scene){
     const ready=()=>{

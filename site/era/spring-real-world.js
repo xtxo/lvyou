@@ -106,8 +106,8 @@ export function build(T,scene){
     tbox(1.93,1.30,-5.57,3.17,2.38,-4.876)
   ],hit=new T.Vector3();
   return {
-    tap(ray){
-      const from=ray.ray.origin,inRoom=from.z<-.40;
+    tap(ray,{playerZ}={}){
+      const from=ray.ray.origin,inRoom=(Number.isFinite(playerZ)?playerZ:from.z)<-.40;
       let nearest=inRoom?5.55:10.4,chosen;
       const begin=inRoom?2:0;
       for(let i=begin;i<begin+2;i++)if(ray.ray.intersectBox(hotspots[i],hit)){

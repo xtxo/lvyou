@@ -1,6 +1,7 @@
 /* Shared terrain geometry is the source of truth for both ground and walking. */
+import {createEntrances} from './doorways.js?v=trail1';
 import {Vector3} from '../assets/three.module.min.js';
-import {BASE_LAND,BASE_BRIDGES,BASE_POINTS,BASE_BOUNDS,insidePolygon,terrainHeight} from './base-landscape.js?v=harbor1';
+import {BASE_LAND,BASE_BRIDGES,BASE_POINTS,BASE_BOUNDS,insidePolygon,terrainHeight} from './base-landscape.js?v=trail1';
 import {LANDMARKS as PAVILIONS} from './base-landmarks.js?v=harbor4';
 const V=(x,y,z)=>new Vector3(x,y,z);
 const groundV=(x,z)=>V(x,terrainHeight(x,z),z);
@@ -29,6 +30,13 @@ export function createBaseNetwork(landmarks={},sceneryObstacles=[]){
     const dir=end.clone().sub(point).normalize(),yaw=Math.atan2(-dir.x,-dir.z);
     return {id,point,end,dir,yaw,anchor:V(x,h,z)};
   });
+  const doors=createEntrances({Vector3},points);
+  // Solid jambs flank the open passage. Do not use a circular obstacle
+  // across the centre of a doorway: it stops the avatar before crossing.
+  const posts=doors.flatMap(d=>d.id==='tianmen'?[]:[-1,1].map(side=>{
+    const p=d.end.clone().addScaledVector(d.side,side*(d.arcade?1.31:2.22));
+    return [p.x,p.z,d.arcade?.37:.54];
+  }));
   const hub=groundV(...BASE_POINTS.hub);
   const time=groundV(...BASE_POINTS.time);
   const timeLanding=groundV(BASE_POINTS.time[0]+.1,BASE_POINTS.time[1]+4.4);
@@ -46,11 +54,10 @@ export function createBaseNetwork(landmarks={},sceneryObstacles=[]){
     if(!Number.isFinite(x)||!Number.isFinite(z)||!surface(x,z))return false;
     if(landmarks.blocked?.(x,z,.22))return false;
     for(const p of sceneryObstacles)if(sq(x-p[0],z-p[1])<((p[2]||0)+.29)**2)return false;
-    if(sq(x-time.x,z-time.z)<1.5**2)return false;
+    for(const [px,pz,r] of posts)if(sq(x-px,z-pz)<r*r)return false;
     // Preserve public approaches around old models and the Tianmen corridor.
     for(const p of points){
       if(['nanning','yuanmingyuan'].includes(p.id)&&sq(x-p.end.x,z-p.end.z)<(p.id==='nanning'?3.05:2.9)**2)return false;
-      if(p.id==='song'&&sq(x-p.end.x,z-p.end.z)<1.96**2)return false;
       if(p.id==='tianmen'&&Math.abs(x)>1.05&&Math.abs(x)<4.9&&z<p.end.z+4.4&&z>p.end.z-4.1)return false;
     }
     return true;
@@ -138,7 +145,7 @@ export function createBaseNetwork(landmarks={},sceneryObstacles=[]){
     if(a&&b)return Math.abs(wanted.x-from.x)>Math.abs(wanted.z-from.z)?x:z;
     if(a)return x;if(b)return z;return from;
   }
-  const models={hub,places:points,time,timeLanding,bounds:BASE_BOUNDS,land:BASE_LAND,bridges:BASE_BRIDGES,landmarks:PAVILIONS,
+  const models={hub,doors,places:points,time,timeLanding,bounds:BASE_BOUNDS,land:BASE_LAND,bridges:BASE_BRIDGES,landmarks:PAVILIONS,
     canWalk,segment,nearest,itinerary,step,height:terrainHeight};
   return models;
 }

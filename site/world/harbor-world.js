@@ -2,10 +2,10 @@ import * as T from '../assets/three.module.min.js';
 import {moonGate,traveler,batch} from './island.js?v=harbor1';
 import {city,ruins} from './scenes.js';
 import {createTianmen} from './tianmen.js';
-import {timeGate} from './time-yard.js';
-import * as coast from './base-landscape.js?v=harbor1';
+import {approach,createCrossing,buildDoorways} from './doorways.js?v=trail1';
+import * as coast from './base-landscape.js?v=trail1';
 import {buildBaseLandmarks} from './base-landmarks.js?v=harbor4';
-import {createBaseNetwork} from './base-network.js?v=harbor4';
+import {createBaseNetwork} from './base-network.js?v=trail1';
 const $=s=>document.querySelector(s),V=(...xyz)=>new T.Vector3(...xyz);
 const Y=V(0,1,0), clamp=T.MathUtils.clamp, wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const labels={post:'往返邮局',tide:'收潮亭',echo:'回声塔',time:'时空站'};
@@ -44,10 +44,13 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   const markerSpecs=Object.entries(network.landmarks).map(([id,m])=>({
     id,anchor:V(...m.anchor),point:V(...m.land),yaw:m.yaw,radius:m.radius,title:labels[id],kind:'landmark'
   }));
-  const animateGate=timeGate(T,scene,network.time.x,network.time.z);
+  const doors=network.doors,crossing=createCrossing(doors);
+  const byDoor=new Map(doors.map(d=>[d.id,d]));
+  const yardCenter=V(-15.79,0,-30.55);
   const waypoints=[...markerSpecs,
     {id:'time',anchor:V(network.time.x,4.1,network.time.z),point:timeLanding,yaw:0,radius:4.8,title:labels.time,kind:'station'},
-    ...portals.map(p=>({...p,title:places[p.id].name,kind:'portal',radius:4.3}))];
+    ...portals.map(p=>({...p,title:places[p.id].name,kind:'portal',radius:4.3})),
+    ...doors.filter(d=>d.arcade).map(d=>({...d,title:places[d.id].short,kind:'portal',radius:1.77}))];
   const byId=new Map(waypoints.map(p=>[p.id,p]));
   // Two permanent stone fingers mark real west/east paths. At the compass the
   // same two station buttons use these anchors; later they use their buildings.
@@ -112,7 +115,8 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   const dot=$('#you'),region=$('#harbor-region'),near=$('#harbor-near');
   let yaw=0,tilt=0,wide=false,active=null,dirty=true,alive=true,last=0,time=0,walkAmount=0,raf=0,
     width=0,height=0,top=78,bottom=125,queue=[],planned=null,drag,stickId,ready=false;
-  let justArrived=null,firstNear=null,lastWithin=null,peek=null;
+  let justArrived=null,firstNear=null,lastWithin=null,peek=null,departing=false;
+  const animateDoors=buildDoorways(T,scene,doors,places,()=>{dirty=true;});
   const viewsByLandmark={
     post:{eye:V(4.15,4.10,-.83),look:V(4.15,.29,-2.19)},
     tide:{eye:V(-20.8,2.32,8.98),look:V(-24.66,.90,7.94)},
@@ -136,7 +140,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   const keys=new Set(),joystick=new T.Vector2();
   const tall=()=>width/height<.77;
   const modal=()=>story.open||timeDialog.open||$('#lv-passport')?.open;
-  const pause=()=>{keys.clear();joystick.set(0,0);stickId=null;drag=null;knob.style.transform='';};
+  const pause=()=>{crossing.clear();keys.clear();joystick.set(0,0);stickId=null;drag=null;knob.style.transform='';};
   const views=()=>{pathUI();if(!queue.length)trace.count=0;};
   const atFork=()=>!wide&&!peek&&!planned&&pos.distanceTo(hub)<8.1;
   const snap=a=>{followCamera(a);updatePins();};
@@ -177,7 +181,10 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     else if(peek){const m=viewsByLandmark[peek];desired.copy(m.eye);target.copy(m.look);if(tall())desired.y+=peek==='post'?1.17:peek==='keepsakes'?.06:.13;scene.fog.density=.00625;}
     else {
       const tallScreen=tall(),fromHub=pos.distanceTo(hub),intro=clamp(1-fromHub/19,0,1);
-      const back=(tallScreen?11.9:11.5)+intro*(tallScreen?6.1:5.4);
+      // Pull in at the semicircle so the arch silhouettes stay above the
+      // traveller, and the opposite bank can't come between them and camera.
+      const yard=clamp((15-pos.distanceTo(yardCenter))/6,0,1);
+      const back=T.MathUtils.lerp((tallScreen?11.9:11.5)+intro*(tallScreen?6.1:5.4),tallScreen?6.5:6.3,yard);
       const rise=back*((tallScreen?.52:.49)+tilt*.52);
       const tx=Math.sin(yaw),tz=Math.cos(yaw);
       const corridor=clamp((3.4-Math.abs(pos.x))/1.4,0,1)*clamp((6.2-Math.abs(pos.z+7))/1.55,0,1);
@@ -190,7 +197,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
       const lift=T.MathUtils.lerp(rise,2.43,corridor);
       const offset=T.MathUtils.lerp(1.4+intro*2.0,1.36,corridor);
       desired.set(pos.x+tx*boom,lift+pos.y,pos.z+tz*boom);
-      target.set(pos.x-tx*offset,pos.y+T.MathUtils.lerp(2.5+intro*1.3-tilt*2.7,1.30,corridor),pos.z-tz*offset);
+      target.set(pos.x-tx*offset,pos.y+T.MathUtils.lerp(2.5+intro*1.3-tilt*2.7-.85*yard,1.30,corridor),pos.z-tz*offset);
       scene.fog.density=.00625;
     }
     cam.position.lerp(desired,amount);smoothTarget.lerp(target,amount);cam.lookAt(smoothTarget);cam.updateMatrixWorld();
@@ -198,7 +205,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   function state(id,overhead=wide,record=true){
     const wasWide=wide;active=id;wide=overhead;select(id,overhead);
     if(record&&ready&&wasWide&&!wide)onArrive?.(id||'base');
-    if(dot)dot.hidden=!wide;if(near)near.hidden=wide||!firstNear;dirty=true;
+    if(dot)dot.hidden=!wide;if(near)near.hidden=wide||!firstNear||byDoor.has(firstNear);dirty=true;
   }
   function setPosition(at,heading=0){pos.copy(at);yaw=heading;tilt=0;person.person.rotation.y=yaw;snap(1);}
   function enterAt(id){
@@ -214,9 +221,10 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     clearPeek();pause();planned=null;queue=[];views();
     state(active,!wide,record);if(wide||motion.matches)snap(1);
   }
-  function goTianmen(){const p=byId.get('tianmen');if(!p)return;enterAt(p.id);
-    const requested=V(0,0,p.end.z-3.38);const to=network.nearest(requested).point;
-    if(network.canWalk(to.x,to.z))walkTo(to,p.id,false);
+  function walkThrough(id){
+    if(departing||!byDoor.has(id))return;
+    departing=true;pause();queue=[];planned=justArrived=null;views();
+    visit(id);
   }
   const motionLabel=id=>id==='tianmen'?'天门栈桥':places[id]?.name||chapter[id]||'潮汐驿港';
   function presentation(id){
@@ -231,7 +239,12 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
       window.lvPassport?.discover(id,true);
       openLandmark?.(id);
     }else if(d.kind==='station')openTime?.();
-    else if(id==='song')visit('song');
+    else if(byDoor.has(id)){
+      // Following a marker is guidance, not consent to leave. Face the arch;
+      // forward will now lead the traveller across the threshold.
+      yaw=d.yaw;tilt=0;person.person.rotation.y=yaw;crossing.clear();
+      if(motion.matches)snap(1);
+    }
     else {onArrive?.(id);visit(id);}
     dirty=true;
   }
@@ -239,8 +252,8 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     const to=network.nearest(raw).point;
     const path=network.itinerary(pos,to);
     if(!path.length&&pos.distanceTo(to)>.5)return false;
-    queue=path.map(p=>p.clone());planned=id;justArrived=inspect?id:null;
-    if(id&&['tide','echo','post','time'].includes(id))traceRoute(queue);else trace.count=0;views();
+    crossing.clear();queue=path.map(p=>p.clone());planned=id;justArrived=inspect?id:null;
+    if(id&&(['tide','echo','post','time'].includes(id)||byDoor.has(id)))traceRoute(queue);else trace.count=0;views();
     if(!queue.length){if(justArrived){const next=justArrived;justArrived=null;presentation(next);}planned=null;views();}
     dirty=true;return true;
   }
@@ -249,30 +262,34 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     if(peek&&peek!==id)clearPeek();
     if(wide){ // the map is an optional direct access path, not a compulsory shortcut
       showMap(d.kind!=='portal');
-      if(d.kind==='portal'){enterAt(id);presentation(id);return;}
+      if(d.kind==='portal'){enterAt(id);if(!byDoor.has(id))presentation(id);return;}
       setPosition(d.point,d.yaw||0);state(null,false);presentation(id);return;
     }
-    if(pos.distanceTo(d.point)<(d.kind==='landmark'?3.8:3.2)){presentation(id);return;}
+    if(byDoor.has(id)){
+      if(approach(pos,doors)?.id===id){walkThrough(id);return;}
+    }else if(pos.distanceTo(d.point)<(d.kind==='landmark'?3.8:3.2)){presentation(id);return;}
     if(!walkTo(d.point,id))return;
     const direction=d.point.clone().sub(pos);
     if(direction.lengthSq()>4)yaw+=wrap(Math.atan2(-direction.x,-direction.z)-yaw)*.45;
   }
   function scanRegion(){
-    let candidate=null,dist=8;
-    for(const d of waypoints){
+    const door=approach(pos,doors);
+    let candidate=door?byId.get(door.id):null,dist=8;
+    if(!door)for(const d of waypoints){
+      if(byDoor.has(d.id))continue;
       const r=pos.distanceTo(d.point);
       if(r<Math.min(dist,d.kind==='portal'?5.0:5.8)){candidate=d;dist=r;}
     }
     if(candidate?.id!==firstNear){
       firstNear=candidate?.id||null;
-      if(near){near.hidden=!candidate||wide;near.textContent=candidate?(candidate.kind==='landmark'?'看看':'进入')+' '+candidate.title:'';}
+      if(near){near.hidden=!candidate||wide||!!door;near.textContent=candidate?(candidate.kind==='landmark'?'看看':'进入')+' '+candidate.title:'';}
 
     }
-    const district=firstNear?motionLabel(firstNear):pos.z< -17?'北岛栈桥':pos.x< -9?'西岸风廊':pos.x>9?'东岸石径':pos.z>4?'南岸 · 抵达':'潮汐广场';
+    const district=door?'穿门即达 · '+places[door.id].name:firstNear?motionLabel(firstNear):pos.z< -17?'北岛栈桥':pos.x< -9?'西岸风廊':pos.x>9?'东岸石径':pos.z>4?'南岸 · 抵达':'潮汐广场';
     if(region&&region.textContent!==district)region.textContent=district;
     const id=candidate?.kind==='portal'?candidate.id:null;
     if(!wide&&active!==id)state(id,false);
-    const qualifying=!wide&&id&&dist<3.3?id:null;
+    const qualifying=!wide&&id&&!door&&dist<3.3?id:null;
     if(qualifying!==lastWithin){lastWithin=qualifying;if(qualifying&&ready)onArrive?.(qualifying);}
   }
   function project(p){const n=p.clone().project(cam);return {x:(n.x+1)*width*.5,y:(1-n.y)*height*.5,z:n.z}}
@@ -284,14 +301,20 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     const used=[],fork=atFork();
     if(!wide){const j=stick.getBoundingClientRect();if(j.width&&j.height)used.push({x:j.x+j.width/2,y:j.y+j.height/2,half:j.width/2+6,vertical:j.height/2+24});}
     if(wide){const q=project(pos);used.push({x:clamp(q.x,16,width-16),y:clamp(q.y,top+15,height-bottom),half:13});}
-    const priority=(p)=>pos.distanceTo(p.point)-(p.id===planned?25:0)-(p.id==='post'?4:0);
+    const yardRange=pos.distanceTo(yardCenter);
+    const priority=(p)=>pos.distanceTo(p.point)-(p.id===planned?25:0)-(p.id==='post'?4:0)
+      -(wide&&!p.arcade?120:0)-(p.id===active?12:0);
     const sorted=waypoints.slice().sort((a,b)=>priority(a)-priority(b));
     for(const p of sorted){
       const shortcut=fork?forks.get(p.id):null;
       p.pin.classList.toggle('fork-pin',!!shortcut);
       const {x,y,z}=project(shortcut?.anchor||p.anchor),range=pos.distanceTo(p.point);leader(p,false);
+      // Keep the main compass clear. In the station the brass plaques take
+      // over from distant labels; the map still exposes every address.
+      if(!wide&&((p.arcade&&(yardRange>21||yardRange<9.1))||
+        (p.id==='time'&&yardRange<17)||(yardRange<10&&p.kind!=='portal'))){p.pin.hidden=true;continue;}
       if(peek||z<-.7||z>1||x<0||x>width||y<top-12||y>height-bottom+17||(!wide&&!shortcut&&range>52)){p.pin.hidden=true;continue;}
-      const half=width<=560?44:width<=1024?48:58,py=clamp(y-10,top+15,height-bottom-15);
+      const half=width<=560?47:width<=1024?52:61,py=clamp(y-10,top+15,height-bottom-15);
       let chosen=null,score=Infinity;
       const mx=wide?180:42, my=wide?120:40,sx=wide?18:21,sy=wide?12:20;
       for(let dy=-my;dy<=my;dy+=sy)for(let dx=-mx;dx<=mx;dx+=sx){
@@ -310,10 +333,12 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     }
   }
   function move(dt){
+    if(departing)return;
     let dx=joystick.x+(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0);
     let dz=joystick.y+(keys.has('ArrowDown')||keys.has('KeyS')?1:0)-(keys.has('ArrowUp')||keys.has('KeyW')?1:0);
     const dir=V(dx,0,dz).applyAxisAngle(Y,yaw);
     const manual=dir.lengthSq()>.005;
+    if(!manual)dir.set(0,0,0);
     if(manual&&peek)clearPeek();
     if(manual&&queue.length){queue=[];planned=null;justArrived=null;views();}
     const destination=queue[0];
@@ -326,8 +351,10 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
       if(next.distanceToSquared(pos)>.000003){
         const angle=Math.atan2(-dir.x,-dir.z);
         const personYaw=person.person.rotation.y;
-        person.person.rotation.y+=wrap(angle-personYaw)*Math.min(1,dt*15);
+        person.person.rotation.y+=wrap(angle-personYaw)*(1-Math.exp(-dt*22));
+        const crossingId=manual?crossing.step(pos,next,dir):null;
         pos.copy(next);moving=true;
+        if(crossingId){walkThrough(crossingId);return;}
       }else if(destination){queue=[];planned=null;justArrived=null;views();}
     }
     if(destination&&pos.distanceTo(destination)<.065){
@@ -345,7 +372,10 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     oneRay.setFromCamera(new T.Vector2((x-rect.x)/width*2-1,1-(y-rect.y)/height*2),cam);
     let hit=null,dist=Infinity;
     for(const d of waypoints){
-      const v=oneRay.ray.intersectSphere(new T.Sphere(d.anchor.clone().add(V(0,-1.1,0)),d.radius*.66),V());
+      // The old station's large hotspot must not swallow taps on the
+      // individual doors once the visitor is standing in the plaza.
+      if(!wide&&d.id==='time'&&pos.distanceTo(yardCenter)<17)continue;
+      const v=oneRay.ray.intersectSphere(new T.Sphere(d.anchor.clone().add(V(0,d.arcade?-2.22:-1.1,0)),d.radius*.66),V());
       if(v&&v.distanceTo(cam.position)<dist){dist=v.distanceTo(cam.position);hit=d.id;}
     }
     if(atFork())for(const [id,f] of forks){
@@ -363,7 +393,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     if(!alive)return;
     raf=requestAnimationFrame(frame);
     if(document.hidden||(ready&&modal())){last=now;return;}
-    if(now-last<(coarse.matches?34:24)&&!dirty)return;
+    if(now-last<(coarse.matches?34:24)&&!dirty&&!keys.size&&stickId==null&&!drag&&!queue.length)return;
     const dt=Math.min(.09,((now-last)||16)*.001);last=now;
     if(!dirty&&pauseDynamic()&&!queue.length&&!keys.size&&stickId==null)return;
     dirty=false;
@@ -375,7 +405,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
       if(typeof sea==='function')sea(time,cam,motion.matches);else sea?.update?.(time,cam,motion.matches);
       for(const m of models)m.tick(time);
       for(const f of portalAnimations)f(time);
-      animateGate(time);
+      animateDoors(pos,time,!wide&&!peek,motion.matches);
       landmarks.update?.(time,dt,motion.matches);
       for(const {path,runners} of forks.values())for(const [i,r] of runners.entries()){
         r.visible=!motion.matches&&!wide&&!peek&&pos.distanceTo(hub)<11;
@@ -391,7 +421,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   }
 
   function changed(e){
-    if(e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select')||modal())return;
+    if(departing||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select')||modal())return;
     if(movement.has(e.code)){e.preventDefault();if(wide)showMap();keys.add(e.code);dirty=true;}
     if(e.repeat)return;
     if(e.code==='KeyM')showMap();
@@ -408,7 +438,8 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   stamp?.addEventListener('close',()=>clearPeek(false));
   for(const d of [story,timeDialog,stamp])d?.addEventListener('close',()=>{pause();dirty=true;});
   document.addEventListener('close',e=>{if(e.target.id==='lv-passport'){pause();dirty=true;}},true);
-  motion.addEventListener('change',()=>{dirty=true;});window.addEventListener('pageshow',()=>{dirty=true;});
+  motion.addEventListener('change',()=>{dirty=true;});window.addEventListener('pageshow',()=>{departing=false;pause();dirty=true;});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else dirty=true;});
   stage.onpointerdown=e=>{if(drag||e.button!==0)return;if(peek)clearPeek();stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,tilt,dragged:false};};
   stage.onpointermove=e=>{
     if(drag?.id!==e.pointerId)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;
@@ -423,7 +454,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     joystick.set((e.clientX-s.x-s.width/2)/31,(e.clientY-s.y-s.height/2)/31).clampLength(0,1);
     knob.style.transform='translate('+joystick.x*27+'px,'+joystick.y*27+'px)';dirty=true;
   };
-  stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=()=>{stickId=null;joystick.set(0,0);knob.style.transform='';};
+  stick.onlostpointercapture=stick.onpointerup=stick.onpointercancel=e=>{if(e.pointerId!==stickId)return;stickId=null;joystick.set(0,0);knob.style.transform='';};
   renderer.domElement.addEventListener('webglcontextlost',()=>{alive=false;cancelAnimationFrame(raf);pause();fallback();},{once:true});
   stage.replaceChildren(renderer.domElement);
   if(dot)dot.onclick=showMap;
@@ -433,5 +464,5 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   enterAt(initial||(returned==='time'?'time':returned==='song'?'song':null));
   if(url.searchParams.get('view')==='map')showMap();
   requestAnimationFrame(frame);
-  return {jump:enterAt,overview:showMap,lookout:goTianmen,follow,inspectKeepsakes,hasKeepsakes:typeof landmarks.setKeepsakes==='function'};
+  return {jump:enterAt,overview:showMap,follow,inspectKeepsakes,hasKeepsakes:typeof landmarks.setKeepsakes==='function'};
 }

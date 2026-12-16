@@ -695,7 +695,7 @@ export function build(T,scene){
     g.scale.setScalar(A);scene.add(g);wings.push({g,a,b,x:g.position.x,y:g.position.y,phase});
   }
   const mobile=innerWidth<innerHeight*.90;
-  const start=[44.2,109.7,PI+.389],pitch=mobile ? .328 : .244;
+  const start=[43.09,107.05,PI+.389],pitch=mobile ? .328 : .244;
   let onDeck=false,lit=false,night=0;
   function switchLights(){
     lit=!lit;

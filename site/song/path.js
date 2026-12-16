@@ -28,7 +28,7 @@
   }
   stops.forEach((n,i)=>n.addEventListener('click',()=>choose?.(i)));
   const timeout=setTimeout(fallback,14000);
-  import('./river.js').then(async ({makeTown,height,traveler})=>{
+  Promise.all([import('./river.js'),import('../assets/traveler-avatar.js?v=1')]).then(async ([{makeTown,height,traveler},{createStride}])=>{
     if(!active)return;
     const T=await import('../assets/three.module.min.js');
     if(!active)return;
@@ -41,9 +41,10 @@
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tickTown=makeTown(scene,cam),actor=traveler(scene),pos=actor.root.position;
     pos.set(0,0,chapters[0][2]);
-    const keys=new Set(),joy=new T.Vector2(),clamp=T.MathUtils.clamp,focus=new T.Vector3(),target=focus.clone(),eye=focus.clone();
+    const keys=new Set(),joy=new T.Vector2(),stride=createStride(),clamp=T.MathUtils.clamp,focus=new T.Vector3(),target=focus.clone(),eye=focus.clone();
     let width=0,heightPx=0,yaw=0,angle=0,tilt=0,map=true,dirty=true,drag=null,stickId=null,dest=null;
-    let last=0,elapsed=0,walking=0,quality=1,samples=0,slow=0;
+    let last=0,elapsed=0,walking=0,quality=1,samples=0,slow=0,coast=false;
+    const canWalk=(x,z)=>x>=-1.278&&x<=1.278&&z>=-19.3&&z<=18.76;
     const stopFor=z=>z>6.6?0:z< -6.6?2:1;
     function resize(){
       width=stage.clientWidth;heightPx=stage.clientHeight;
@@ -54,7 +55,7 @@
       r.setSize(width,heightPx,false);dirty=true;
     }
     function reset(){
-      keys.clear();joy.set(0,0);drag=null;stickId=null;knob.style.transform='';
+      keys.clear();joy.set(0,0);stride.stop();coast=false;drag=null;stickId=null;knob.style.transform='';
     }
     function switchMode(){
       if(!active)return;
@@ -113,14 +114,21 @@
       let z=pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp')+joy.y;
       const mag=Math.hypot(x,z);
       walking=0;
-      if(mag>.063){
+      const input=mag>.063;
+      if(input||coast){
         if(map){map=false;yaw=0;tilt=0}
         dest=null;
-        const a=yaw,step=dt*4.859/Math.max(1,mag);
-        const dx=(x*Math.cos(a)+z*Math.sin(a))*step,dz=(z*Math.cos(a)-x*Math.sin(a))*step;
-        const nextZ=clamp(pos.z+dz,-19.3,18.76),nextX=clamp(pos.x+dx,-1.278,1.278);
-        if(Math.abs(pos.x-nextX)+Math.abs(pos.z-nextZ)>.0001)walking=Math.min(1,mag);
-        pos.set(nextX,height(nextZ),nextZ);actor.person.rotation.y=Math.atan2(-dx,-dz);
+        const next=stride.walk({x:pos.x,z:pos.z,yaw:yaw+Math.PI,
+          forward:input?-z:0,right:input?x:0,dt,speed:4.859,canWalk});
+        const earned=Math.hypot(next.dx,next.dz);
+        coast=earned>.0004;
+        if(coast){
+          walking=Math.min(1,earned/(Math.max(dt,.001)*4.859));
+          const angle=Math.atan2(-next.dx,-next.dz);
+          const turn=angle-actor.person.rotation.y;
+          actor.person.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(reduce?1:1-Math.exp(-dt*24));
+        }
+        pos.set(next.x,height(next.z),next.z);
         caption(stopFor(pos.z));dirty=true;
       }else if(dest){
         dest.age+=Math.min(.32,wall);
@@ -159,7 +167,7 @@
       if(!active)return;
       if(document.hidden){requestAnimationFrame(draw);return}
       const init=last===0,wall=init?0:(now-last)*.001,dt=Math.min(.126,wall);
-      if(!init&&!dirty&&!keys.size&&!dest&&!joy.lengthSq()&&(reduce||dt<(quality<1?.056:.032))){
+      if(!init&&!dirty&&!keys.size&&!dest&&!joy.lengthSq()&&!coast&&(reduce||dt<(quality<1?.056:.032))){
         requestAnimationFrame(draw);return;
       }
       // Ignore setup and isolated frame stalls. Downshift at most once, until reload.

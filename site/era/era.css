@@ -51,3 +51,14 @@ body[data-era=future]{--accent:#a8e9fa}
 @media(pointer:coarse){#stick:not([hidden]){display:grid}#help>span:first-child{display:none}#help>span:nth-child(2){display:inline}}
 @media(max-width:560px){#tag{top:calc(76px + env(safe-area-inset-top));max-width:290px}#tag #subtitle{font-size:.77rem}#tag #eyebrow{font-size:.69rem}.brand img{width:30px;height:30px} #stops button{font-size:.75rem;min-height:38px;padding:6px 9px}#hud{gap:6px}#detail{gap:6px;padding:8px}#detail p{font-size:.78rem}#detail-index{display:none}#detail{grid-template-columns:minmax(0,1fr) auto auto}.scene-pin{min-height:35px;font-size:.76rem;padding:5px 9px}}
 @media(max-height:455px){#tag{top:68px}#subtitle{display:none}#stick{bottom:60px}}
+/* Keep all three nav actions visible beside the brand, even on small phones. */
+@media(max-width:360px){
+  body{--pad:11px}
+  main>header{gap:4px;padding-inline:max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-right))}
+  main>header .brand{font-size:.85rem;gap:6px;white-space:nowrap}
+  main>header .brand img{width:26px;height:26px}
+  main>header .brand small{font-size:9px;letter-spacing:.11em}
+  main>header nav{gap:4px;flex-shrink:0}
+  main>header nav :is(a,button){min-height:44px;padding-inline:8px;font-size:.76rem}
+  main>header nav [data-random] span{display:none}
+}
