@@ -9,12 +9,15 @@
 <link rel="stylesheet" href="./song.css">
 <!-- flight:start -->
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
-<link rel="stylesheet" href="../assets/cloud-flight-v4.css">
-<script defer src="../assets/cloud-flight-v4.js"></script>
+<link rel="stylesheet" href="../assets/cloud-flight-v4.css?v=glide1">
+<script defer src="../assets/cloud-flight-v4.js?v=glide1"></script>
 <!-- flight:end -->
-<script defer src="./path.js?v=follow1"></script>
+<script defer src="./path.js?v=step1"></script>
 <link rel="stylesheet" href="../assets/travel-passport.css?v=1">
 <script defer src="../assets/travel-passport.js?v=5"></script>
+<!-- Fetch only after navigating here, in parallel with the entry script. -->
+<link rel="modulepreload" href="../assets/three.module.min.js">
+<link rel="modulepreload" href="../assets/three.core.min.js">
 </head>
 <body>
 <header>

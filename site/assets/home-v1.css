@@ -241,3 +241,23 @@ footer li a{text-decoration:underline}
 .community-catalog p{color:#cbdcec;font-size:.87rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .community-catalog a span{color:#dcefc0;font-size:.78rem}
 @media(max-width:760px){.community-catalog{grid-template-columns:1fr}.community-catalog a{padding:14px}}
+
+/* The native lazy threshold can fetch the entire catalogue. Keep its static src/alt,
+   but defer distant covers until the card is about to scroll into view. */
+.nearby-covers :is(.more-stops,.era-shelf) .card:not(.near) img{display:none}
+@media print{.nearby-covers :is(.more-stops,.era-shelf) .card:not(.near) img{display:block}}
+
+/* Quick tactile response without holding navigation for a scripted animation. */
+.actions a,.pin span,.nav-enter,.card>.icon,.walker-drawing{transition-property:color,background-color,border-color,scale,box-shadow;transition-duration:.15s}
+.actions a,.card,.nav-enter{box-shadow:0 2px 0 #c4e2ff35}
+.actions .primary{box-shadow:0 3px 0 #709531,0 7px 28px #acff522b,inset 0 1px 0 #efffc6}
+.actions .primary:hover,.actions .primary:focus-visible{box-shadow:0 4px 0 #709531,0 6px 34px #acff5244,inset 0 1px 0 #fff}
+.actions a:active,.nav-enter:active,.card:active{scale:.97;transition-duration:45ms}
+.actions .primary:active{box-shadow:0 1px 0 #709531;transform:translateY(2px)}
+.pin:active span,.globe-walker:active .walker-drawing,.card:active>.icon{scale:.91;transition-duration:45ms}
+.card:active>.icon{background:var(--lime);color:#101c04}
+.walker-drawing .scarf{transform-origin:34px 41px;animation:scarf .69s ease-in-out infinite alternate}
+@keyframes scarf{to{transform:rotate(9deg) skewX(-4deg)}}
+.paused .scarf,.lv-fly-out .universe *,.lv-fly-out .planet-design *{animation-play-state:paused}
+@media(max-width:420px){.globe-walker{--traveler-size:clamp(33px,10vw,42px)}.globe-walker::after{content:"";position:absolute;inset:-4px}}
+@media(prefers-reduced-motion:reduce){.actions a:active,.nav-enter:active,.card:active,.pin:active span,.globe-walker:active .walker-drawing,.card:active>.icon{scale:none}.actions .primary:active{transform:none}}

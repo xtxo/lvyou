@@ -5,21 +5,38 @@
   const base = new URL('../', document.currentScript.src);
   const assets = new URL('./', document.currentScript.src);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const dataSaver = matchMedia('(prefers-reduced-data: reduce)');
   const pages = ['', 'world/', 'song/', 'era/'].map(path => new URL(path, base).pathname);
   const onRoute = u => u.origin === base.origin && pages.includes(u.pathname);
   const fromScene = u => u && onRoute(u) && pages.slice(2).includes(u.pathname);
   const places = new Map([['nanning','网上南宁'], ['yuanmingyuan','圆明园'], ['tianmen','云上天门']]);
   const clouds = [1, 2, 3].map(n => new URL('cumulus-' + n + '-v4.webp', assets).href);
-  let leaving = false, intro, cancelWait = () => {}, primed = false;
+  let leaving = false, intro, parting, cancelWait = () => {}, primed = false;
+  const constrained = () => {
+    const n = navigator.connection;
+    return navigator.onLine === false || dataSaver.matches || n?.saveData ||
+      /^(slow-2g|2g|3g)$/.test(n?.effectiveType) || (n?.downlink > 0 && n.downlink < 1.6) ||
+      n?.rtt > 440 || navigator.deviceMemory < 2;
+  };
 
   function prime() {
-    if (primed || reduced.matches) return;
+    if (primed || reduced.matches || document.hidden || constrained()) return;
     primed = true;
-    for (const src of clouds) new Image().src = src;
+    for (const src of clouds) {
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.src = src;
+    }
   }
   function warm(event) {
+    if (primed || (event.type === 'pointerover' && event.pointerType !== 'mouse')) return;
     const el = event.target instanceof Element && event.target.closest('a[href],.pin,.globe-walker,[data-random]');
-    if (el && (!el.matches('a') || el.hasAttribute('data-random') || onRoute(new URL(el.href, base)))) prime();
+    if (!el || el.hasAttribute('download') || el.dataset.noFlight !== undefined) return;
+    if (el.matches('a') && !el.hasAttribute('data-random')) {
+      const dest = new URL(el.href, base);
+      if (!onRoute(dest) || (dest.pathname === location.pathname && dest.search === location.search)) return;
+    }
+    prime();
   }
   document.addEventListener('pointerover', warm, {passive:true});
   document.addEventListener('pointerdown', warm, {passive:true});
@@ -47,18 +64,24 @@
     const [verb, destination] = heading(url, previous);
     const out = document.createElement('section');
     out.id = 'lv-flight';
-    out.className = kind;
+    out.className = 'lv-flight ' + kind;
     out.setAttribute('aria-label', verb + destination);
     const paint = part('paint', out);
     paint.setAttribute('aria-hidden', 'true');
     part('sky', paint);
+    part('sun', paint);
+    const lean = constrained();
     // Far, middle and near banks use different shapes and speeds. Keep the light inward.
     for (const [bank, id] of [['far-west',2],['far-east',3],['ridge',1],
       ['west',1],['east',2],['nose',3],['near-east',1],['near-west',2]]) {
       const layer = part('vapor', paint);
       layer.classList.add('lv-' + bank);
+      // Data-saver mode reuses one small texture and never prewarms it.
       const img = new Image(920, 514);
-      img.src = clouds[id - 1];
+      img.fetchPriority = 'low';
+      img.decoding = 'async';
+      img.addEventListener('error', () => layer.remove(), {once:true});
+      img.src = clouds[lean ? 2 : id - 1];
       img.alt = '';
       layer.append(img);
     }
@@ -78,26 +101,57 @@
     part('cloud-verb', route, verb);
     part('cloud-title', route, destination);
     part('cloud-status', copy);
-    const skip = document.createElement('button');
-    skip.className = 'lv-skip';
-    skip.type = 'button';
-    skip.textContent = '跳过过场';
-    skip.hidden = true;
-    skip.addEventListener('click', reveal);
-    out.append(skip);
+    const controls = part('actions', out);
+    const action = (name, label, handler) => {
+      const button = document.createElement('button');
+      button.className = 'lv-' + name;
+      button.type = 'button';
+      button.textContent = label;
+      button.hidden = true;
+      button.addEventListener('click', handler);
+      controls.append(button);
+    };
+    if (kind === 'lv-out') action('skip', '取消', abortDeparture);
+    else {
+      action('retry', '重新加载', () => location.reload());
+      action('skip', '跳过过场', reveal);
+    }
     return out;
   }
 
+  function reset() {
+    cancelWait();
+    leaving = false;
+    root.classList.remove('lv-fly-out','lv-incoming');
+    intro?.remove();
+    parting?.remove();
+    intro = parting = null;
+  }
+  function abortDeparture() {
+    if (!leaving) return;
+    window.stop();
+    resumeTrip();
+  }
+  function resumeTrip() {
+    reset();
+    window.dispatchEvent(new Event('lvyou:flight-cancelled'));
+  }
   function reveal() {
-    if (!intro) return;
+    if (!intro || leaving) return;
     cancelWait();
     root.classList.remove('lv-incoming');
-    const active = intro;
+    const active = parting = intro;
     intro = null;
     if (reduced.matches) { active.remove(); return; }
-    active.querySelector('button').hidden = true;
+    // Release input now, not when the decorative wisps finally clear.
+    active.removeAttribute('id');
+    active.querySelector('.lv-actions').hidden = true;
+    active.setAttribute('aria-hidden','true');
     active.classList.add('lv-reveal');
-    setTimeout(() => active.remove(), 930);
+    setTimeout(() => {
+      active.remove();
+      if (parting === active) parting = null;
+    }, 470);
   }
 
   window.lvTravel = dest => {
@@ -109,15 +163,25 @@
     }
     if (leaving || (target.pathname === location.pathname && target.search === location.search)) return;
     if (reduced.matches) { location.assign(target.href); return; }
-    cancelWait();
-    intro?.remove();
+    reset();
     leaving = true;
-    prime();
     target.searchParams.set('flight', 'cloud');
     intro = flight(target, 'lv-out', here);
     document.body.append(intro);
     root.classList.add('lv-fly-out');
-    setTimeout(() => location.assign(target.href), 570);
+    // Start the request in the click task. The old page animates only while
+    // the next document is in transit; never block it on a setTimeout.
+    const onKey = e => { if (e.key === 'Escape') abortDeparture(); };
+    document.addEventListener('keydown', onKey);
+    const rescue = setTimeout(() => {
+      intro.querySelector('.lv-skip').hidden = false;
+    }, 1800);
+    cancelWait = () => {
+      clearTimeout(rescue);
+      document.removeEventListener('keydown', onKey);
+      cancelWait = () => {};
+    };
+    try { location.assign(target.href); } catch { resumeTrip(); }
   };
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -128,12 +192,9 @@
     e.preventDefault();
     window.lvTravel(t.href);
   });
-  window.addEventListener('pageshow', e => {
-    if (!e.persisted) return;
-    leaving = false;
-    root.classList.remove('lv-fly-out');
-    reveal();
-  });
+  // Never restore a frozen outgoing screen from the back/forward cache.
+  window.addEventListener('pagehide', e => { if (e.persisted) reset(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) reset(); });
 
   if (here.searchParams.get('flight') !== 'cloud') return;
   const clean = new URL(here);
@@ -145,39 +206,35 @@
   document.body.append(intro);
   root.classList.remove('lv-incoming');
 
-  const began = performance.now();
   const isHome = here.pathname === pages[0];
-  let raf = 0, showTimer = 0;
+  const globe = isHome && document.querySelector('#globe');
   const ready = () => {
-    if (raf || showTimer) return;
-    const globe = document.querySelector('#globe');
     const homeReady = isHome && (!globe || globe.classList.contains('no-texture') ||
       !!globe.querySelector('canvas[width][height]'));
     if (!homeReady && !document.body.matches('.ready,.fallback,.lv-ready')) return;
-    // The 3D renderers own readiness. Let the ready frame paint before parting the banks.
-    raf = requestAnimationFrame(() => {
-      raf = requestAnimationFrame(() => {
-        showTimer = setTimeout(reveal, Math.max(0, 420 - (performance.now() - began)));
-      });
-    });
+    // The renderer sets body.ready after submitting its first frame.
+    // Start the compositor transition in that paint, even on a slow GPU.
+    reveal();
   };
   const observer = new MutationObserver(ready);
-  observer.observe(document.body, isHome ?
+  observer.observe(globe || document.body, isHome ?
     {subtree:true, attributes:true, attributeFilter:['class','width','height'], childList:true} :
     {attributes:true, attributeFilter:['class']});
   const skipTimer = setTimeout(() => {
     intro.querySelector('.lv-skip').hidden = false;
     intro.querySelector('.lv-cloud-brand').hidden = true;
     intro.querySelector('.lv-cloud-status').textContent = '目的地还在加载';
-  }, 3500);
+  }, 2000);
+  const retryTimer = setTimeout(() => {
+    intro.querySelector('.lv-retry').hidden = false;
+  }, 6500);
   const fallbackTimer = setTimeout(reveal, 16000);
   const onKey = e => { if (e.key === 'Escape' && !leaving) reveal(); };
   document.addEventListener('keydown', onKey);
   cancelWait = () => {
     observer.disconnect();
-    cancelAnimationFrame(raf);
     clearTimeout(skipTimer);
-    clearTimeout(showTimer);
+    clearTimeout(retryTimer);
     clearTimeout(fallbackTimer);
     document.removeEventListener('keydown', onKey);
     cancelWait = () => {};

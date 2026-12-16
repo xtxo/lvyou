@@ -159,3 +159,58 @@ body.harbor-scope:not(.fallback) #harbor-detail #harbor-detail-line{position:sta
   body:not(.fallback) #harbor-detail .harbor-detail-actions :is(#harbor-sound,#harbor-detail-close){height:35px}
 }
 @media(prefers-reduced-motion:reduce){body:not(.fallback) #harbor-detail .harbor-detail-actions button{transition:none}}
+/* Enamel trail markers match the three raised seals in the post office.
+   Use a solid ink backing, not a live blur of the moving WebGL canvas. */
+.harbor-pin{
+  --trim:#f9d599;backdrop-filter:none;-webkit-backdrop-filter:none;
+  background-image:linear-gradient(#fff1b50d,transparent 62%,#011e2529);
+  box-shadow:0 2px 0 #0d2e32a8,0 3px 10px #112b375e,inset 0 1px #fce8b422;
+}
+.harbor-pin.landmark{grid-template-columns:24px auto;column-gap:6px;
+  text-align:left;background-color:#213f40fa;border-color:var(--trim)}
+.harbor-pin.landmark[data-pin=tide]{--trim:#9cddc7}
+.harbor-pin.landmark[data-pin=echo]{--trim:#ffbf89}
+.harbor-pin.landmark i{
+  position:relative;display:grid;place-items:center;width:24px;height:24px;
+  border:1px solid currentColor;color:var(--trim);background:#071e235e;
+  border-radius:50%;box-shadow:inset 0 0 0 2px #f2ead01a;
+}
+.harbor-pin.landmark i svg{width:17px;height:17px}
+.harbor-pin.landmark.stamped i:after{
+  content:"✓";position:absolute;right:-4px;bottom:-4px;width:12px;height:12px;
+  line-height:12px;border:1px solid #ffe8b4;border-radius:50%;font-size:10px;
+  text-align:center;color:#fff4cf;background:#ae4127;
+}
+body:not(.overhead) .harbor-pin.guiding{outline:2px solid var(--trim);outline-offset:3px}
+.harbor-pin.guiding i{color:#283834;background:var(--trim)}
+#stick{
+  box-shadow:inset 0 0 0 4px #102b353d,inset 0 0 0 5px #ffedc242,0 3px 10px #001c2529;
+  background:radial-gradient(circle,#10293466 43%,#10293488 46%,#14363866);
+}
+#stick span{
+  background:radial-gradient(circle at 43% 28%,#fff3cb,#f4ca85 74%,#b89661 78%);
+  box-shadow:0 3px 0 #3c332287,0 5px 12px #0b272e88;
+}
+#stick span:after{
+  content:"";position:absolute;inset:34%;transform:rotate(45deg);
+  background:linear-gradient(135deg,#27635c 50%,#428e80 50%);
+}
+#stick:active{border-color:#ffffcb;background:#174141b3}
+#harbor-detail-kicker{transform-origin:50% 70%}
+@media(max-width:550px){
+  .harbor-pin.landmark{grid-template-columns:20px auto;column-gap:5px}
+  .harbor-pin.landmark i{width:20px;height:20px}
+  .harbor-pin.landmark i svg{width:14px;height:14px}
+  .harbor-pin.landmark.stamped i:after{width:11px;height:11px;line-height:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .harbor-pin i,nav :is(a,button),#harbor-near,#launch,#intro,#harbor-menu :is(a,button){
+    transition:scale .12s ease-out,filter .12s ease-out;
+  }
+  .harbor-pin:active{filter:brightness(1.3)}
+  .harbor-pin:active i,:is(nav a,nav button,#harbor-near,#launch,#intro,#harbor-menu button,#harbor-menu a):active{
+    scale:.93;filter:brightness(1.23);transition-duration:45ms;
+  }
+  #harbor-near:not([hidden]),#harbor-route:not([hidden]){animation:harbor-arrival .26s ease-out}
+  @keyframes harbor-arrival{0%{opacity:.2;transform:translateY(8px) scale(.94)}70%{transform:scale(1.035)}}
+}

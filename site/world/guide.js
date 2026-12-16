@@ -61,7 +61,7 @@
     scope.hidden=!hasWorld||!echo;
     scope.textContent=scopeOpen?'收起望远镜':'望远镜';
     scope.setAttribute('aria-pressed',String(scopeOpen));
-    sound.hidden=!hasWorld||!echo||scopeOpen;
+    sound.hidden=!hasWorld;
     shelfToggle.hidden=!post||!hasWorld||!scene.hasKeepsakes;
     shelfToggle.setAttribute('aria-pressed',String(shelfOpen));
     shelfToggle.textContent=shelfOpen||playing?'集章牌':'纪念架';
@@ -92,7 +92,11 @@
     catch{window.lvPassport?.open();}
     finally{download.disabled=false;}
   };
-  window.addEventListener('lvyou:passport-updated',syncShelf);
+  window.addEventListener('lvyou:passport-updated',e=>{
+    syncShelf();
+    if(e.detail?.kind==='landmark'&&e.detail.id===lastLandmark&&harbor.open&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      $('#harbor-detail-kicker').animate?.([{opacity:0,transform:'scale(1.35)'},{opacity:1,transform:'scale(.92)',offset:.53},{opacity:1,transform:'scale(1)'}],{duration:360});
+  });
   window.addEventListener('storage',e=>{if(e.key==='lvyou.passport.v1')syncShelf();});
   next.onclick=()=>{
     const to=nextHarbor;
@@ -117,6 +121,11 @@
     const seen=window.lvTime?.visited()||[];
     $('#time-passport').textContent='本次旅程 · 已到 '+seen.length+' / '+(window.lvTime?.sites.length||0)+' 站';
     timeDialog.querySelectorAll('.timeline a').forEach(a=>a.classList.toggle('stamped',seen.includes(a.dataset.era)));
+    // Hidden dialog covers must not compete with scene modules on arrival.
+    for (const image of timeDialog.querySelectorAll('img[data-cover]')) {
+      image.src=image.dataset.cover;
+      image.removeAttribute('data-cover');
+    }
     timeDialog.showModal();
   };
   $('#time-station').onclick=()=>{toggleDock(false);openTime();};
@@ -199,7 +208,7 @@
   map.disabled=$('#reset').disabled=true;
   buttons.forEach(b=>b.disabled=true);
   const incoming=getSite();
-  import('./harbor-world.js?v=postplay1').then(({createWorld})=>{
+  import('./harbor-world.js?v=step1').then(({createWorld})=>{
     scene=createWorld({places,select,visit,initial:incoming,fallback,openTime,openLandmark,onArrive:reached,
       onReady(){document.body.classList.add('ready');status.hidden=true;}
     });

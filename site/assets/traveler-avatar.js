@@ -39,12 +39,12 @@ export function createStride(){
 // Match the harbor and Song traveler: turned-up straw brim, vermilion coat,
 // slate boots and a little jade satchel with a brass clasp. Batch each moving
 // piece at build time. Baked light works in the night scenes without lights.
-function buildTraveler(T,world,id){
+export function createFigure(T,world,id){
   const root=new T.Group(),person=new T.Group();
   root.name='LVYOU.Traveler';person.name='LVYOU.Traveler.Person';
   world.add(root);root.add(person);
-  const ball=new T.SphereGeometry(1,14,10), button=new T.SphereGeometry(1,8,5);
-  const drum=new T.CylinderGeometry(1,1,1,24),box=new T.BoxGeometry();
+  const ball=new T.SphereGeometry(1,12,7), button=new T.SphereGeometry(1,7,4);
+  const drum=new T.CylinderGeometry(1,1,1,16),box=new T.BoxGeometry();
   const shade=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false,fog:false});
   const sun=new T.Vector3(-.42,.75,.51).normalize(),normal=new T.Vector3(),c=new T.Color();
   const amber=id==='xian'||id==='spring';
@@ -70,7 +70,7 @@ function buildTraveler(T,world,id){
     positions=[];colors=[];indices=[];
     return mesh;
   }
-  const coat=0xf66938,hair=0x422b26,straw=0xffdd95,skin=0xffc58c;
+  const coat=0xf96934,hair=0x422b26,straw=0xffdd95,skin=0xffc58c;
   part(ball,coat,0,.74,0,.327,.36,.248);
   part(drum,0xb84026,0,.53,0,.292,.079,.223);
   part(drum,0xffaf49,0,1,0,.261,.13,.247);
@@ -82,21 +82,34 @@ function buildTraveler(T,world,id){
     part(button,hair,s*.294,1.277,-.098,.067,.144,.142);
     part(box,0x247474,s*.149,.843,.191,.066,.352,.07);
   }
+  // A hat pin, a two-tone straw edge and a small rolled map, all baked
+  // into the existing body mesh. The ribbon is the only extra moving part.
+  part(button,0x583127,0,1.16,-.381,.049,.014,.011);
   part(drum,0xc07838,0,1.412,0,.493,.043,.493);
   part(drum,straw,0,1.438,0,.501,.043,.501);
   part(ball,0xffcf78,0,1.477,0,.351,.229,.356);
   part(drum,0x13757a,0,1.505,0,.354,.078,.357);
-  part(ball,0x247f7e,0,.76,.235,.255,.291,.143);
+  part(button,0xf7502c,.314,1.53,.151,.071,.089,.065);
+  part(button,0xffef9a,.349,1.538,.195,.036,.048,.031);
+  part(ball,0x279697,0,.76,.235,.258,.294,.143);
+  part(button,0xffdc94,0,.955,.328,.28,.065,.072);
+  for(const s of [-1,1])part(button,0x863e26,s*.144,.955,.328,.033,.074,.079);
   part(box,0x266367,0,.708,.312,.366,.275,.128);
   part(box,0xefad58,0,.815,.385,.376,.071,.041);
   part(box,0xffdb8c,0,.767,.411,.077,.109,.034);
   const body=joint(person),arms=[],legs=[];
+  part(ball,0xe43423,.093,0,.213,.094,.041,.312);
+  part(button,0xffac50,.126,0,.412,.075,.048,.035);
+  const ribbon=joint(body,.21,1.013,.171);
+  ribbon.name='LVYOU.Scarf';
   for(const s of [-1,1]){
     part(ball,coat,0,-.155,0,.11,.217,.116);
+    part(drum,0xffbc59,0,-.281,0,.102,.066,.108);
     part(button,straw,0,-.335,0,.08,.098,.088);
     const arm=joint(body,s*.266,.893,0);arm.rotation.z=s*.173;arms.push(arm);
     part(drum,0x426579,0,-.164,0,.089,.322,.096);
-    part(button,0x653d26,0,-.353,-.042,.127,.119,.169);
+    part(button,0x733c20,0,-.349,-.042,.127,.111,.165);
+    part(button,0x302a2b,0,-.423,-.045,.126,.055,.169);
     legs.push(joint(person,s*.133,.478,0));
   }
   for(const g of [ball,button,drum,box])g.dispose();
@@ -106,24 +119,55 @@ function buildTraveler(T,world,id){
     vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec2 v;void main(){gl_FragColor=vec4(.028,.03,.05,.48*(1.-smoothstep(.006,.248,dot(v,v))));}'
   }));
-  blob.rotation.x=-PI/2;blob.position.y=.012;root.add(blob);
-  return {root,person,body,arms,legs,blob};
+  blob.rotation.x=-PI/2;blob.position.y=id==='base'?.065:id==='song'?.038:.012;root.add(blob);
+  let cycle=0,gait=0,elapsed=0,wave=-1;
+  const small=id!=='base'&&id!=='song';
+  function rest(){cycle=gait=0;wave=-1;}
+  function greet(){wave=0;}
+  function pose(dist,dt,reduced,slope=0){
+    const sec=clamp(dt,0,.1),pace=sec?dist/sec:0;
+    // Run cadence follows *ground gained*. No treadmill against the wall.
+    // Limit high-speed strides and automate limb return at a stop.
+    cycle=(cycle+min(dist*(small?6.5:2.42),16*sec))%(PI*2);
+    gait+=(min(1,pace/(small?2:4))-gait)*(1-exp(-sec*(dist?26:36)));
+    if(reduced&&!dist)gait=0;
+    if(!reduced)elapsed+=sec;
+    if(dist||reduced||wave>=1.2)wave=-1;
+    const hello=wave>=0?smooth((wave+.03)/.23)*smooth((1.2-wave)/.28):0;
+    if(wave>=0)wave+=sec;
+    const swing=sin(cycle)*gait*(reduced?.55:1);
+    body.position.y=reduced?0:.048*abs(swing)+.012*sin(elapsed*2.5)+hello*.026;
+    body.rotation.z=reduced?0:swing*.048+.057*hello;
+    body.rotation.x=reduced?0:-.083*gait;
+    body.rotation.y=reduced?0:swing*.121;
+    ribbon.rotation.x=reduced?.5:.54-.55*gait+.15*sin(elapsed*5.1)+swing*.16;
+    ribbon.rotation.y=reduced?.52:.52-.33*gait+.16*sin(elapsed*3.4);
+    for(let i=0;i<2;i++){
+      const side=i?1:-1,angle=-side*.79*swing;
+      // Anchor the loaded shoe; lift only the recovering one.
+      legs[i].rotation.x=angle;
+      const toe=sin(angle),up=cos(angle);
+      const lift=.10*max(0,-side*cos(cycle))*gait;
+      legs[i].scale.y=(.478+.045*toe-hypot(.055*up,.169*toe)-lift)/(.423*up);
+      arms[i].rotation.x=side*.61*swing;
+      arms[i].rotation.z=side*.173+(i?hello*(2.27+.34*sin(wave*24)):0);
+    }
+    blob.rotation.x=-PI/2-atan(slope);
+    return hello;
+  }
+  return {root,person,pose,rest,greet};
 }
 
 export function createTraveler(T,world,{id=''}={}){
-  const {root,person,body,arms,legs,blob}=buildTraveler(T,world,id);
+  const {root,person,pose,rest}=createFigure(T,world,id);
   const stride=createStride(),look=new T.Vector3();
-  let heading=NaN,target=NaN,gait=0,cycle=0,breath=0,boom=NaN;
-  function stop(){stride.stop();gait=0;}
-  function reset(){stop();heading=target=boom=NaN;cycle=0;}
+  let heading=NaN,target=NaN,dist=0,boom=NaN;
+  function stop(){stride.stop();dist=0;rest();}
+  function reset(){stop();heading=target=boom=NaN;}
   function walk(input){
-    const leg=stride.walk(input),sec=clamp(input.dt,0,.1);
-    const dist=hypot(leg.dx,leg.dz);
+    const leg=stride.walk(input);
+    dist=hypot(leg.dx,leg.dz);
     if(dist>.00015)target=atan2(-leg.dx,-leg.dz);
-    const pace=sec?dist/sec:0;
-    // Phase advances only on real ground gained, never pushing into a wall.
-    cycle=(cycle+min(dist*6.5,16*sec))%(PI*2);
-    gait+=(min(1,pace/2)-gait)*(1-exp(-sec*22));
     return leg;
   }
   function frame(cam,{x,z,y,yaw,pitch=0,dt=0,reduced=false,ride=false,camera=true,canWalk=free,ground=()=>y}){
@@ -134,23 +178,14 @@ export function createTraveler(T,world,{id=''}={}){
     if(!Number.isFinite(target))target=heading;
     const turn=atan2(sin(target-heading),cos(target-heading));
     heading+=turn*(1-exp(-sec*23));
-    if(!reduced)breath+=sec;
-    const swing=sin(cycle)*gait*(reduced ? .6 : 1);
     person.rotation.y=heading;
-    body.position.y=reduced?0:.049*abs(swing)+.012*sin(breath*2.5);
-    body.rotation.z=reduced?0:swing*.044;
-    body.rotation.x=reduced?0:-.078*gait;
-    for(let i=0;i<2;i++){
-      legs[i].rotation.x=(i?-.76:.76)*swing;
-      arms[i].rotation.x=(i ? .56 : -.56)*swing;
-    }
     const stair=id==='xian'&&y>.001&&y<7.449;
     const floor=id==='xian'?(stair ? .085 : y>=7.449 ? .035 : .005):.005;
     root.position.set(x,y+floor,z);
     // Level along sloping paths. Only the soft contact follows the ground;
     // traveler remains upright and the camera doesn't bob with a stride.
     const slope=clamp((ground(x,z+.09)-ground(x,z-.09))/.18,-.5,.5);
-    blob.rotation.x=-PI/2-atan(slope);
+    pose(dist,sec,reduced,slope);dist=0;
     const normalDistance=id==='spring'?1.93:id==='xian'?2.84:2.61;
     const size=normalDistance*(id==='eiffel' ? .138 : .118);
     root.scale.setScalar(size);

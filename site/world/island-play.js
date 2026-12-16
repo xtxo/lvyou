@@ -105,7 +105,15 @@ export function bellChime(button){
   button.onclick=()=>setSoundEnabled(!isSoundEnabled());
   document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
   window.addEventListener('pagehide',silence);
-  return function play(){
+  // A brief paper-on-water pluck, sea glass and the two brass lens clicks
+  // all use this same mute-aware bus. Never start sound by merely visiting.
+  const sounds={
+    boat:[[524,.21,.34],[784,.096,.39,.082],[1048,.045,.22,.155]],
+    tide:[[988,.152,.51],[1318,.091,.54,.09],[1976,.065,.28]],
+    scope:[[343,.17,.075],[490,.091,.085,.073]],
+    bell:[[346,.42,2.56],[691,.23,1.73],[834,.13,1.19],[1413,.073,.73],[2299,.047,.43]]
+  };
+  return function play(kind='bell'){
     if(!isSoundEnabled()||document.hidden||performance.now()-last<260)return;
     last=performance.now();
     const Audio=window.AudioContext||window.webkitAudioContext;
@@ -114,15 +122,16 @@ export function bellChime(button){
       if(!audio){audio=new Audio();bus=audio.createGain();bus.gain.value=.27;bus.connect(audio.destination);}
       if(audio.state==='suspended')audio.resume().catch(()=>{});
       const now=audio.currentTime;
-      for(const [hz,vol,duration] of [[346,.42,2.56],[691,.23,1.73],[834,.13,1.19],[1413,.073,.73],[2299,.047,.43]]){
+      for(const [hz,vol,duration,lag=0] of sounds[kind]){
+        const start=now+lag;
         const osc=audio.createOscillator(),gain=audio.createGain();
         osc.frequency.value=hz;
-        gain.gain.setValueAtTime(.0001,now);
-        gain.gain.exponentialRampToValueAtTime(vol,now+.012);
-        gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+        gain.gain.setValueAtTime(.0001,start);
+        gain.gain.exponentialRampToValueAtTime(vol,start+.012);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
         osc.connect(gain);gain.connect(bus);
         osc.onended=()=>{voices.delete(osc);osc.disconnect();gain.disconnect()};
-        voices.add(osc);osc.start(now);osc.stop(now+duration+.05);
+        voices.add(osc);osc.start(start);osc.stop(start+duration+.05);
       }
     }catch{/* Keep visual play usable when Web Audio isn't available. */}
   };

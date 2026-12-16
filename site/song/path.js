@@ -28,7 +28,7 @@
   }
   stops.forEach((n,i)=>n.addEventListener('click',()=>choose?.(i)));
   const timeout=setTimeout(fallback,14000);
-  Promise.all([import('./river.js'),import('../assets/traveler-avatar.js?v=1')]).then(async ([{makeTown,height,traveler},{createStride}])=>{
+  Promise.all([import('./river.js'),import('../assets/traveler-avatar.js?v=step1')]).then(async ([{makeTown,height},{createStride,createFigure}])=>{
     if(!active)return;
     const T=await import('../assets/three.module.min.js');
     if(!active)return;
@@ -39,11 +39,11 @@
     r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;
     r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tickTown=makeTown(scene,cam),actor=traveler(scene),pos=actor.root.position;
+    const tickTown=makeTown(scene,cam),actor=createFigure(T,scene,'song'),pos=actor.root.position;
     pos.set(0,0,chapters[0][2]);
     const keys=new Set(),joy=new T.Vector2(),stride=createStride(),clamp=T.MathUtils.clamp,focus=new T.Vector3(),target=focus.clone(),eye=focus.clone();
     let width=0,heightPx=0,yaw=0,angle=0,tilt=0,map=true,dirty=true,drag=null,stickId=null,dest=null;
-    let last=0,elapsed=0,walking=0,quality=1,samples=0,slow=0,coast=false;
+    let last=0,elapsed=0,quality=1,samples=0,slow=0,coast=false;
     const canWalk=(x,z)=>x>=-1.278&&x<=1.278&&z>=-19.3&&z<=18.76;
     const stopFor=z=>z>6.6?0:z< -6.6?2:1;
     function resize(){
@@ -113,7 +113,6 @@
       let x=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+joy.x;
       let z=pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp')+joy.y;
       const mag=Math.hypot(x,z);
-      walking=0;
       const input=mag>.063;
       if(input||coast){
         if(map){map=false;yaw=0;tilt=0}
@@ -123,7 +122,6 @@
         const earned=Math.hypot(next.dx,next.dz);
         coast=earned>.0004;
         if(coast){
-          walking=Math.min(1,earned/(Math.max(dt,.001)*4.859));
           const angle=Math.atan2(-next.dx,-next.dz);
           const turn=angle-actor.person.rotation.y;
           actor.person.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(reduce?1:1-Math.exp(-dt*24));
@@ -136,7 +134,7 @@
         const zz=dest.from.z+(dest.end-dest.from.z)*ease;
         pos.set(dest.from.x*(1-ease),height(zz),zz);
         actor.person.rotation.y=dest.end>dest.from.z?Math.PI:0;
-        walking=1;dirty=true;
+        dirty=true;
         if(f===1){dest=null;actor.person.rotation.y=0}
       }
     }
@@ -180,7 +178,10 @@
       }
       last=now;
       elapsed+=dt;
-      control(dt,wall);aim(dt,init);actor.animate(reduce?0:elapsed,walking);tickTown(reduce?0:elapsed);
+      const oldX=pos.x,oldZ=pos.z;
+      control(dt,wall);aim(dt,init);
+      actor.pose(Math.hypot(pos.x-oldX,pos.z-oldZ),dt,reduce,(height(pos.z+.04)-height(pos.z-.04))/.08);
+      tickTown(reduce?0:elapsed);
       r.render(scene,cam);dirty=false;
       if(!document.body.classList.contains('ready')){
         clearTimeout(timeout);document.body.classList.add('ready');

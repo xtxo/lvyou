@@ -13,8 +13,52 @@
   Cache-Control: no-cache
 /era/
   Cache-Control: no-cache
-/era/*
-  Cache-Control: no-cache
 
 /submit/
   Cache-Control: no-cache
+
+# Only release-versioned scene resources; never cache page documents or APIs here.
+/world/guide.js
+  Cache-Control: public, max-age=3600
+/world/harbor-world.js
+  Cache-Control: public, max-age=3600
+/world/harbor.css
+  Cache-Control: public, max-age=3600
+/world/world.css
+  Cache-Control: public, max-age=3600
+/world/base-landscape.js
+  Cache-Control: public, max-age=3600
+/world/base-landmarks.js
+  Cache-Control: public, max-age=3600
+/world/base-network.js
+  Cache-Control: public, max-age=3600
+/world/island.js
+  Cache-Control: public, max-age=3600
+/world/doorways.js
+  Cache-Control: public, max-age=3600
+/world/island-play.js
+  Cache-Control: public, max-age=3600
+/era/scene-loader.js
+  Cache-Control: public, max-age=3600
+/era/era.css
+  Cache-Control: public, max-age=3600
+/era/xiangshan.js
+  Cache-Control: public, max-age=3600
+/era/xiangshan-wish.css
+  Cache-Control: public, max-age=3600
+/era/xiangshan-wish.js
+  Cache-Control: public, max-age=3600
+/era/xian.js
+  Cache-Control: public, max-age=3600
+/era/xian-ui.js
+  Cache-Control: public, max-age=3600
+/era/xian.css
+  Cache-Control: public, max-age=3600
+/era/xian-climb.css
+  Cache-Control: public, max-age=3600
+/era/xian-night.js
+  Cache-Control: public, max-age=3600
+/era/xian-world-lantern.js
+  Cache-Control: public, max-age=3600
+/era/xian-lantern-ribbon.js
+  Cache-Control: public, max-age=3600

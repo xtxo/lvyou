@@ -167,24 +167,27 @@
       const dy=p.lat*rad,dx=p.lon*rad-longitude,h=cos(dy)*cos(dx);
       return {x:(1+cos(dy)*sin(dx))*w/2,y:(1-sin(dy)*cos(latitude)+h*sin(latitude))*w/2,z:h*cos(latitude)+sin(dy)*sin(latitude)};
     };
+    // Walk the southern arc, clear of the two lowest destination labels.
     function wander(t){
-      return point({lon:76+76*t,lat:-30+11*sin(t*PI)-8*sin(t*2*PI+.45)});
+      return point({lon:75+68*t,lat:-48+2*sin(t*2*PI+.45)});
     }
-    function walkAt(){
+    function walkAt(projectRoute=false){
       if(!walker||!w)return;
-      const path=[];
+      if(projectRoute){
+        const path=[];
       for(let j=0;j<=30;j++){
         const p=wander(j/30);
         if(p.z<.10){path.push('');continue}
         path.push((!path.length||path.at(-1)===''?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1));
       }
-      trail.setAttribute('d',path.join(' '));
+        trail.setAttribute('d',path.join(' '));
+      }
       const round=walkTime/15800,cell=Math.floor(round),forward=cell%2===0;
       const q=round-cell,margin=.075;
       const soft=q<margin?q*q/(margin*2):q>1-margin?1-margin-(1-q)*(1-q)/(margin*2):q-margin/2;
       const t=clamp(soft/(1-margin),0,1),ratio=forward?t:1-t;
       const p=wander(ratio);
-      walker.hidden=p.z<=.13;
+      if(walker.hidden!==(p.z<=.13))walker.hidden=p.z<=.13;
       if(walker.hidden){crumbs.forEach(c=>c.setAttribute('opacity','0'));return}
       const grounded=motionOff()||rest||drag||document.activeElement===walker||q<.019||q>.981;
       const phase=walkTime*.0080;
@@ -213,11 +216,14 @@
       const dx=min(.257*w,130),dy=max(23,.092*w);
       for(let i=0;i<pts.length;i++){
         const {x,y,z}=pts[i],{b,g,line,dot,pulse}=markers[i],{side,row}=places[i];
-        b.hidden=z<=.03;
-        g.style.display=b.hidden?'none':'';
+        if(b.hidden!==(z<=.03)){
+          b.hidden=z<=.03;
+          g.style.display=b.hidden?'none':'';
+        }
         if(b.hidden)continue;
         const xx=cx+side*dx, yy=cy+row*dy;
-        b.style.transform='translate('+xx.toFixed(2)+'px,'+yy.toFixed(2)+'px)';
+        const pos='translate('+xx.toFixed(2)+'px,'+yy.toFixed(2)+'px)';
+        if(markers[i].pos!==pos){b.style.transform=pos;markers[i].pos=pos}
         line.setAttribute('d','M'+x+' '+y+'L'+xx+' '+yy);
         for(const c of [dot,pulse]){
           c.setAttribute('cx',x);c.setAttribute('cy',y);
@@ -227,7 +233,7 @@
       const start=pts[0];
       const route=start.z<.12 || away?'':'M'+start.x+','+start.y+'Q'+(.81*w)+','+(.43*w)+' '+(.875*w)+','+(.825*w);
       trace.setAttribute('d',route);
-      walkAt();
+      walkAt(true);
     }
     function paint(busy=false){if(w){if(draw)draw(lon,lat,w,busy);layer()}}
     function planeAt(t){
@@ -240,7 +246,7 @@
       plane.setAttribute('transform','translate('+px+' '+py+') rotate('+angle+') scale('+(w<350?1.32:1)+')');
       vapor.setAttribute('d','M'+x(a+.28)+' '+y(a+.28)+'A675 210 0 0 0 '+px+' '+py);
     }
-    const canMove=()=>isVisible&&!document.hidden&&!motionOff();
+    const canMove=()=>isVisible&&!document.hidden&&!motionOff()&&!document.documentElement.classList.contains('lv-fly-out');
     function idle(now){
       raf=0;
       if(!canMove())return;
@@ -310,7 +316,7 @@
       const tap=!drag.pin&&!drag.moved&&e.type==='pointerup';
       drag=null;el.classList.remove('dragging');
       if(paintDrag){cancelAnimationFrame(paintDrag);paintDrag=0}
-      paint();
+      if(away)paint();
       if(tap){
         // Clicking the geographic dot should work just like clicking its label.
         const rect=el.getBoundingClientRect();
@@ -332,7 +338,12 @@
       e.preventDefault();center=null;
       lon+=delta[0];lat=clamp(lat+delta[1],-1.48,1.48);setAway(true);paint();
     });
-    const layout=()=>{w=el.clientWidth;paint();planeAt(orbitTime)};
+    let dpr=0;
+    const layout=()=>{
+      const width=el.clientWidth;
+      if(w===width&&dpr===devicePixelRatio)return;
+      w=width; dpr=devicePixelRatio; paint(); planeAt(orbitTime);
+    };
     layout();
     if(window.ResizeObserver)new ResizeObserver(layout).observe(el);
     else addEventListener('resize',layout);
@@ -340,12 +351,14 @@
     if(reduced.addEventListener)reduced.addEventListener('change',playback);
     else reduced.addListener(playback);
     document.addEventListener('visibilitychange',playback);
+    addEventListener('pageshow',e=>{if(e.persisted)playback()});
+    new MutationObserver(playback).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
     playback();
     Promise.all(['earth','night','clouds'].map(key=>new Promise((resolve,reject)=>{
       const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='./images/'+key+'.webp';
     }))).then(maps=>{
       const simple=()=>{
-        softwareOnly=true;
+        softwareOnly=true;el.classList.add('software-globe');
         const fresh=canvas.cloneNode();
         canvas.replaceWith(fresh);canvas=fresh;
         draw=software(canvas,maps);paint();

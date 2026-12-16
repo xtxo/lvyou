@@ -26,9 +26,10 @@
   // Paint the distant mountains and star field once per viewport change, not per frame.
   const sky=document.getElementById('sky'),ctx=sky.getContext('2d');
   if(!ctx)return;
+  let paintedSize;
   function paint(){
     const w=sky.clientWidth,h=sky.clientHeight,scale=Math.min(1.65,devicePixelRatio,2450/w);
-    if(!w||!h)return;
+    const key=w+"/"+h+"/"+scale; if(!w||!h||key===paintedSize)return; paintedSize=key;
     sky.width=Math.round(w*scale);sky.height=Math.round(h*scale);ctx.scale(scale,scale);
     let seed=5179;
     const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
@@ -92,4 +93,100 @@
   paint();
   if(window.ResizeObserver)new ResizeObserver(paint).observe(sky);
   else addEventListener('resize',paint);
+})();
+
+// Low-priority HTTP cache fill only: no hidden pages, script execution, WebGL,
+// visitor registration, wishes, audio, or third-party requests. Keep these
+// static URLs identical to their entry points, including release query strings.
+(() => {
+  'use strict';
+  if(!window.fetch||!window.AbortController||!/^https?:$/.test(location.protocol))return;
+  const globe=document.getElementById('globe');
+  const shared=['assets/three.module.min.js','assets/three.core.min.js',
+    'assets/traveler-avatar.js?v=step1','assets/travel-passport.css?v=1',
+    'assets/travel-passport.js?v=5','assets/scene-sound.js?v=1'];
+  const clouds=[1,2,3].map(i=>'assets/cumulus-'+i+'-v4.webp');
+  const base=['world/guide.js?v=step1','world/harbor-world.js?v=step1',
+    'world/world.css?v=xian-night1','world/harbor.css?v=step1',
+    'world/base-landscape.js?v=trail1','world/base-landmarks.js?v=harbor4',
+    'world/base-network.js?v=trail1','world/doorways.js?v=trail1',
+    'world/island-play.js?v=step1','world/island.js?v=harbor1','world/scenes.js','world/tianmen.js'];
+  const era=['era/scene-loader.js?v=step1','era/era.css?v=sound1'];
+  const xiangshan=[...era,'era/xiangshan.js?v=opening3','era/xiangshan-wish.js?v=ritual1','era/xiangshan-wish.css?v=ritual1'];
+  const xian=[...era,'era/xian.js?v=backstep1','era/xian-ui.js?v=sound1','era/xian-night.js?v=2',
+    'era/xian-world-lantern.js?v=2','era/xian-lantern-ribbon.js?v=1','era/xian.css?v=hanging-blessing1','era/xian-climb.css?v=1'];
+  const net=navigator.connection;
+  const save=matchMedia('(prefers-reduced-data: reduce)');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  // Browsers without connection hints: avoid speculative work on a slow first load.
+  const slowStart=()=>{
+    if(net?.effectiveType||net?.downlink)return false;
+    const entries=performance.getEntriesByType?.('resource')?.filter(e=>e.name.includes('/images/'))||[];
+    return entries.some(e=>e.duration>1600);
+  };
+  function allowed(){
+    return !document.hidden&&navigator.onLine!==false&&!save.matches&&!net?.saveData&&
+      !['slow-2g','2g','3g'].includes(net?.effectiveType)&&!(net?.downlink>0&&net.downlink<1.6)&&
+      !(net?.rtt>440)&&!(navigator.deviceMemory<2)&&!slowStart()&&
+      !globe?.matches('.software-globe,.no-texture')&&!document.documentElement.classList.contains('lv-fly-out');
+  }
+  let route=base,timer=0,hover=0,started=false,running=false,bytes=0,errors=0;
+  const done=new Set(),inflight=new Set();
+  function pause(){
+    clearTimeout(timer);timer=0;
+    for(const c of inflight)c.abort();
+  }
+  async function warm(url){
+    const c=new AbortController();inflight.add(c);done.add(url);
+    const timeout=setTimeout(()=>c.abort(),5500);
+    try{
+      const response=await fetch(url,{priority:'low',mode:'same-origin',redirect:'error',signal:c.signal});
+      if(!response.ok)throw Error('unavailable');
+      bytes+=(await response.arrayBuffer()).byteLength;
+    }catch{if(!c.signal.aborted||allowed())errors++}
+    finally{clearTimeout(timeout);inflight.delete(c)}
+  }
+  function schedule(delay){
+    if(!started||running||timer||!allowed()||bytes>=1450000||errors>=2)return;
+    timer=setTimeout(()=>{
+      timer=0;
+      if(!allowed())return;
+      running=true;
+      const next=async()=>{
+        if(!allowed()){running=false;return}
+        const queue=[...new Set([...shared,...(reduce.matches?[]:clouds),...route,...base,...xiangshan,...xian])];
+        const batch=queue.filter(u=>!done.has(u)).slice(0,2);
+        if(!batch.length){running=false;return}
+        await Promise.all(batch.map(warm));
+        running=false;schedule(40);
+      };
+      if(window.requestIdleCallback)requestIdleCallback(next,{timeout:700});else next();
+    },delay);
+  }
+  function onIntent(e){
+    const target=e.target instanceof Element&&e.target.closest('#enter,#globe,.pin,.globe-walker,.nav-enter,#map-link,.card');
+    if(!target)return;
+    const id=target.dataset.place;
+    const choice=id==='xiangshan'||target.matches('.place-xiangshan')?xiangshan:
+      id==='xian'||target.matches('.place-xian')?xian:target.matches('.card,.pin')?null:base;
+    if(!choice)return;
+    clearTimeout(hover);
+    const prefer=()=>{route=choice;clearTimeout(timer);timer=0;schedule(0)};
+    if(e.type==='pointerover')hover=setTimeout(prefer,110);else prefer();
+  }
+  for(const event of ['pointerover','pointerdown','focusin'])document.addEventListener(event,onIntent,{passive:true});
+  document.addEventListener('pointerout',()=>clearTimeout(hover),{passive:true});
+  function resume(){if(allowed())schedule(650);else pause()}
+  addEventListener('pagehide',pause);
+  addEventListener('pageshow',e=>{if(e.persisted)resume()});
+  document.addEventListener('visibilitychange',resume);
+  net?.addEventListener?.('change',resume);
+  save.addEventListener?.('change',resume);
+  addEventListener('online',resume);addEventListener('offline',pause);
+  addEventListener('load',()=>{
+    // The home globe alone owns first paint; two frames keep decode out of the critical path.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      started=true; schedule(900);
+    }));
+  },{once:true});
 })();

@@ -9,14 +9,18 @@
 <link rel="stylesheet" href="./world.css?v=xian-night1">
 <!-- flight:start -->
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
-<link rel="stylesheet" href="../assets/cloud-flight-v4.css">
+<link rel="stylesheet" href="../assets/cloud-flight-v4.css?v=glide1">
 <script defer src="../assets/time-stops.js?v=trail1"></script>
-<script defer src="../assets/cloud-flight-v4.js"></script>
+<script defer src="../assets/cloud-flight-v4.js?v=glide1"></script>
 <!-- flight:end -->
-<link rel="stylesheet" href="./harbor.css?v=postplay1">
+<link rel="stylesheet" href="./harbor.css?v=step1">
 <link rel="stylesheet" href="../assets/travel-passport.css?v=1">
 <script defer src="../assets/travel-passport.js?v=5"></script>
-<script defer src="./guide.js?v=postplay1"></script>
+<script defer src="./guide.js?v=step1"></script>
+<!-- Fetch only after navigating here, in parallel with the entry script. -->
+<link rel="modulepreload" href="../assets/three.module.min.js">
+<link rel="modulepreload" href="../assets/three.core.min.js">
+<link rel="modulepreload" href="./harbor-world.js?v=step1">
 </head>
 <body>
 <header>
@@ -55,13 +59,13 @@
   <button id="time-close" type="button" aria-label="关闭时空站">×</button>
   <header class="time-heading"><p>网上旅游 / LVYOU.APP　·　时空站 01</p><h2 id="time-title">下一站，不一定是今天</h2><p>选一扇门。从西安城墙到巴黎河岸，从旧日家中到尚未到来的天空。</p></header>
   <div class="timeline">
-    <a href="../era/?site=xian" data-era="xian"><img src="../assets/era-xian.webp" alt="" loading="lazy" width="960" height="540"><span><small>陕西西安 · 城墙夜游</small><strong>西安 · 永宁门</strong></span><i aria-hidden="true">↗</i></a>
-    <a href="../era/?site=xiangshan" data-era="xiangshan"><img src="../assets/era-xiangshan.webp" alt="" loading="lazy" width="960" height="540"><span><small>北京西山 · 深秋</small><strong>香山 · 许愿树</strong></span><i aria-hidden="true">↗</i></a>
-    <a href="../era/?site=eiffel" data-era="eiffel"><img src="../assets/era-eiffel.webp" alt="" loading="lazy" width="960" height="540"><span><small>法国 · 巴黎</small><strong>埃菲尔铁塔</strong></span><i aria-hidden="true">↗</i></a>
-    <a href="../era/?site=garden" data-era="garden"><img src="../assets/era-garden.webp" alt="" loading="lazy" width="960" height="540"><span><small>书中 · 红楼梦</small><strong>大观园</strong></span><i aria-hidden="true">↗</i></a>
-    <a href="../era/?site=spring" data-era="spring"><img src="../assets/era-spring-real.webp" alt="" loading="lazy" width="960" height="540"><span><small>2000.02.04 · 除夕</small><strong>2000 年春节</strong></span><i aria-hidden="true">↗</i></a>
-    <a href="../era/?site=future" data-era="future"><img src="../assets/era-future.webp" alt="" loading="lazy" width="960" height="540"><span><small>公元 2186 年</small><strong>云海天港</strong></span><i aria-hidden="true">↗</i></a>
-    <a href="../era/?site=tianmen&amp;flight=cloud" data-era="tianmen"><img src="../assets/tianmen-cover-home.webp" alt="" loading="lazy" width="960" height="540"><span><small>湘西山巅 · 原创山景</small><strong>云上天门</strong></span><i aria-hidden="true">↗</i></a>
+    <a href="../era/?site=xian" data-era="xian"><img decoding="async" data-cover="../assets/era-xian.webp" alt="" loading="lazy" width="960" height="540"><span><small>陕西西安 · 城墙夜游</small><strong>西安 · 永宁门</strong></span><i aria-hidden="true">↗</i></a>
+    <a href="../era/?site=xiangshan" data-era="xiangshan"><img decoding="async" data-cover="../assets/era-xiangshan.webp" alt="" loading="lazy" width="960" height="540"><span><small>北京西山 · 深秋</small><strong>香山 · 许愿树</strong></span><i aria-hidden="true">↗</i></a>
+    <a href="../era/?site=eiffel" data-era="eiffel"><img decoding="async" data-cover="../assets/era-eiffel.webp" alt="" loading="lazy" width="960" height="540"><span><small>法国 · 巴黎</small><strong>埃菲尔铁塔</strong></span><i aria-hidden="true">↗</i></a>
+    <a href="../era/?site=garden" data-era="garden"><img decoding="async" data-cover="../assets/era-garden.webp" alt="" loading="lazy" width="960" height="540"><span><small>书中 · 红楼梦</small><strong>大观园</strong></span><i aria-hidden="true">↗</i></a>
+    <a href="../era/?site=spring" data-era="spring"><img decoding="async" data-cover="../assets/era-spring-real.webp" alt="" loading="lazy" width="960" height="540"><span><small>2000.02.04 · 除夕</small><strong>2000 年春节</strong></span><i aria-hidden="true">↗</i></a>
+    <a href="../era/?site=future" data-era="future"><img decoding="async" data-cover="../assets/era-future.webp" alt="" loading="lazy" width="960" height="540"><span><small>公元 2186 年</small><strong>云海天港</strong></span><i aria-hidden="true">↗</i></a>
+    <a href="../era/?site=tianmen&amp;flight=cloud" data-era="tianmen"><img decoding="async" data-cover="../assets/tianmen-cover-home.webp" alt="" loading="lazy" width="960" height="540"><span><small>湘西山巅 · 原创山景</small><strong>云上天门</strong></span><i aria-hidden="true">↗</i></a>
   </div>
   <div class="time-bottom"><button id="time-random" data-random type="button">随机一站 <span aria-hidden="true">↝</span></button><p id="time-passport">本次旅程 · 已到 0 / 6 站</p></div>
 </dialog>
