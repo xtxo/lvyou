@@ -188,6 +188,7 @@ footer li a{text-decoration:underline}
 }
 
 /* A billboard illustration anchored at a projected point on the sphere, not in the sky layer. */
+.globe-walker:not([style]){visibility:hidden}
 .globe-walker{
   --traveler-size:clamp(43px,5vw,66px);
   position:absolute;z-index:5;top:0;left:0;display:grid;place-items:end center;
@@ -244,8 +245,8 @@ footer li a{text-decoration:underline}
 
 /* The native lazy threshold can fetch the entire catalogue. Keep its static src/alt,
    but defer distant covers until the card is about to scroll into view. */
-.nearby-covers :is(.more-stops,.era-shelf) .card:not(.near) img{display:none}
-@media print{.nearby-covers :is(.more-stops,.era-shelf) .card:not(.near) img{display:block}}
+.nearby-covers .dest .card:not(.near) img{display:none}
+@media print{.nearby-covers .dest .card:not(.near) img{display:block}}
 
 /* Quick tactile response without holding navigation for a scripted animation. */
 .actions a,.pin span,.nav-enter,.card>.icon,.walker-drawing{transition-property:color,background-color,border-color,scale,box-shadow;transition-duration:.15s}

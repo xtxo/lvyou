@@ -6,6 +6,25 @@
 <meta name="theme-color" content="#09202c">
 <title>时空漫游 · 网上旅游 LVYOU.APP</title>
 <link rel="icon" href="../assets/mark.svg">
+<!-- Trace just the selected route's import graph now, instead of after scene-loader. -->
+<script>
+(()=>{
+  const id=new URLSearchParams(location.search).get('site');
+  const warm=href=>{
+    const link=document.createElement('link');
+    if(href.includes('.css?')){link.rel='preload';link.as='style'}else link.rel='modulepreload';
+    link.href=href;
+    document.head.append(link);
+  };
+  if(id==='xian'){
+    ['./xian.js?v=backstep1','./xian-night.js?v=2','./xian-world-lantern.js?v=2',
+     './xian-lantern-ribbon.js?v=1','./xian-ui.js?v=sound1','../assets/scene-sound.js?v=1',
+     './xian.css?v=hanging-blessing1','./xian-climb.css?v=1'].forEach(warm);
+  }else if(id==='xiangshan'){
+    ['./xiangshan.js?v=opening3','./xiangshan-wish.js?v=ritual1','./xiangshan-wish.css?v=ritual1'].forEach(warm);
+  }
+})();
+</script>
 <link rel="stylesheet" href="./era.css?v=sound1">
 <link rel="stylesheet" href="../assets/cloud-flight-v4.css?v=glide1">
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>

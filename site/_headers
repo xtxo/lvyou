@@ -7,8 +7,9 @@
   Cache-Control: no-cache
 /assets/*
   Cache-Control: public, max-age=3600
+# Reuse these three stable textures between visits. Change the URL on asset replacement.
 /images/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=604800
 /song/
   Cache-Control: no-cache
 /era/
@@ -17,7 +18,7 @@
 /submit/
   Cache-Control: no-cache
 
-# Only release-versioned scene resources; never cache page documents or APIs here.
+# Static scene resources only; change URLs on replacement. Never cache APIs here.
 /world/guide.js
   Cache-Control: public, max-age=3600
 /world/harbor-world.js
@@ -61,4 +62,8 @@
 /era/xian-world-lantern.js
   Cache-Control: public, max-age=3600
 /era/xian-lantern-ribbon.js
+  Cache-Control: public, max-age=3600
+/world/scenes.js
+  Cache-Control: public, max-age=3600
+/world/tianmen.js
   Cache-Control: public, max-age=3600
