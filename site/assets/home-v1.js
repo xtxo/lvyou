@@ -119,7 +119,7 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   // A local 4G/Wi-Fi link does not imply a fast path to this origin.
   const slowStart=()=>{
-    if(globe?.dataset.detailPending)return true;
+    if(globe?.dataset.detailPending||window.lvHomeImages?.slow())return true;
     const entries=performance.getEntriesByType?.('resource')?.filter(e=>e.name.includes('/images/'))||[];
     return entries.some(e=>e.duration>1600);
   };

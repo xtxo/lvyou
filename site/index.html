@@ -10,10 +10,106 @@
 <link rel="canonical" href="https://lvyou.app/">
 <script>(()=>{function forwardLegacy(){const old=location.hash;const known=/^#work\/(nanning|yuanmingyuan)$/.exec(old);if(known){location.replace("./world/?site="+known[1]);return}if(old.startsWith("#view/"))history.replaceState(null,"","#destinations")}forwardLegacy();addEventListener("hashchange",forwardLegacy)})();</script>
 <!-- First paint is in this document; the day atlas upgrades the existing globe. -->
-<link rel="preload" href="/images/earth.webp" as="image" fetchpriority="high">
+<script data-inline="home-image-transport">
+(() => {
+  'use strict';
+  // Always start the initial poster from HTML, not from an image server.
+  // Only the built-in WebPs represented below qualify for domestic routing.
+  const manifest={"images/earth.webp":["df562e50351eec48-earth.webp",108328],"images/night.webp":["a79393bb3e1cbf12-night.webp",84188],"images/clouds.webp":["49998fcae1b2fcfb-clouds.webp",157564],"assets/era-xiangshan.webp":["9abb9d9e88693db0-era-xiangshan.webp",98036],"assets/era-xian.webp":["67d708c5b5fc6f26-era-xian.webp",82528],"assets/era-eiffel.webp":["462fa47e87d40f7e-era-eiffel.webp",66626],"assets/featured-nanning-home.webp":["eb830a146e06f66f-featured-nanning-home.webp",18054],"assets/featured-yuanmingyuan-home.webp":["d256d28a0efd74ef-featured-yuanmingyuan-home.webp",43290],"assets/tianmen-cover-home.webp":["818b5d44a156c0c9-tianmen-cover-home.webp",12096],"assets/song-cover-home.webp":["41f3d0c483141776-song-cover-home.webp",27066],"assets/era-garden.webp":["4202be8334b5b336-era-garden.webp",36300],"assets/era-spring-real.webp":["a53dc821efc70df1-era-spring-real.webp",32548],"assets/era-future.webp":["2b583e55e19cafea-era-future.webp",39580]};
+  const host='https://lvyouimg.xcx.la/v1/';
+  const dayPath='images/earth.webp';
+  const off=new URLSearchParams(location.search).getAll('img').includes('origin');
+  const homeDomain=location.hostname==='lvyou.app'||location.hostname==='www.lvyou.app';
+  const enabled=homeDomain&&location.protocol==='https:'&&!off&&navigator.onLine!==false&&
+    !navigator.connection?.saveData&&!matchMedia('(prefers-reduced-data: reduce)').matches&&
+    !document.hidden&&typeof fetch==='function'&&typeof AbortController==='function';
+  const load=(src,priority)=>{
+    const image=new Image();
+    image.fetchPriority=priority;
+    return new Promise((resolve,reject)=>{
+      image.onload=()=>resolve(image);image.onerror=reject;image.src=src;
+    });
+  };
+  const original=(key,priority)=>load('/'+key,priority);
+  async function mirror(key,priority){
+    const item=manifest[key];
+    if(!item)throw Error('Not a built-in homepage image');
+    const controller=new AbortController(),budget=1100;
+    let timer,url,kept=false;
+    try{
+      const attempt=async()=>{
+        const resp=await fetch(host+item[0],{
+          mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
+          priority,signal:controller.signal
+        });
+        const size=resp.headers.get('Content-Length');
+        if(!resp.ok||!/^image\/webp(?:$|;)/i.test(resp.headers.get('Content-Type')||'')||
+          (size!==null&&Number(size)!==item[1]))throw Error('Unexpected type or length');
+        const blob=await resp.blob();
+        if(controller.signal.aborted||blob.size!==item[1])throw Error('Unexpected image body');
+        url=URL.createObjectURL(blob);
+        return load(url,priority);
+      };
+      const deadline=new Promise((_,reject)=>{
+        timer=setTimeout(()=>{controller.abort();reject(Error('Image budget elapsed'))},budget);
+      });
+      const image=await Promise.race([attempt(),deadline]);
+      kept=true;
+      return {image,release:()=>URL.revokeObjectURL(url)};
+    }finally{
+      clearTimeout(timer);
+      if(url&&!kept)URL.revokeObjectURL(url);
+    }
+  }
+  // Probe only once using a required asset. If DNS/TLS/coverage fails, covers
+  // and weather go straight back to their source without retrying that host.
+  const start=performance.now();
+  let slow=false;
+  const probe=enabled?mirror(dayPath,'high').catch(()=>{slow=true;return null}):Promise.resolve(null);
+  const eligible=async()=>!!await probe&&navigator.onLine!==false&&
+    !document.hidden&&!navigator.connection?.saveData;
+  let day;
+  function dayMap(){
+    if(!day)day=probe.then(native=>{
+      if(native){native.release();native.image.dataset.transport='cn';return native.image}
+      return original(dayPath,'high');
+    }).then(image=>{
+      slow=slow||performance.now()-start>1600;
+      return image;
+    });
+    return day;
+  }
+  // Same-origin control remains early, without a second URL or preload.
+  dayMap().catch(()=>{});
+  window.lvHomeImages=Object.freeze({
+    slow:()=>slow,
+    async map(name,priority) {
+      const key='images/'+name+'.webp';
+      if(key===dayPath)return dayMap();
+      if(await eligible())try{const native=await mirror(key,priority);native.release();native.image.dataset.transport='cn';return native.image}catch{}
+      return original(key,priority);
+    },
+    async cover(el){
+      const key=el.dataset.homeSource;
+      if(!key||!manifest[key]||el.dataset.homeStarted)return;
+      el.dataset.homeStarted='1';
+      if(await eligible())try{
+        const native=await mirror(key,'low');
+        for(const att of el.attributes)if(att.name!=='src')native.image.setAttribute(att.name,att.value);
+        native.image.dataset.transport='cn';
+        el.replaceWith(native.image);
+        native.release();
+        return;
+      }catch{}
+      el.dataset.transport='origin';
+      el.src='/'+key;
+    }
+  });
+})();
+</script>
 <!-- The native portal is usable before any script; don't queue cloud effects ahead of the globe. -->
-<script defer src="./assets/home-globe-v1.js?v=firstlook1"></script>
-<script defer src="./assets/home-v1.js?v=firstlook1"></script>
+<script defer src="./assets/home-globe-v1.js?v=homeimages1"></script>
+<script defer src="./assets/home-v1.js?v=homeimages1"></script>
 <script defer src="./assets/time-stops.js?v=trail1"></script>
 <script defer src="./assets/cloud-flight-v4.js?v=glide1"></script>
 <script>
@@ -301,6 +397,7 @@ footer li a{text-decoration:underline}
 #globe .globe-poster,#globe .globe-portal{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
 #globe .globe-poster{display:block;pointer-events:none;object-fit:cover;visibility:visible}
 #globe .globe-portal{display:block;z-index:4}
+.card img[data-home-source]:not([src]){visibility:hidden}
 #globe:not([data-globe-drawn]) :is(canvas,.pins,.routes,.globe-walker){visibility:hidden}
 #globe[data-globe-drawn] canvas{animation:globe-resolve .18s ease-out both}
 #globe[data-globe-drawn] .globe-poster{visibility:hidden;transition:visibility 0s linear .18s}
@@ -601,39 +698,39 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
   <!-- Permanent pair, in screen and keyboard order. Add all new destinations to the next grid. -->
   <div class="cards pinned-stops">
     <a href="./era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.7">
-      <img src="./assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>北京西山 · 红叶许愿</p><h3>香山 · 红叶有信</h3><span>走进深秋，在树上挂一张许愿红签</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
     <a href="./era/?site=xian" class="card" data-place="xian" data-lat="34.2506" data-lon="108.9462" data-side="-0.92" data-row="1.7">
-      <img src="./assets/era-xian.webp" alt="西安永宁门夜游三维场景：护城河与灯光下的城楼" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/era-xian.webp" alt="西安永宁门夜游三维场景：护城河与灯光下的城楼" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-xian.webp" alt="西安永宁门夜游三维场景：护城河与灯光下的城楼" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>陕西西安 · 城墙夜游</p><h3>西安 · 永宁门</h3><span>过吊桥，穿瓮城，登城等长安亮灯</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
   </div>
   <div class="cards more-stops">
     <a href="./era/?site=eiffel" class="card" data-place="eiffel" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
-      <img src="./assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>法国 · 巴黎</p><h3>埃菲尔铁塔</h3><span>乘电梯上铁塔，等塞纳河两岸亮灯</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
     <a href="./world/?site=nanning" class="card" data-place="nanning" data-lat="22.82" data-lon="108.32" data-side="-0.8" data-row="3.4">
-      <img src="./assets/featured-nanning-home.webp" alt="南宁总部基地夜色" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/featured-nanning-home.webp" alt="南宁总部基地夜色" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/featured-nanning-home.webp" alt="南宁总部基地夜色" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>广西 · 城市游戏</p><h3>网上南宁</h3><span>沿邕江穿过灯火里的城市</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
     <a href="./world/?site=yuanmingyuan" class="card" data-place="yuanmingyuan" data-lat="40.01" data-lon="116.3" data-side="0.77" data-row="-3.4">
-      <img src="./assets/featured-yuanmingyuan-home.webp" alt="圆明园大水法遗址" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/featured-yuanmingyuan-home.webp" alt="圆明园大水法遗址" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/featured-yuanmingyuan-home.webp" alt="圆明园大水法遗址" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>北京 · 遗址展览</p><h3>圆明园</h3><span>绕过石拱，走进秋日的西洋楼</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
     <a href="./era/?site=tianmen" class="card" data-place="tianmen" data-lat="29.05" data-lon="110.48" data-side="-1" data-row="0">
-      <img src="./assets/tianmen-cover-home.webp" alt="云上天门原创三维场景，云海中的石拱与山峰" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/tianmen-cover-home.webp" alt="云上天门原创三维场景，云海中的石拱与山峰" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/tianmen-cover-home.webp" alt="云上天门原创三维场景，云海中的石拱与山峰" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>山巅 · 原创体验</p><h3>云上天门</h3><span>沿栈道穿过山门，去听云台看群峰</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
     <a href="./song/" class="card" data-place="song" data-lat="34.8" data-lon="114.35" data-side="1" data-row="1.7">
-      <img src="./assets/song-cover-home.webp" alt="汴河上的虹桥，清明上河图主题创作" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/song-cover-home.webp" alt="汴河上的虹桥，清明上河图主题创作" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/song-cover-home.webp" alt="汴河上的虹桥，清明上河图主题创作" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>北宋 · 汴河虹桥</p><h3>清明上河图</h3><span>走入画卷，沿河逛汴京</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
@@ -644,17 +741,17 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
   <div class="dest-top"><div><p class="era-kicker">去任何时候　／　TIME STATIONS</p><h2 id="eras-title">三个不在地图上的地方</h2></div><a href="#eras" data-random>随机出发 <span aria-hidden="true">↝</span></a></div>
   <div class="cards">
     <a href="./era/?site=garden" class="card era-card" data-place="garden" data-era="garden" data-lat="32.07" data-lon="118.8" data-side="-0.95" data-row="-1.7">
-      <img src="./assets/era-garden.webp" alt="大观园三维场景截图" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/era-garden.webp" alt="大观园三维场景截图" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-garden.webp" alt="大观园三维场景截图" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>书中 · 红楼梦</p><h3>大观园</h3><span>踩着月光过桥，沿竹径找潇湘馆</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
     <a href="./era/?site=spring" class="card era-card" data-place="spring" data-era="spring" data-lat="37.8" data-lon="104.8" data-side="0.85" data-row="3.4">
-      <img src="./assets/era-spring-real.webp" alt="3D 建模的 2000 年北方小院" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/era-spring-real.webp" alt="3D 建模的 2000 年北方小院" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-spring-real.webp" alt="3D 建模的 2000 年北方小院" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>2000.02.04 · 除夕</p><h3>2000 年春节</h3><span>雪地里的碎红纸，屋里亮着的电视。推门回家包饺子。</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
     <a href="./era/?site=future" class="card era-card" data-place="future" data-era="future" data-lat="26.0" data-lon="123.0" data-side="0.95" data-row="0">
-      <img src="./assets/era-future.webp" alt="云海天港三维场景截图" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low">
+      <img data-home-source="assets/era-future.webp" alt="云海天港三维场景截图" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-future.webp" alt="云海天港三维场景截图" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>公元 2186 年</p><h3>云海天港</h3><span>去云海上，等一艘鲸形渡船靠岸</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
@@ -678,15 +775,20 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
 </main>
 <script>
 // Do not wait for deferred JS or the community feed before revealing visible covers.
+const covers=document.querySelectorAll('.dest .card');
+const attachCover=(card)=>{
+  card.classList.add('near');
+  const image=card.querySelector('img[data-home-source]');
+  if(!image)return;
+  if(window.lvHomeImages)window.lvHomeImages.cover(image);
+  else if(image.dataset.homeSource)image.src='/'+image.dataset.homeSource;
+};
 if ('IntersectionObserver' in window) {
-  const watch = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) if (isIntersecting) {
-      target.classList.add('near');
-      watch.unobserve(target);
-    }
+  const watch=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries)if(isIntersecting){attachCover(target);watch.unobserve(target)}
   });
-  document.querySelectorAll('.dest .card').forEach(card => watch.observe(card));
-}
+  covers.forEach(card=>watch.observe(card));
+}else covers.forEach(attachCover);
 </script>
 <footer><a class="brand" href="./"><svg aria-hidden="true"><use href="#brandmark"/></svg><span>LVYOU.APP</span></a><details><summary>图像来源</summary><ul><li>南宁实景：<a href="https://commons.wikimedia.org/wiki/File:总部基地夜间.jpg">MspreilsCN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，非游戏截图。</li><li>圆明园实景：<a href="https://commons.wikimedia.org/wiki/File:Yuanmingyuan_Ruins_of_Dashuifa_202510.jpg">Air7538</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</li><li>地球昼夜与云层贴图：<a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，在浏览器中实时渲染。</li><li>云上天门和汴河虹桥为本站原创场景，不是实景复原。</li></ul></details></footer>
 </body>

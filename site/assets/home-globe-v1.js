@@ -402,12 +402,13 @@
     playback();
     // Stream optional textures without rebuilding the GL program or moving the player.
     // The map and controls remain usable even if a lighting layer times out.
-    const loadMap=(key,priority)=>new Promise((resolve,reject)=>{
+    const loadMap=(key,priority)=>window.lvHomeImages?.map(key,priority)||new Promise((resolve,reject)=>{
       const img=new Image();img.fetchPriority=priority;
       img.onload=()=>resolve(img);img.onerror=reject;img.src='./images/'+key+'.webp';
     });
     el.dataset.detailPending='1';
     loadMap('earth','high').then(async day=>{
+      el.setAttribute('data-image-earth',day.dataset.transport||'origin');
       const maps=[day,null,null];
       const simple=()=>{
         softwareOnly=true;el.classList.add('software-globe');
@@ -422,6 +423,7 @@
       if(navigator.connection?.saveData||matchMedia('(prefers-reduced-data: reduce)').matches)return;
       const detail=async (key,i)=>{
         const image=await loadMap(key,'low');
+        el.setAttribute('data-image-'+key,image.dataset.transport||'origin');
         maps[i]=image;
         draw.texture(i,image);
         if(softwareOnly){paint();return}
