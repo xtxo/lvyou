@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070e1b">
+<title>首页图片速度对照 · LVYOU.APP</title>
+<meta name="description" content="网上旅游 LVYOU.APP。转动 3D 地球。在香山挂一张红签，一步走进《红楼梦》的大观园，走进 2000 年的除夕，或去 2186 年看第一班鲸舟。">
+<link rel="icon" href="/assets/mark.svg">
+<link rel="canonical" href="https://lvyou.app/image-pilot/">
+<meta name="robots" content="noindex, follow">
+<link rel="stylesheet" href="/assets/home-v1.css?v=glide1">
+<!-- flight:start -->
+<script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
+<link rel="stylesheet" href="/assets/cloud-flight-v4.css?v=glide1">
+<script defer src="/assets/time-stops.js?v=trail1"></script>
+<script defer src="/assets/cloud-flight-v4.js?v=glide1"></script>
+<!-- flight:end -->
+<script defer src="/image-pilot/compare.js?v=1"></script>
+<script defer src="/image-pilot/globe.js?v=1"></script>
+<script defer src="/image-pilot/home.js?v=1"></script>
+<link rel="stylesheet" href="/assets/xiangshan-feature.css?v=pinned1">
+<!-- All three maps form one frame. Start them together, after the rendering CSS/JS. -->
+<link rel="preload" href="/images/earth.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="/image-pilot/pilot.css?v=1">
+
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" width="0" height="0">
+  <symbol id="brandmark" viewBox="0 0 48 48">
+    <g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 32a16 16 0 0 1 24-21M39.5 19.5A16 16 0 0 1 16 38.2M10.6 20C-4 35.5 5 42 29 24"/>
+    </g><path d="m44.5 4-9.7 21-3.4-8.4-10-3.1z" fill="currentColor"/>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
+  <symbol id="time" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 1.3 7M12 7v5l4 2"/></symbol>
+</svg>
+<div class="universe" aria-hidden="true"><canvas id="sky"></canvas><i class="meteor"></i></div>
+<header class="mast">
+  <a class="brand" href="/" aria-label="网上旅游 LVYOU.APP 首页"><svg aria-hidden="true"><use href="#brandmark"/></svg><span><b>网上旅游</b><em>LVYOU.APP</em></span></a>
+  <nav aria-label="导航"><a class="nav-join" href="/submit/">提交作品</a><a class="nav-dest" href="#destinations">景点一览 <small>07</small></a><a class="nav-enter" href="/world/?view=map"><svg class="icon" aria-hidden="true"><use href="#map"/></svg>全景地图</a></nav>
+</header>
+<main>
+<section class="pilot-panel" aria-labelledby="pilot-title">
+  <header><h1 id="pilot-title">首页图片速度对照</h1><a href="/">回正式首页</a></header>
+  <nav aria-label="选择图片来源">
+    <a id="pilot-origin" href="/image-pilot/?img=origin">测原站图片</a>
+    <a id="pilot-cn" href="/image-pilot/?img=cn">测国内图床</a>
+  </nav>
+  <p class="pilot-note">两边用同一页面、同样五张图。白天地球和网页始终从原站加载，下面只比较图片，不代表整站打开速度。</p>
+  <dl><div><dt>地球首帧：</dt><dd id="pilot-earth">—</dd></div><div><dt>五图下载并解码：</dt><dd id="pilot-total">—</dd></div></dl>
+  <p id="pilot-status" role="status">先画地球，随后开始图片测试。</p>
+  <details><summary>测法与每张图结果</summary><p class="pilot-note">用同一设备、同一网络。两组分别从全新的无痕窗口打开，换顺序再测一轮；重复打开可能用缓存。遇到国内图床超时会改用原站，结果会注明。此测页不上传结果。</p><ol id="pilot-results"></ol></details>
+</section>
+
+<section class="hero" aria-labelledby="title">
+  <div class="intro">
+    <p class="domain">LVYOU<span>.</span>APP</p>
+    <h1 id="title">网上旅游<span>。</span></h1>
+    <p class="subhead">去任何地方，<wbr>去任何时候。</p>
+    <p class="lede">去书里走走，回家过年，再去 2186 年看云。</p>
+    <div class="actions">
+      <a class="primary" href="/world/" id="enter">进入旅行基地 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="secondary" data-random href="#eras"><svg class="icon" aria-hidden="true"><use href="#time"/></svg>随机一站</a>
+    </div>
+  </div>
+  <div class="planet-design">
+    <svg class="orbit back" viewBox="0 0 1000 1000" aria-hidden="true">
+      <path d="M1175 500A675 210 0 0 0-175 500"/>
+      <circle cx="-117" cy="415" r="5"/>
+    </svg>
+    <div id="globe" tabindex="0" role="group" aria-label="交互地球，轻点或按回车进入世界，拖动或用方向键旋转，选择地标直达景点，或点击小旅人一起出发" aria-describedby="dragHint">
+      <canvas aria-hidden="true"></canvas>
+      <svg class="routes" aria-hidden="true"></svg>
+      <div class="pins"></div>
+      <button type="button" class="globe-walker" aria-label="跟着小旅人穿云进入旅行基地">
+        <i class="walker-shadow" aria-hidden="true"></i>
+        <svg class="walker-drawing" width="64" height="74" viewBox="0 0 64 74" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="walk-hat" x1="14" y1="8" x2="53" y2="27" gradientUnits="userSpaceOnUse"><stop stop-color="#fff1bb"/><stop offset=".57" stop-color="#e9bc7a"/><stop offset="1" stop-color="#9c683b"/></linearGradient>
+            <linearGradient id="walk-pack" x1="11" y1="39" x2="34" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#a0c958"/><stop offset="1" stop-color="#246250"/></linearGradient>
+            <linearGradient id="walk-skin" x1="29" y1="25" x2="53" y2="45" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd89b"/><stop offset="1" stop-color="#cc8756"/></linearGradient>
+          </defs>
+          <g class="walker-bob" stroke="#241c20" stroke-width="1.15" stroke-linejoin="round">
+            <g class="leg far">
+              <path d="M32 54l10 1-3 13-7 1-1-3z" fill="#224b56"/>
+              <path d="M31 66q4 2 7-1l4 2q3 3-1 4h-9q-3 0-1-5" fill="#65453d"/><path d="M30 70l11 1-1 2H31z" fill="#e4c18d"/>
+            </g>
+            <g class="arm far"><path d="M41 42l7 3 4 12-5 2-7-12z" fill="#c7774d"/><path d="M47 56q5-2 7 2l-1 3q-4 1-6-3z" fill="#e1a16b"/></g>
+            <g class="leg near">
+              <path d="M26 53l10 2-2 12-7 2-3-2z" fill="#387785"/>
+              <path d="M25 66q5 2 8-1l6 3q2 3-2 4h-11q-3-1-1-6" fill="#63463e"/><path d="M24 71l13 1-1 2H25z" fill="#e4c18d"/>
+            </g>
+            <path d="M27 39q13-3 18 8l-3 11-17 2-5-11z" fill="#dc8955"/>
+            <path d="M35 42l7 4-1 10-6 2-6-1v-12z" fill="#50908a"/>
+            <path d="M23 39q7-3 13 4l-2 3-7-4z" fill="#e7bc72"/>
+            <path d="M19 37q9-3 15 4l1 13q-8 7-20 2l-4-5 2-10z" fill="url(#walk-pack)"/>
+            <path d="M13 45l9 2 10-5 1 8-8 5-12-3z" fill="#50814a" stroke-width=".75"/>
+            <path d="M19 47l6 1 2 4-6 2z" fill="#e4b866"/>
+            <path d="M12 46l-2 4 1 7 3 1 2-8z" fill="#a7c6a1"/>
+            <path class="scarf" fill="#f06540" d="M36 40C24 38 19 42 13 39L3 35l3 5-5 3c12 3 17-1 26 1l7 1z"/>
+            <g class="arm near"><path d="M34 42q5-1 7 4l-5 10-7-2z" fill="#e6a063"/><path d="M31 52q5-1 7 3l-2 4q-5 1-7-3z" fill="#f7c88a"/></g>
+            <path d="M22 25q5-12 19-9 10 1 10 12l-1 3 3 3-4 3q-1 8-12 8-14-2-16-12z" fill="url(#walk-skin)"/>
+            <path d="M20 24q5-8 11-5 11-6 18 0l3 8-8 3-3-1-4 8-4-1-3 3-7-5z" fill="#4c352a"/>
+            <path d="M34 33q-4-2-4 2l3 4 2-3z" fill="#f2b983" stroke-width=".7"/>
+            <circle cx="46.5" cy="33" r="1" fill="#2f2625" stroke="none"/>
+            <path d="M47 39l-3 1" stroke="#983d33" stroke-linecap="round"/>
+            <path d="M10 23q6-8 21-10 16-3 26 4 4 4-4 7-17 8-36 6-11 0-7-7z" fill="#a87a4d"/>
+            <path d="M10 22q5-6 20-9 16-3 27 3 5 3-4 7-17 7-36 5-11 0-7-6z" fill="url(#walk-hat)"/>
+            <path d="M18 20q0-11 6-17 9-5 18 0 4 3 7 13-12 9-31 4z" fill="url(#walk-hat)"/>
+            <path d="M18 17q14 2 29-5l2 4q-13 9-31 4z" fill="#356b61"/>
+            <path d="M24 6q6-3 11-2" stroke="#fff0c9" stroke-width="1.45" stroke-linecap="round"/>
+            <path d="M35 17l5-2" stroke="#fff0a0" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <span class="walker-hint" aria-hidden="true">跟我出发</span>
+      </button>
+    </div>
+    <svg class="orbit front" viewBox="0 0 1000 1000" aria-hidden="true">
+      <path d="M-175 500A675 210 0 0 0 1175 500"/>
+      <path id="vapor" d="M-175 500A675 210 0 0 0 1175 500" pathLength="100"/>
+      <g id="plane">
+        <path d="M31 0Q31-4 23-5L9-6-9-29h-6l9 24-16 1-6-8h-4l3 12-3 12h4l6-8 16 1-9 24h6L9 6l14-1Q31 4 31 0Z"/>
+      </g>
+    </svg>
+    <div class="planet-ui"><span id="dragHint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 20 3.8 13a1.6 1.6 0 0 1 2.4-2l2 1.8V4.5a1.6 1.6 0 0 1 3.2 0V11m0-2a1.6 1.6 0 0 1 3.2 0v2.6m0-1.5a1.6 1.6 0 0 1 3.2 0v2.5m0-1a1.6 1.6 0 0 1 3.2 0V16l-2.8 5H10z"/></svg>拖动旋转<span>·</span>点小旅人出发</span><button type="button" id="recenter" hidden>回到中国</button></div>
+  </div>
+</section>
+<section id="destinations" class="dest" aria-labelledby="stops">
+  <div class="dest-top"><h2 id="stops">今天去哪里？</h2><a href="/world/?view=map" id="map-link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 6 12 12 12h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>打开全景地图</span></a></div>
+  <!-- Permanent pair, in screen and keyboard order. Add all new destinations to the next grid. -->
+  <div class="cards pinned-stops">
+    <a href="/era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.7">
+      <img class="pilot-cover" data-image-trial="era-xiangshan" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy" decoding="async">
+      <div class="card-copy"><p>北京西山 · 红叶许愿</p><h3>香山 · 红叶有信</h3><span>走进深秋，在树上挂一张许愿红签</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    <a href="/era/?site=xian" class="card" data-place="xian" data-lat="34.2506" data-lon="108.9462" data-side="-0.92" data-row="1.7">
+      <img class="pilot-cover" data-image-trial="era-xian" alt="西安永宁门夜游三维场景：护城河与灯光下的城楼" width="960" height="540" loading="lazy" decoding="async">
+      <div class="card-copy"><p>陕西西安 · 城墙夜游</p><h3>西安 · 永宁门</h3><span>过吊桥，穿瓮城，登城等长安亮灯</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+  </div>
+  <div class="cards more-stops">
+    <a href="/era/?site=eiffel" class="card" data-place="eiffel" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
+      <img class="pilot-cover" data-image-trial="era-eiffel" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async">
+      <div class="card-copy"><p>法国 · 巴黎</p><h3>埃菲尔铁塔</h3><span>乘电梯上铁塔，等塞纳河两岸亮灯</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    <a href="/world/?site=nanning" class="card" data-place="nanning" data-lat="22.82" data-lon="108.32" data-side="-0.8" data-row="3.4">
+      
+      <div class="card-copy"><p>广西 · 城市游戏</p><h3>网上南宁</h3><span>沿邕江穿过灯火里的城市</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    <a href="/world/?site=yuanmingyuan" class="card" data-place="yuanmingyuan" data-lat="40.01" data-lon="116.3" data-side="0.77" data-row="-3.4">
+      
+      <div class="card-copy"><p>北京 · 遗址展览</p><h3>圆明园</h3><span>绕过石拱，走进秋日的西洋楼</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    <a href="/era/?site=tianmen" class="card" data-place="tianmen" data-lat="29.05" data-lon="110.48" data-side="-1" data-row="0">
+      
+      <div class="card-copy"><p>山巅 · 原创体验</p><h3>云上天门</h3><span>沿栈道穿过山门，去听云台看群峰</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    <a href="/song/" class="card" data-place="song" data-lat="34.8" data-lon="114.35" data-side="1" data-row="1.7">
+      
+      <div class="card-copy"><p>北宋 · 汴河虹桥</p><h3>清明上河图</h3><span>走入画卷，沿河逛汴京</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    <!-- Append new destination cards here, in release order. -->
+  </div>
+</section>
+<section id="eras" class="dest era-shelf" aria-labelledby="eras-title">
+  <div class="dest-top"><div><p class="era-kicker">去任何时候　／　TIME STATIONS</p><h2 id="eras-title">三个不在地图上的地方</h2></div><a href="#eras" data-random>随机出发 <span aria-hidden="true">↝</span></a></div>
+  <div class="cards">
+    <a href="/era/?site=garden" class="card era-card" data-place="garden" data-era="garden" data-lat="32.07" data-lon="118.8" data-side="-0.95" data-row="-1.7">
+      
+      <div class="card-copy"><p>书中 · 红楼梦</p><h3>大观园</h3><span>踩着月光过桥，沿竹径找潇湘馆</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    <a href="/era/?site=spring" class="card era-card" data-place="spring" data-era="spring" data-lat="37.8" data-lon="104.8" data-side="0.85" data-row="3.4">
+      
+      <div class="card-copy"><p>2000.02.04 · 除夕</p><h3>2000 年春节</h3><span>雪地里的碎红纸，屋里亮着的电视。推门回家包饺子。</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+    <a href="/era/?site=future" class="card era-card" data-place="future" data-era="future" data-lat="26.0" data-lon="123.0" data-side="0.95" data-row="0">
+      
+      <div class="card-copy"><p>公元 2186 年</p><h3>云海天港</h3><span>去云海上，等一艘鲸形渡船靠岸</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
+  </div>
+  <p class="era-caption">虚构目的地的地球标记仅作入口。场景为本站原创演绎。</p>
+</section>
+<section id="community-works" class="dest" hidden aria-labelledby="community-title">
+  <div class="dest-top"><h2 id="community-title">共建作品</h2><a href="/submit/">提交作品 →</a></div>
+  <div class="community-catalog" data-works></div>
+</section>
+<section id="join" class="dest community" aria-labelledby="join-title">
+  <div class="community-copy">
+    <p class="era-kicker">邀请你一起造世界　／　BUILD WITH US</p>
+    <h2 id="join-title">下一站，由你来造。</h2>
+    <p>网上旅游，可以去任何地方，也可以去任何时候。真实的城市、记忆里的街巷、书中的庭院，或还没人见过的未来，都可以在这里有一站。</p>
+    <p>眼下这几个场景只是抛砖引玉。如果你做了能走进去逛的城市、游戏、展馆或想象世界，欢迎把它带来。作品经人工审核后收录，不会自动发布。</p>
+    <div class="community-links"><a href="/submit/" class="primary">提交作品 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+  </div>
+  <div class="community-stamp" aria-hidden="true"><svg><use href="#brandmark"/></svg><b>LVYOU.APP</b><span>ANY PLACE · ANY TIME</span></div>
+</section>
+</main>
+<footer><a class="brand" href="/"><svg aria-hidden="true"><use href="#brandmark"/></svg><span>LVYOU.APP</span></a><details><summary>图像来源</summary><ul><li>南宁实景：<a href="https://commons.wikimedia.org/wiki/File:总部基地夜间.jpg">MspreilsCN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，非游戏截图。</li><li>圆明园实景：<a href="https://commons.wikimedia.org/wiki/File:Yuanmingyuan_Ruins_of_Dashuifa_202510.jpg">Air7538</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</li><li>地球昼夜与云层贴图：<a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，在浏览器中实时渲染。</li><li>云上天门和汴河虹桥为本站原创场景，不是实景复原。</li></ul></details></footer>
+</body>
+</html>

@@ -62,3 +62,10 @@
   Cache-Control: public, max-age=3600
 /era/xian-lantern-ribbon.js
   Cache-Control: public, max-age=3600
+
+# Isolated, opt-in image route; never index A/B links.
+/image-pilot/
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, follow
+/image-pilot/*
+  X-Robots-Tag: noindex, follow
