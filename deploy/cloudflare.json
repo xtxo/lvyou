@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "pages": {
+    "project": "lvyou-app",
+    "mode": "direct-upload",
+    "productionBranch": "main",
+    "sourceDirectory": "site",
+    "productionOrigins": [
+      "https://lvyou.app",
+      "https://www.lvyou.app"
+    ]
+  },
+  "publicWorkerRoutes": [
+    {
+      "pattern": "https://lvyou.app/api/visits",
+      "service": "lvyou-visits"
+    },
+    {
+      "pattern": "https://lvyou.app/api/works",
+      "service": "lvyou-work-intake"
+    },
+    {
+      "pattern": "https://lvyou.app/api/xiangshan-wishes",
+      "service": "lvyou-xiangshan-wishes"
+    },
+    {
+      "pattern": "https://www.lvyou.app/api/visits",
+      "service": "lvyou-visits"
+    },
+    {
+      "pattern": "https://www.lvyou.app/api/works",
+      "service": "lvyou-work-intake"
+    },
+    {
+      "pattern": "https://www.lvyou.app/api/xiangshan-wishes",
+      "service": "lvyou-xiangshan-wishes"
+    }
+  ],
+  "workerDefaults": [
+    {
+      "name": "lvyou-visits",
+      "compatibilityDate": "2026-12-15",
+      "compatibilityFlags": [],
+      "d1Bindings": [
+        "DB"
+      ],
+      "workersDev": false,
+      "previewUrls": false
+    },
+    {
+      "name": "lvyou-work-intake",
+      "compatibilityDate": "2026-12-14",
+      "compatibilityFlags": [],
+      "d1Bindings": [
+        "DB"
+      ],
+      "workersDev": false,
+      "previewUrls": false
+    },
+    {
+      "name": "lvyou-xiangshan-wishes",
+      "compatibilityDate": "2026-12-15",
+      "compatibilityFlags": [],
+      "d1Bindings": [
+        "DB"
+      ],
+      "workersDev": false,
+      "previewUrls": false
+    }
+  ]
+}
