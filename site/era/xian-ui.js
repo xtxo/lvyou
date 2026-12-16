@@ -66,26 +66,22 @@ const live = document.createElement('div');
 live.className = 'xi-visually-hidden'; live.setAttribute('role','status');
 live.setAttribute('aria-atomic','true');
 
-// One lantern becomes the reward target. It is only interactive after landing.
-const courier = document.createElement('div');
-courier.className = 'xi-courier';
-courier.hidden = true;
+// Flight and picking happen in Three.js. A real focus target is still
+// available for keyboard and assistive technology, not a 2D click target.
 const claim = document.createElement('button');
 claim.type = 'button';
 claim.id = 'xian-claim';
-claim.setAttribute('aria-label','点飞来的灯笼，收下祝福');
+claim.hidden = true;
+claim.textContent = '收下灯笼的祝福';
 claim.setAttribute('aria-controls','xian-blessing');
-claim.setAttribute('aria-disabled','true');
-const silk = lamp.querySelector('svg').outerHTML.replaceAll('xi-silk','xi-flying-silk').replaceAll('xi-brass','xi-flying-brass');
-claim.innerHTML = silk + '<span>点灯笼看祝福</span>';
-courier.append(claim);
 
 const blessing = document.createElement('div');
 blessing.id = 'xian-blessing';
 blessing.hidden = true;
-blessing.innerHTML = '<i aria-hidden="true">安</i><strong>愿你岁岁长安</strong><button type="button" aria-label="收起祝福">×</button>';
+blessing.innerHTML = '<button type="button" aria-label="收起祝福"><canvas aria-hidden="true"></canvas><strong>愿你岁岁长安</strong></button>';
 const dismiss = blessing.querySelector('button');
-main.append(sound,dock,spark,receipt,courier,blessing,live);
+const paper = blessing.querySelector('canvas');
+main.append(sound,dock,spark,receipt,claim,blessing,live);
 
 // Give the primer a user gesture (including on iOS); the active bus can then
 // deliver delayed musical accents and footsteps without asking to play again.
@@ -187,6 +183,11 @@ function play(kind,surface,startDelay=0,primed=false) {
       tone(now,(wood?181:134)*foot,wood?.17:.145,.082,wood?110:76);
       return;
     }
+    if (kind==='paper') {
+      grit(now,2140,.19,.092);
+      for(let i=1;i<=6;i++) grit(now+.083*i,830+174*i,.115-.01*i,.12);
+      return;
+    }
     if (kind==='light') grit(now,1692,.17,.094);
     if (kind==='seal') grit(now,1445,.23,.083);
     for (const [hz,peak,sec,offset,end] of patterns[kind]||[]) tone(now+offset,hz,peak,sec,end);
@@ -231,71 +232,232 @@ window.addEventListener('lvyou:xian-journey',e => {
   else arrival(kind,surface);
 });
 
-let near=false, selected=false, phase='idle', launchTimer, sparkTimer, flight;
-let returnFocus;
+// A small illuminated handscroll. The two rolls wind down at different rates,
+// exposing full-size ink (never scaled lettering). The loose end catches the wind
+// after the rolls part; the reader's left edge is heavier and almost still.
+const ctx=paper.getContext('2d');
+const W=196,H=46;
+const dpi=Math.min(3,Math.max(2,Math.ceil(window.devicePixelRatio||1)));
+paper.width=(W+24)*dpi;
+paper.height=(H+28)*dpi;
+const glyphs=Array.from(blessing.querySelector('strong').textContent);
+const serif='"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';
+if(ctx)blessing.classList.add('is-paper');
+const clamp=v=>Math.max(0,Math.min(1,v));
+const ease=v=>{v=clamp(v);return v*v*(3-2*v);};
+const {sin,cos,PI}=Math;
+let grainMap;
+function fibers(){
+  // A tiny, deterministic tile, made only after the visitor touches the lantern.
+  const tile=document.createElement('canvas');
+  tile.width=144;tile.height=96;
+  const g=tile.getContext('2d');
+  if(!g)return null;
+  let seed=723;
+  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  for(let i=0;i<950;i++){
+    g.fillStyle=i%3?'#8b4c2116':'#fff9c46b';
+    g.fillRect(random()*144,random()*96,1+random()*5,.6+random());
+  }
+  return ctx.createPattern(tile,'repeat');
+}
+
+function paintPaper(seconds,staticPaper){
+  const f=staticPaper?1:clamp(seconds/1.08);
+  const opened=ease((f-.095)/.905);
+  const dusk=staticPaper?0:Math.max(seconds-1,0);
+  const sway=ease(dusk/.65);
+  const pulse=sin(dusk*1.83+.5)+.38*sin(dusk*3.2-.7)+.2*cos(dusk*5.4);
+  const gust=sway*(.8+.48*sin(dusk*.95)+.44*cos(dusk*1.39));
+  const l=90-84*opened, r=107+82*opened;
+  const shade=(x,a,b)=>{
+    const g=ctx.createLinearGradient(x,0,x+a,0);
+    for(const [k,v] of b)g.addColorStop(k,v);
+    return g;
+  };
+  // Differential lift and twist along the paper's length, not rotation of a flat card.
+  function bend(x,side=0) {
+    const u=clamp((x-l)/(r-l));
+    const curl=u**3;
+    const ripple=sin(6.7*u-2.93*dusk)*.66+cos(4.6*u-1.36*dusk)*.34;
+    return H*.5+side*19.5
+      +(.78+.56*side)*sin(PI*u)*opened
+      +sway*(.37*pulse+u*ripple*1.7)
+      +curl*(-.65*opened-.8*side*gust+gust*(3.5*ripple-1.8))
+      -sin(f*PI)*(.9+1.4*u);
+  }
+  ctx.setTransform(dpi,0,0,dpi,12*dpi,14*dpi);
+  ctx.clearRect(-12,-14,W+24,H+28);
+  ctx.save();
+  ctx.globalAlpha=staticPaper?1:.55+.45*ease(f/.10);
+  const edge=(side,offset,direction,begin=false)=>{
+    const x0=direction>0?l:r;
+    for(let n=0;n<=26;n++){
+      const x=x0+direction*(r-l)*n/26;
+      const y=bend(x,side)+offset;
+      if(begin&&!n)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+    }
+  };
+  ctx.beginPath();edge(-1,0,1,true);edge(1,0,-1);ctx.closePath();
+  ctx.fillStyle=shade(l,r-l,[[0,'#ba7843'],[.10,'#f5cf96'],[.44,'#fff1cb'],[.8,'#ffdfaa'],[1,'#c98545']]);
+  ctx.fill();
+  ctx.save();ctx.clip();
+  if(grainMap){ctx.fillStyle=grainMap;ctx.fill();}
+  for(const side of [-1,1]){
+    for(const [inset,tint] of [[2.4,'#91401f92'],[3.9,'#ba813952']]){
+      ctx.beginPath();edge(side,-side*inset,1,true);
+      ctx.strokeStyle=tint;ctx.lineWidth=.65;ctx.stroke();
+    }
+  }
+  // Cinnabar seal with an uninked outer rule, then six dark brush characters.
+  const sealX=l+20;
+  ctx.save();ctx.translate(sealX,bend(sealX));ctx.rotate(-.06);
+  ctx.fillStyle='#a93b28';ctx.fillRect(-9,-9,18,18);
+  ctx.strokeStyle='#ffe6b6';ctx.lineWidth=.68;ctx.strokeRect(-7.45,-7.45,14.9,14.9);
+  ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(0,-4);ctx.moveTo(-5,-2);
+  ctx.lineTo(-5,-4);ctx.lineTo(5,-4);ctx.lineTo(5,-2);ctx.moveTo(-5,0);
+  ctx.lineTo(5,0);ctx.moveTo(-.3,-3);ctx.lineTo(-3,2);ctx.lineTo(4,5);
+  ctx.moveTo(3,-1);ctx.quadraticCurveTo(2,4,-5,5);ctx.lineWidth=1.15;ctx.stroke();ctx.restore();
+  ctx.fillStyle='#63271b';ctx.font='650 17px "Kaiti SC","STKaiti",'+serif;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let j=0;j<glyphs.length;j++){
+    const x=l+42+j*19.85;
+    ctx.fillText(glyphs[j],x,H*.5+.62*(bend(x)-H*.5));
+  }
+  if(opened>.89){
+    ctx.save();ctx.translate(r-15,bend(r-15));ctx.strokeStyle='#812b20';ctx.lineWidth=1.13;
+    ctx.beginPath();ctx.moveTo(-3.5,-3.5);ctx.lineTo(3.5,3.5);
+    ctx.moveTo(-3.5,3.5);ctx.lineTo(3.5,-3.5);ctx.stroke();ctx.restore();
+  }
+  // Glints roll across the paper as the changing normal catches the lantern.
+  const glint=r-24+7*pulse;
+  ctx.fillStyle=shade(glint-36,72,[[0,'#ffffff00'],[.40,'#fff4cd26'],[.80,'#9c592022'],[1,'#80502300']]);
+  ctx.fillRect(l,-10,r-l,H+20);ctx.restore();
+
+  for(const [x,dir] of [[l,-1],[r,1]]){
+    const radius=Math.sqrt((1-opened)*(dir>0?50:32)+6.5);
+    const top=bend(x,-1)-1,bottom=bend(x,1)+1;
+    ctx.save();ctx.translate(x,top);
+    const len=bottom-top;
+    ctx.fillStyle=shade(-radius,2*radius,[[0,'#743419'],[.11,'#cc864a'],[.39,'#fff1c5'],[.62,'#fad796'],[.83,'#c17d36'],[1,'#8b4521']]);
+    ctx.fillRect(-radius,0,2*radius,len);
+    ctx.fillStyle='#8d341c90';ctx.fillRect(-radius,2,radius*2,1);ctx.fillRect(-radius,len-3,radius*2,1);
+    const seam=radius*cos(13*f*dir+.5);
+    if(f<1){
+      ctx.fillStyle='#ffeca078';
+      ctx.fillRect(seam,1,.8,len-2);
+    }
+    for(const y of [0,len]){
+      ctx.fillStyle='#953c23';ctx.beginPath();ctx.ellipse(0,y,radius+.46,1.47,0,0,2*PI);ctx.fill();
+      ctx.fillStyle='#fcce72';ctx.fillRect(-radius+.45,y-.62,radius*1.45,1);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function unroll({x,y},resume=false){
+  cancelAnimationFrame(rollFrame);
+  if (!ctx) { blessing.dataset.paper='static';return; }
+  grainMap??=fibers();
+  const still=reduce.matches;
+  if (!resume){
+    if(still)play('seal');
+    else play('paper');
+  }
+  const b=blessing.getBoundingClientRect();
+  const dx=Number.isFinite(x)?x-b.left-b.width/2:0;
+  const dy=Number.isFinite(y)?y-b.top-b.height/2:0;
+  const start=performance.now();
+  let last=-Infinity,previous=start,seconds=resume?1.08:0;
+  function frame(now){
+    if (phase!=='read')return;
+    // Don't skip the entire roll on a late WebGL frame. No catch-up burst
+    // on the following frames, and a hard ceiling for very slow renderers.
+    seconds+=Math.min(.125,Math.max(0,(now-previous)/1000));
+    previous=Math.max(previous,now);
+    if(now-start>=3200)seconds=Math.max(seconds,1.08);
+    const settled=still||seconds>=1.08;
+    if (!settled || blessing.dataset.paper==='roll' || now-last>32){
+      const progress=settled?1:ease(seconds/.91);
+      // Begin at the 3D pick, then settle in the clear space just below it.
+      paper.style.transform=progress===1?'':('translate('+(dx*(1-progress))+'px,'+(dy*(1-progress))+'px)');
+      const state=still?'static':settled?'wind':'roll';
+      if (blessing.dataset.paper!==state){
+        if (state==='wind' && !resume) play('seal');
+        blessing.dataset.paper=state;
+      }
+      paintPaper(seconds,still);
+      last=now;
+    }
+    if(!still)rollFrame=requestAnimationFrame(frame);
+  }
+  frame(performance.now());
+}
+
+let near=false, selected=false, phase='idle', sparkTimer, rollFrame=0, returnFocus=false;
 const blocked = () => document.hidden || Boolean($('dialog[open], #lv-flight:not([hidden])'));
+
 function clearLight(restore=false) {
-  const focused = courier.contains(document.activeElement) || blessing.contains(document.activeElement);
-  clearTimeout(launchTimer);
+  const focused = document.activeElement===claim || blessing.contains(document.activeElement);
+  const reset = phase!=='idle';
+  phase='idle';
   clearTimeout(sparkTimer);
-  flight?.cancel(); flight=undefined;
-  spark.hidden = courier.hidden = blessing.hidden = true;
-  courier.classList.remove('is-landed');
-  claim.tabIndex = -1;
-  claim.setAttribute('aria-disabled','true');
-  phase = 'idle';
+  cancelAnimationFrame(rollFrame);
+  spark.hidden = claim.hidden = blessing.hidden = true;
+  delete blessing.dataset.paper;
   dock.classList.remove('is-lit');
+  lamp.setAttribute('aria-label','点灯，点亮城墙上的灯笼');
   lamp.setAttribute('aria-disabled','false');
   caption.textContent = '点灯';
+  if (reset) {
+    live.textContent='';
+    window.dispatchEvent(new Event('lvyou:xian-reset'));
+  }
   if (restore && focused && !dock.hidden && returnFocus) lamp.focus({preventScroll:true});
 }
 function resetLight(restore) { clearLight(restore); clearReceipt(); }
-function land() {
-  if (phase!=='flying' || dock.hidden || document.hidden) return;
-  flight?.cancel(); flight=undefined;
-  phase = 'landed';
-  courier.classList.add('is-landed');
-  claim.tabIndex = 0;
-  claim.setAttribute('aria-disabled','false');
-  live.textContent = '灯笼飞到了，点灯笼看祝福';
-  if (!blocked()) play('arriveLamp');
-}
-function sendLantern() {
+
+window.addEventListener('lvyou:xian-abort',()=>resetLight(false));
+window.addEventListener('lvyou:xian-landed',()=>{
   if (phase!=='lifting' || dock.hidden || document.hidden) return;
-  phase = 'flying';
-  courier.hidden = false;
-  if (reduce.matches || !courier.animate) { land(); return; }
-  // Rise and arc across the view before growing into a nearby lantern.
-  flight = courier.animate([
-    {offset:0,opacity:0,transform:'translate(calc(-50% + min(24vw, 188px)), calc(-50% + min(16vh, 92px))) scale(.12) rotate(13deg)'},
-    {offset:.23,opacity:.9,transform:'translate(calc(-50% + min(17vw, 135px)), calc(-50% - min(11vh, 64px))) scale(.24) rotate(-14deg)'},
-    {offset:.53,opacity:1,transform:'translate(calc(-50% - min(9vw, 78px)), calc(-50% - min(15vh, 106px))) scale(.54) rotate(-10deg)'},
-    {offset:.85,opacity:1,transform:'translate(calc(-50% - 8px), calc(-50% - 12px)) scale(1.06) rotate(5deg)'},
-    {offset:1,opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(0deg)'}
-  ],{duration:1440,easing:'cubic-bezier(.39,.1,.23,1)',fill:'both'});
-  flight.finished.then(land,()=>{});
-}
-claim.addEventListener('click',e=>{
-  if (!e.isTrusted || phase!=='landed' || blocked()) return;
-  phase='read';
-  const fromKeyboard=e.detail===0;
-  courier.hidden=true;
-  blessing.hidden=false;
-  if (fromKeyboard) dismiss.focus({preventScroll:true});
-  live.textContent='愿你岁岁长安';
-  play('seal');
+  phase='landed';
+  claim.hidden=false;
+  lamp.setAttribute('aria-disabled','false');
+  lamp.setAttribute('aria-label','重新点灯，再迎一盏');
+  caption.textContent='再放';
+  live.textContent='灯笼停稳了，点它收下祝福';
+  if (!blocked()) play('arriveLamp');
 });
-dismiss.addEventListener('click',()=>{ clearLight(true); live.textContent=''; play('close'); });
+claim.addEventListener('click',e=>{
+  // The world decides whether the lantern is really there and reachable.
+  if (!e.isTrusted || e.detail!==0 || phase!=='landed' || blocked()) return;
+  window.dispatchEvent(new Event('lvyou:xian-claim-key'));
+});
+window.addEventListener('lvyou:xian-claim',e=>{
+  if (phase!=='landed' || blocked() || dock.hidden) return;
+  const key=document.activeElement===claim;
+  phase='read';
+  window.dispatchEvent(new Event('lvyou:xian-received'));
+  clearReceipt();
+  lamp.setAttribute('aria-disabled','true');
+  lamp.setAttribute('aria-label','祝福已收下');
+  caption.textContent='已收';
+  claim.hidden=true;
+  blessing.hidden=false;
+  returnFocus ||= key;
+  if (key) dismiss.focus({preventScroll:true});
+  live.textContent='愿你岁岁长安';
+  unroll(e.detail||{});
+});
+dismiss.addEventListener('click',()=>{clearLight(true);play('close');});
 window.addEventListener('keydown',e=>{
-  if (e.key!=='Escape' || blocked() || (phase!=='landed' && phase!=='read')) return;
-  clearLight(true);
-  live.textContent='';
+  if (e.key==='Escape' && !blocked() && phase!=='idle') clearLight(true);
 });
 reduce.addEventListener('change',()=>{
-  if (!reduce.matches) return;
-  if (phase==='lifting') { clearTimeout(launchTimer); sendLantern(); }
-  else if (phase==='flying') land();
+  if (phase==='read') unroll({},true);
 });
+
 function refresh() {
   const ready = body.classList.contains('ready');
   const hidden = !ready || !(near||selected) || body.classList.contains('lv-xian-climb');
@@ -328,14 +490,18 @@ function light(e) {
   live.textContent = '灯已点亮，正飘向夜空';
   play('light');
   window.dispatchEvent(new CustomEvent('lvyou:xian-light',{detail:{reduced:reduce.matches}}));
-  launchTimer = setTimeout(sendLantern,reduce.matches ? 180 : 1050);
 }
-lamp.addEventListener('click',light);
+lamp.addEventListener('click',e=>{
+  if (blocked()) return;
+  if (phase==='landed') clearLight();
+  light(e);
+});
 window.addEventListener('lvyou:xian-tap',light);
 window.addEventListener('lvyou:xian-stop',e => {
   selected = e.detail?.index===2;
   if (!selected) near = false;
-  if (e.detail?.index===-1) { resetLight(false); lastArrival=-Infinity; }
+  if (e.detail?.index===-1) lastArrival=-Infinity;
+  if (phase!=='idle') resetLight(false);
   refresh();
 });
 window.addEventListener('lvyou:xian-near',e => {

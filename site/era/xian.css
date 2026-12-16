@@ -198,50 +198,42 @@ body[data-era=xian] #stops button[aria-pressed=true]:active {background:#ffe1af}
 }
 
 
-/* The same silk lantern becomes a nearby, clickable reward. No modal or backdrop. */
-.xi-courier,#xian-blessing {
-  position:absolute;z-index:5;left:50%;top:44%;transform:translate(-50%,-50%);
-}
-.xi-courier:not(.is-landed) {pointer-events:none}
+/* The real reward is picked in the 3D world. This control only appears
+   on keyboard focus and cannot intercept pointer events in the scene. */
 #xian-claim {
-  border:0;background:none;color:#fff1d2;display:grid;justify-items:center;gap:6px;
-  padding:6px;min-width:112px;min-height:44px;border-radius:12px;
-  font:700 .81rem/1.1 var(--xi-song);letter-spacing:.10em;touch-action:manipulation;
+  position:absolute;z-index:5;top:63%;left:50%;transform:translate(-50%,-50%);
+  background:var(--glass);border-radius:24px;color:var(--xi-paper);height:44px;
+  padding-inline:14px;pointer-events:none;
 }
-#xian-claim svg {
-  width:clamp(58px,15vw,82px);height:auto;
-  filter:drop-shadow(0 0 12px #ff9b428e) drop-shadow(0 3px 24px #ffc14e57);
+#xian-claim:not(:focus-visible) {
+  width:1px;height:1px;padding:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap;
 }
-#xian-claim span {
-  visibility:hidden;background:#2b1b24ed;border:1px solid #f4ca8588;border-radius:999px;
-  padding:7px 10px;white-space:nowrap;box-shadow:0 5px 15px #0c091553;
-}
-.is-landed #xian-claim span {visibility:visible}
-#xian-claim:active svg {scale:.93}
+.xi-lights.is-lit #xian-lantern {min-height:44px}
+.xi-lights.is-lit #xian-lantern svg,.xi-lights.is-lit #xian-lantern:before {display:none}
+.xi-lights.is-lit #xian-lantern[aria-disabled=false] {cursor:pointer}
+.xi-lights.is-lit #xian-lantern span {white-space:nowrap;color:#ffdfa4;background:#281c20b5}
 #xian-blessing {
-  display:flex;align-items:center;gap:9px;padding:0 3px 0 12px;
-  min-height:46px;width:max-content;max-width:calc(100vw - 44px);
-  background:linear-gradient(104deg,#ffedcd,#f3d5a5);color:#6a2a22;
-  border:1px solid #bd8756;border-radius:7px;box-shadow:0 5px 26px #1d0a16ab;
+  position:absolute;z-index:5;left:50%;top:55%;transform:translate(-50%,-50%);
+  width:196px;height:46px;
 }
-#xian-blessing i {
-  background:#963827;color:#ffdfaa;border:1px solid #ad664f;
-  box-shadow:inset 0 0 0 1px #f9c88c6f;border-radius:2px;width:20px;height:20px;
-  display:grid;place-items:center;transform:rotate(-7deg);font:700 12px var(--xi-song);
-}
-#xian-blessing strong {font:700 .98rem/1.22 var(--xi-song);letter-spacing:.065em}
 #xian-blessing button {
-  background:none;border:0;color:inherit;font:1.19rem/1 system-ui;
-  min-width:44px;min-height:44px;padding:0;border-radius:5px;touch-action:manipulation;
+  width:100%;height:100%;position:relative;display:grid;place-items:center;
+  border:0;padding:0;color:#683420;background:#ffe7bc;border-radius:6px;
+  font:600 1.08rem/1.3 var(--xi-song);letter-spacing:.10em;touch-action:manipulation;
 }
-#xian-blessing button:hover {background:#692c2014}
-#xian-blessing[hidden],.xi-courier[hidden] {display:none}
-@media (max-height:520px) { .xi-courier,#xian-blessing {top:47%} #xian-claim svg {width:51px} }
-@media (prefers-reduced-motion:no-preference) {
-  .is-landed #xian-claim svg {animation:xi-float 2.8s ease-in-out 2}
-  .is-landed #xian-claim span {animation:xi-hint .28s ease-out both}
-  #xian-blessing:not([hidden]) {animation:xi-blessing-open .29s cubic-bezier(.18,.78,.27,1) both}
+#xian-blessing canvas {
+  position:absolute;inset:-14px -12px;width:220px;height:74px;
+  filter:drop-shadow(0 4px 5px #290a0c88) drop-shadow(0 0 12px #ffbd7033);
+  pointer-events:none;
 }
-@keyframes xi-float { 50% {transform:translateY(-5px) rotate(3deg)} }
-@keyframes xi-hint {from {opacity:0;transform:translateY(-3px)}}
-@keyframes xi-blessing-open {from {opacity:0;transform:translate(-50%,-50%) scale(.82,.96)}}
+#xian-blessing.is-paper button {background:transparent}
+#xian-blessing.is-paper strong {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+#xian-blessing button:active canvas {opacity:.9}
+@media(max-height:520px) {#xian-blessing {top:51%}}
+@media(forced-colors:active){
+  #xian-blessing.is-paper strong {position:static;clip-path:none;width:auto;height:auto}
+  #xian-blessing.is-paper button {background:Canvas;color:CanvasText}
+  #xian-blessing canvas {display:none}
+}

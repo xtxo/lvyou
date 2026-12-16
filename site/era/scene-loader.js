@@ -24,12 +24,12 @@
     import('./eiffel-ui.js').catch(e=>console.warn('巴黎标签暂不可用',e));
   }
   if(info.id==='xian'){
-    for(const file of ['./xian.css?v=lantern1','./xian-climb.css?v=1']){
+    for(const file of ['./xian.css?v=world-lantern1','./xian-climb.css?v=1']){
       const link=document.createElement('link');link.rel='stylesheet';link.href=file;document.head.append(link);
     }
     journeyVeil=document.createElement('div');journeyVeil.id='xian-climb-veil';journeyVeil.setAttribute('aria-hidden','true');
     document.querySelector('main').append(journeyVeil);
-    import('./xian-ui.js?v=lantern1').catch(e=>console.warn('西安灯影暂不可用',e));
+    import('./xian-ui.js?v=world-lantern1').catch(e=>console.warn('西安灯影暂不可用',e));
     reset.textContent='回到护城河';
     const source=document.createElement('a');
     source.href=info.source;source.target='_blank';source.rel='noopener noreferrer';
@@ -74,7 +74,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':info.id==='spring'?'?v=family1':info.id==='xian'?'?v=game2':''))]).then(([T,mod])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':info.id==='spring'?'?v=family1':info.id==='xian'?'?v=world-lantern1':''))]).then(([T,mod])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
@@ -184,13 +184,35 @@
     }
     stage.addEventListener('pointerdown',e=>{if(ride||drag||e.button!==0)return;stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false}});
     stage.addEventListener('pointermove',dragView);
+    let refreshHover=()=>{};
     if(typeof data.tap==='function'){
       const ray=new T.Raycaster(),point=new T.Vector2();
+      let hoverPoint=null,lastHover=-Infinity;
+      function aim(clientX,clientY){
+        const rect=stage.getBoundingClientRect();
+        point.set((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2);
+        ray.setFromCamera(point,cam);
+      }
+      if(typeof data.hover==='function'){
+        const forget=()=>{hoverPoint=null;stage.style.removeProperty('cursor')};
+        stage.addEventListener('pointerleave',forget);
+        stage.addEventListener('pointerdown',forget);
+        stage.addEventListener('pointercancel',forget);
+        stage.addEventListener('pointermove',e=>{
+          if(!drag&&e.pointerType==='mouse')hoverPoint=[e.clientX,e.clientY];
+        });
+        refreshHover=t=>{
+          if(!hoverPoint || t-lastHover<66)return;
+          lastHover=t;
+          const onCanvas=!ride&&!drag&&stage.contains(document.elementFromPoint(...hoverPoint));
+          if(onCanvas)aim(...hoverPoint);
+          const next=onCanvas&&data.hover(ray)?'pointer':'';
+          if(stage.style.cursor!==next)stage.style.cursor=next;
+        };
+      }
       stage.addEventListener('pointerup',e=>{
         if(drag?.id!==e.pointerId||drag.moved||Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>8)return;
-        const rect=stage.getBoundingClientRect();
-        point.set((e.clientX-rect.left)/rect.width*2-1,1-(e.clientY-rect.top)/rect.height*2);
-        ray.setFromCamera(point,cam);
+        aim(e.clientX,e.clientY);
         const picked=data.tap(ray,{x:e.clientX,y:e.clientY});
         if(info.id==='spring'&&Number.isInteger(picked)&&spans[picked])select(spans[picked],picked);
       });
@@ -215,7 +237,7 @@
     const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
     const has=(...v)=>v.some(k=>keys.has(k))?1:0;
     addEventListener('keydown',e=>{
-      if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('#wish-dialog[open],#xian-blessing[open]')||e.target?.closest?.('input,textarea,select'))return;
+      if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('#wish-dialog[open]')||e.target?.closest?.('input,textarea,select'))return;
       if(ride){if(e.code==='Escape'&&!document.querySelector('#lv-flight'))endRide();if(movement.includes(e.code))e.preventDefault();return;}
       if(movement.includes(e.code)){e.preventDefault();keys.add(e.code)}
       if(e.code==='Escape'&&!document.querySelector('#lv-flight'))detail.hidden=true;
@@ -262,7 +284,7 @@
       if(previous&&t-previous<26&&coarse.matches){raf=requestAnimationFrame(draw);return}
       const dt=previous?Math.min((t-previous)/1000,.07):0;previous=t;elapsed+=dt;
       try{
-        walk(dt);camera();if(!ride)data.pose?.(x,z);data.update?.(elapsed,dt,reduce.matches);r.render(world,cam);labels();
+        walk(dt);camera();if(!ride)data.pose?.(x,z);data.update?.(elapsed,dt,reduce.matches,cam);r.render(world,cam);labels();refreshHover(t);
         if(info.id==='spring'&&window.lvSpringCapture){
           const cb=window.lvSpringCapture;window.lvSpringCapture=null;
           try{cb(r.domElement,{x,z,yaw,pitch})}catch(e){console.warn('春节截图暂不可用',e)}

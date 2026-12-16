@@ -1,6 +1,7 @@
 // 西安 · 永宁门 | Original nocturne, not a measured survey. Distances are
 // compressed so visitors can walk from the bank through the court to the wall.
 // Background reading: https://qjxq.xa.gov.cn/zjqj/gyqj/tsqj/5df21c5565cbd81235fc1efa.html
+import {makeCourier} from './xian-world-lantern.js?v=1';
 import {night} from './xian-night.js?v=2';
 
 export function build(T,scene){
@@ -417,6 +418,14 @@ export function build(T,scene){
     origins.push(rand(-32,27),rand(-5,3),rand(4.65,23.2),rand(.32,1.19));
     motions.push(rand(.47,3.61),rand(2.27,5.5),rand(0,TAU),rand(.54,1.26));
   }
+  // A first wave rises just beyond the parapet. The deeper lights leave
+  // the water later, so even a visitor on the wall sees the flock before
+  // the red courier parts from it (most of the moat is below eye level).
+  for(let i=0;i<23;i++){
+    const j=i*4;
+    origins[j]=rand(1,18);origins[j+1]=rand(7.56,8.72);origins[j+2]=rand(5.4,8.4);
+    motions[j]=rand(0,.66);motions[j+1]=rand(2.76,4.44);
+  }
   veil.setAttribute('origin',new T.InstancedBufferAttribute(new Float32Array(origins),4));
   veil.setAttribute('motion',new T.InstancedBufferAttribute(new Float32Array(motions),4));
   veil.instanceCount=origins.length/4;
@@ -572,7 +581,10 @@ export function build(T,scene){
       }
     };
   }
+  const courier=makeCourier(T,scene,scene.children.filter(m=>m.isMesh&&m.material===mat));
+  let camera;
   function tap(ray,{x,y}={}){
+    if(courier.tap(ray))return;
     if(!near)return;
     for(const s of targets)if(ray.ray.intersectSphere(s,hit)&&ray.ray.origin.distanceToSquared(hit)<14.8**2){
       const detail=Number.isFinite(x)&&Number.isFinite(y)?{x,y}:{};
@@ -580,14 +592,15 @@ export function build(T,scene){
     }
   }
   window.addEventListener('lvyou:xian-light',e=>{
-    since=performance.now();rest=!!e.detail?.reduced;
+    since=performance.now();rest=!!e.detail?.reduced;courier.launch(camera,rest);
   });
-  function update(t,dt,reduced){
+  function update(t,dt,reduced,cam){
+    camera=cam;courier.update(cam,reduced);
     un.now.value=reduced?0:t;
     const age=since<0?-1:(reduced||rest?5.44:(performance.now()-since)/1000);
     un.delay.value=age;
     flying.visible=age>.4&&age<16;
   }
-  return {start,startPitch:pitch,spots,canWalk,ground,pose,arrive,transition,tap,update,speed:5.81};
+  return {start,startPitch:pitch,spots,canWalk,ground,pose,arrive,transition,tap,hover:courier.hover,update,speed:5.81};
 }
 
