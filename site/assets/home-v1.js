@@ -118,9 +118,9 @@
   const net=navigator.connection;
   const save=matchMedia('(prefers-reduced-data: reduce)');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  // Browsers without connection hints: avoid speculative work on a slow first load.
+  // A local 4G/Wi-Fi link does not imply a fast path to this origin.
   const slowStart=()=>{
-    if(net?.effectiveType||net?.downlink)return false;
+    if(globe?.dataset.detailPending)return true;
     const entries=performance.getEntriesByType?.('resource')?.filter(e=>e.name.includes('/images/'))||[];
     return entries.some(e=>e.duration>1600);
   };
@@ -177,6 +177,7 @@
   for(const event of ['pointerover','pointerdown','focusin'])document.addEventListener(event,onIntent,{passive:true});
   document.addEventListener('pointerout',()=>clearTimeout(hover),{passive:true});
   function resume(){if(allowed())schedule(650);else pause()}
+  globe?.addEventListener('globe-settled',resume,{once:true});
   addEventListener('pagehide',pause);
   addEventListener('pageshow',e=>{if(e.persisted)resume()});
   document.addEventListener('visibilitychange',resume);
