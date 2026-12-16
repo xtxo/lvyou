@@ -402,10 +402,49 @@
     playback();
     // Stream optional textures without rebuilding the GL program or moving the player.
     // The map and controls remain usable even if a lighting layer times out.
-    const loadMap=(key,priority)=>new Promise((resolve,reject)=>{
+    const loadImage=(src,priority)=>new Promise((resolve,reject)=>{
       const img=new Image();img.fetchPriority=priority;
-      img.onload=()=>resolve(img);img.onerror=reject;img.src='./images/'+key+'.webp';
+      img.onload=()=>resolve(img);img.onerror=reject;img.src=src;
     });
+    const loadMap=(key,priority)=>loadImage('./images/'+key+'.webp',priority);
+    // Explicit homepage network test only. Never fetch cross-origin HTML,
+    // code, the poster, the day map or covers through this transport.
+    const mirrors=Object.freeze({
+      night:['a79393bb3e1cbf12-night.webp',84188],
+      clouds:['49998fcae1b2fcfb-clouds.webp',157564],
+    });
+    const cnEnabled=()=>{
+      const type=navigator.connection?.effectiveType;
+      return location.protocol==='https:'&&
+        el.hasAttribute('data-globe-drawn')&&!document.hidden&&navigator.onLine!==false&&
+        !['slow-2g','2g'].includes(type)&&typeof AbortController==='function'&&typeof fetch==='function';
+    };
+    async function loadCN(key){
+      const [name,bytes]=mirrors[key],guard=new AbortController();
+      const budget=1100;
+      let timer,url;
+      try{
+        const attempt=async()=>{
+          const response=await fetch('https://lvyouimg.xcx.la/v1/'+name,{
+            credentials:'omit',mode:'cors',referrerPolicy:'no-referrer',redirect:'error',
+            priority:'low',signal:guard.signal
+          });
+          if(!response.ok||!/^image\/webp(?:$|;)/i.test(response.headers.get('Content-Type')||''))throw Error('image transport');
+          const blob=await response.blob();
+          if(guard.signal.aborted||blob.size!==bytes)throw Error('image body');
+          url=URL.createObjectURL(blob);
+          return loadImage(url,'low');
+        };
+        const deadline=new Promise((_,reject)=>{
+          timer=setTimeout(()=>{guard.abort();reject(Error('image transport slow'))},budget);
+        });
+        return await Promise.race([attempt(),deadline]);
+      }finally{
+        clearTimeout(timer);
+        if(url)URL.revokeObjectURL(url);
+      }
+    }
+
     el.dataset.detailPending='1';
     loadMap('earth','high').then(async day=>{
       const maps=[day,null,null];
@@ -420,8 +459,21 @@
         canvas.addEventListener('webglcontextlost',simple,{once:true});paint();
       }catch{simple()}
       if(navigator.connection?.saveData||matchMedia('(prefers-reduced-data: reduce)').matches)return;
+      const choices=new URLSearchParams(location.search).getAll('img');
+      const optIn=choices.length===1&&choices[0]==='cn';
+      if(optIn&&navigator.onLine===false)return;
+      const tryMirror=optIn&&cnEnabled();
       const detail=async (key,i)=>{
-        const image=await loadMap(key,'low');
+        let image,source='origin';
+        if(tryMirror){
+          try{image=await loadCN(key);source='cn'}catch{/* use same-origin once below */}
+        }
+        if(!image){
+          if(tryMirror&&navigator.onLine===false)return;
+          image=await loadMap(key,'low');
+        }
+        // This local indicator is for verification; no analytics or reporting.
+        if(tryMirror)el.setAttribute('data-image-'+key,source);
         maps[i]=image;
         draw.texture(i,image);
         if(softwareOnly){paint();return}
