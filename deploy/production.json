@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "bfdfc39edf2e5be6846e13f9573c0a3e80c3cbaa",
-  "pagesDeployment": "bc25faea-1703-40b3-96e6-ba03488c33a0",
-  "verification": "Cloudflare commit_hash and production origins verified against the previewed isolated image-comparison release; unchanged homepage and API routes."
+  "runtimeCommit": "80a666890f44e605ac7bcd29fc5ec817835382a4",
+  "pagesDeployment": "98606fbd-c080-4b36-9c27-6e8733cfe23d",
+  "verification": "The Pages canonical build matches the frozen and independently verified dawn-first preview. Mainland ECS GET comparison, mobile/desktop first globe frame, isolated image-pilot defaults, and existing Worker routes checked."
 }
