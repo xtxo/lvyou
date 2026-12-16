@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "f1b0fa187c8e9bc7ea80fb4e4b5203b770dc4425",
-  "pagesDeployment": "ffc18a7c-73df-488d-96bf-deebc97de92e",
-  "verification": "Canonical release matches frozen final homepage preview. Verified existing Worker bindings, two public origins, images-only origin allowlist, native first frame and short-timeout same-origin fallback."
+  "runtimeCommit": "2285dd2c3a56b14d021ace0885e4856db9a99601",
+  "pagesDeployment": "b462c7b9-7f37-4bfc-b382-20c68e575673",
+  "verification": "Homepage footer-only contact update. Canonical build matches frozen source; existing images, scene and service routes unchanged."
 }
