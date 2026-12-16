@@ -9,9 +9,10 @@ export function night(T,scene,rnd){
     tex.anisotropy=2;
     return tex;
   }
+  let wallSeed=0;
   const noise=texture(256,256,(c,w,h)=>{
     const d=c.createImageData(w,h);
-    for(let i=0;i<d.data.length;i+=4){for(let j=0;j<3;j++)d.data[i+j]=rnd()*255;d.data[i+3]=255}
+    for(let i=0;i<d.data.length;i+=4){for(let j=0;j<3;j++){const q=rnd();wallSeed=q*4294967296;d.data[i+j]=q*255;}d.data[i+3]=255}
     c.putImageData(d,0,0);
   });
   const stone=texture(512,256,(c,w,h)=>{
@@ -54,6 +55,50 @@ export function night(T,scene,rnd){
     }
     c.putImageData(data,0,0);
   });
+  // Put the original masonry bake back on the wall only. A single-channel
+  // map is generated in memory; the newer paving keeps its own finish.
+  const wallRnd=()=>((wallSeed=(Math.imul(wallSeed,1664525)+1013904223)>>>0)/4294967296);
+  function wallLuma(w,h,paint){
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    paint(ctx,w,h);
+    const rgba=ctx.getImageData(0,0,w,h).data, red=new Uint8Array(w*h);
+    // Canvas row 0 is the top, while WebGL data rows begin at the bottom.
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)red[y*w+x]=rgba[((h-1-y)*w+x)*4];
+    const tex=new T.DataTexture(red,w,h,T.RedFormat);
+    tex.wrapS=tex.wrapT=T.RepeatWrapping;
+    tex.anisotropy=2;
+    tex.generateMipmaps=true;
+    tex.minFilter=T.LinearMipmapLinearFilter;
+    tex.magFilter=T.LinearFilter;
+    tex.needsUpdate=true;
+    return tex;
+  }
+  const warmMasonry=wallLuma(512,256,(c,w,h)=>{
+    c.fillStyle='#4d4d4d';c.fillRect(0,0,w,h);
+    for(let y=0;y<8;y++){
+      let l=y%2?-41:0;const k=70+8*(y%2);
+      for(let i=0;i<8;i++){
+        const r=i===7?w-(y%2?41:0):Math.min(l+k+Math.round(20*wallRnd()-14),w-(7-i)*48);
+        const tone=144+wallRnd()*72;
+        for(const offset of [0,w]){
+          const set=(n)=>{c.fillStyle='rgb('+n+','+n+','+n+')'};
+          const x=l+offset;
+          set(tone*.52);c.fillRect(x,y*32,r-l-1.4,30.6);
+          set(tone*1.23);c.fillRect(x,y*32,r-l-2.8,29);
+          set(tone);c.fillRect(x+1.5,y*32+1.4,r-l-3.8,27.1);
+          for(let j=0;j<75;j++){
+            set(tone*(.72+wallRnd()*.51));
+            c.fillRect(x+2+wallRnd()*(r-l-6),y*32+2+wallRnd()*26,wallRnd()*2.4,wallRnd()*1.5);
+          }
+        }
+        l=r;
+      }
+    }
+    const data=c.getImageData(0,0,w,h),d=data.data;
+    for(let i=0;i<d.length;i+=4)d[i]=d[i]+(wallRnd()-.5)*56;
+    c.putImageData(data,0,0);
+  });
   const city=texture(2048,192,(c,w,h)=>{
     c.fillStyle='#000';c.fillRect(0,0,w,h);
     for(let i=0;i<3;i++){
@@ -74,7 +119,7 @@ export function night(T,scene,rnd){
       }
     }
   });
-  const un={now:u(0),delay:u(-1),salt:u(noise),bricks:u(stone),city:u(city),reflected:u(0)};
+  const un={now:u(0),delay:u(-1),salt:u(noise),bricks:u(stone),warmMasonry:u(warmMasonry),city:u(city),reflected:u(0)};
   function material(v,f,other={}){
     return new T.ShaderMaterial({uniforms:un,vertexShader:v,fragmentShader:f,toneMapped:false,...other});
   }
@@ -136,6 +181,12 @@ export function night(T,scene,rnd){
       float t=1.-exp(-.000052*d*d);
       return mix(c,vec3(.14,.212,.35)+vec3(.065,.031,.017)*exp(-.14*abs(p.y)),t);
     }
+    vec3 wallFog(vec3 c,vec3 p){
+      float d=distance(cameraPosition,p);
+      float t=1.-exp(-.000058*d*d);
+      return mix(c,vec3(.235,.253,.391)+vec3(.078,.039,.018)*exp(-.09*abs(p.y)),t);
+    }
+    float gateDepth(vec3 p){return min(abs(p.z),abs(p.z+34.));}
     float noise(vec2 p){return texture2D(salt,p/256.).r;}
   `;
   const mat=material(`
@@ -146,7 +197,7 @@ export function night(T,scene,rnd){
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }
   `,common+`
-    uniform sampler2D bricks; uniform vec3 lunarDir;
+    uniform sampler2D bricks,warmMasonry; uniform vec3 lunarDir;
     varying vec2 uv0; varying vec3 tint; varying vec3 pt; varying float typeId;
     void main(){
       if(reflected>.5 && pt.y< -1.26)discard;
@@ -174,27 +225,30 @@ export function night(T,scene,rnd){
           c+=vec3(.089,.153,.222)*cap+vec3(.023,.029,.041)*grain;
         }
       }else if(k<1.5){
-        // Thinner blue-brick coursing, rain tracks below the coping, dry lime.
-        // The two semicircular vaults have no Z in their face UVs. Unroll
-        // their soffits into length and arc distance, matching the spring line.
+        // Lime mortar and aged blue brick; pools of uplighting on the stone.
+        // Preserve brick proportions on the inside of the arch. Face
+        // walls and their light pools retain the original UV coordinates.
+        vec2 masonryUv=uv;
         float rise=pt.y-2.71;
-        if(rise>0.&&rise<2.61&&abs(pt.x)<2.601&&abs(mod(pt.z+17.,34.)-17.)<4.){
-          uv=vec2(pt.z,2.71+2.6*atan(rise,abs(pt.x)));
+        if(rise>0.&&rise<2.61&&abs(pt.x)<2.601&&gateDepth(pt)<4.){
+          masonryUv=vec2(pt.z,2.71+2.6*atan(rise,abs(pt.x)));
         }
-        vec3 brick=texture2D(bricks,uv*vec2(.249,.723)).rgb;
-        float high=max(0.,pt.y);
-        float runoff=noise(uv*vec2(2.82,.31));
-        float stain=noise(uv*vec2(.61,.28));
-        float streak=smoothstep(.52,.87,runoff)*smoothstep(2.7,7.2,high+stain*2.);
+        vec2 tex=masonryUv*vec2(.227,.478);
+        float g=texture2D(warmMasonry,tex).r;
+        float stain=noise(uv*vec2(.44,.24))+noise(uv*vec2(2.,.28))*.42;
         float x=mod(uv.x+2.75,5.5)-2.75;
+        float high=max(0.,pt.y);
         float wash=exp(-2.9*abs(x)/(1.6+high*.65))*(.9*exp(-.17*high)+.28);
         float cap=exp(-2.8*abs(high-7.22));
         float arch=exp(-.6*abs(abs(pt.x)-3.25))*(1.-smoothstep(4.,7.,high));
-        vec3 warm=vec3(.84,.412,.153);
+        vec3 warm=vec3(.84,.386,.125);
         c+=warm*(.09+.155*w+(.55+.24*w)*wash+.48*cap+.4*arch)*smoothstep(-1.2,.15,pt.y);
-        c*=(.36+.94*brick.r)*(.832+.291*stain-.143*streak);
-        c+=vec3(.018,.029,.037)*(1.-brick.b+.6*stain);
+        c*= (.43+.83*g)*(.73+.31*stain);
         c*=.65+.35*smoothstep(-1.21,.05,pt.y);
+        // Keep the original wall's neutral ashlar and broad amber pools,
+        // without the new blue fill or highlight rolloff on top.
+        gl_FragColor=vec4(wallFog(c,pt),1.);
+        return;
       }else if(k<2.5){
         // Worn flags: broad dry bodies, narrow polish catches light only on
         // intact faces. Everything is anchored in metres, including the grain.
@@ -274,6 +328,12 @@ export function night(T,scene,rnd){
         float rib=.87+.13*cos(uv.y*144.5);
         float seam=.9+.10*smoothstep(.009,.105,abs(fract(uv.x*12.)-.5));
         float hot=pow(max(0.,1.-abs(.5-uv.y)*1.68),1.3);
+        if(gateDepth(pt)<5.34&&pt.y<7.15){
+          vec3 lantern=vec3(1.17,.22+.35*hot,.06+.14*hot)*rib*seam;
+          lantern=lantern*tint*(1.+.23*w)+vec3(.074,.254,.122)*w;
+          gl_FragColor=vec4(wallFog(lantern,pt),1.);
+          return;
+        }
         float silk=abs(dot(N,normalize(cameraPosition-pt)));
         hot*=.19+.81*silk;
         c=vec3(.996+.36*hot,.125+.595*hot,.042+.222*hot*hot)*rib*seam;
@@ -300,10 +360,14 @@ export function night(T,scene,rnd){
       }else{
         c*=.91+.12*cos(uv.x*83.);
         c+=vec3(.245,.267,.155)*w;
+        if(gateDepth(pt)<5.98&&pt.y<7.55){
+          gl_FragColor=vec4(wallFog(c,pt),1.);
+          return;
+        }
       }
       // Analytic bounce and contact terms use the actual twin gate centers,
       // parapets and bridge. No moving light list or secondary scene pass.
-      if(k<2.5 || (k>5.5 && k<6.5)){
+      if((k>1.5 && k<2.5) || (k>5.5 && k<6.5)){
         float x=abs(pt.x),z=min(abs(pt.z),abs(pt.z+34.)),y=pt.y;
         float gate=1.-smoothstep(3.91,5.9,z);
         float arch=gate*(1.-smoothstep(2.56,3.27,x))*(1.-smoothstep(4.1,5.45,y));
@@ -357,19 +421,21 @@ export function night(T,scene,rnd){
     g.setAttribute('diameter',new T.Float32BufferAttribute(lights.map(a=>a[3]),1));
     g.setAttribute('power',new T.Float32BufferAttribute(lights.map(a=>a[4]),1));
     const p=new T.Points(g,material(common+`
-      attribute float diameter,power; varying float strength;
+      attribute float diameter,power; varying float strength,wallLamp;
       void main(){
         vec4 v=modelViewMatrix*vec4(position,1.);
         gl_Position=projectionMatrix*v;
         gl_PointSize=clamp(diameter*520./max(.03,-v.z),4.,196.);
         strength=power*(1.+.61*wave(position))*smoothstep(.0,1.6,-v.z);
+        wallLamp=step(gateDepth(position),5.98)*step(position.y,7.45);
       }
     `,`
-      varying float strength;
+      varying float strength,wallLamp;
       void main(){
         float d=length(gl_PointCoord-.5)*2.;
         float lens=max(.0,1.-d);
-        gl_FragColor=vec4(1.,.532,.188,strength*lens*lens*(.51+.52*lens));
+        gl_FragColor=wallLamp>.5?vec4(1.,.467,.112,strength*pow(lens,2.5)):
+          vec4(1.,.532,.188,strength*lens*lens*(.51+.52*lens));
       }
     `,{transparent:true,blending:T.AdditiveBlending,depthWrite:false}));
     p.renderOrder=4;scene.add(p);
