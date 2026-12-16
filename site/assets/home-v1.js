@@ -19,8 +19,7 @@
     window.createTravelGlobe(globe,places,visit);
   }catch{
     globe.classList.add('no-texture');
-    document.getElementById('dragHint').textContent='点击地球进入世界';
-    globe.onclick=()=>visit();
+    // Keep the native globe portal when the interactive renderer is unavailable.
   }
 
   // Paint the distant mountains and star field once per viewport change, not per frame.

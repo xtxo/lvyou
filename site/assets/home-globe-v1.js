@@ -130,6 +130,18 @@
     let canvas=el.querySelector('canvas');
     const arcs=el.querySelector('.routes'), pins=el.querySelector('.pins');
     const recenter=document.querySelector('#recenter'), guide=document.querySelector('#dragHint');
+    const portal=el.querySelector('.globe-portal'), hint=guide.querySelector('.globe-hint');
+    function showFirstFrame(){
+      if(!w||!draw||el.hasAttribute('data-globe-drawn'))return;
+      const focused=document.activeElement===portal;
+      el.tabIndex=0;
+      el.setAttribute('aria-label','交互地球，轻点或按回车进入世界，拖动或用方向键旋转，选择地标直达景点，或点击小旅人一起出发');
+      el.setAttribute('aria-describedby','dragHint');
+      hint.textContent='拖动旋转 · 点小旅人出发';
+      el.dataset.globeDrawn='';
+      if(portal)portal.hidden=true;
+      if(focused)el.focus({preventScroll:true});
+    }
     const plane=document.querySelector('#plane'), vapor=document.querySelector('#vapor');
     const svg=(parent,name,klass)=>{
       const node=document.createElementNS('http://www.w3.org/2000/svg',name);
@@ -250,7 +262,7 @@
       trace.setAttribute('d',route);
       walkAt(true);
     }
-    function paint(busy=false){if(w){if(draw)draw(lon,lat,w,busy);layer()}}
+    function paint(busy=false){if(w){if(draw){draw(lon,lat,w,busy);showFirstFrame()}layer()}}
     function planeAt(t){
       // Split the orbit in two so the plane and contrail disappear behind Earth.
       const a=.46-t*.00031, x=val=>500+675*cos(val), y=val=>500+210*sin(val);
@@ -327,7 +339,7 @@
     el.addEventListener('pointerenter',e=>{hover=e.pointerType==='mouse'});
     el.addEventListener('pointerleave',()=>{hover=false});
     el.addEventListener('pointerdown',e=>{
-      if(!e.isPrimary||e.button!==0||!w)return;
+      if(!e.isPrimary||e.button!==0||!w||!el.hasAttribute('data-globe-drawn'))return;
       if(center){center=null;setAway(true)}
       const pin=e.target.closest('.pin,.globe-walker');
       swiped=false;
@@ -417,7 +429,7 @@
         if(!canMove()){updateDetails(performance.now(),true);paint()}
       };
       await Promise.allSettled([detail('night',1),detail('clouds',2)]);
-    }).catch(()=>{el.classList.add('no-texture');guide.textContent='地图示意 · 点选景点'}).finally(()=>{
+    }).catch(()=>{el.classList.add('no-texture');hint.textContent='点地球进入世界'}).finally(()=>{
       delete el.dataset.detailPending;el.dispatchEvent(new Event('globe-settled'));
     });
   };

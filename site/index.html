@@ -9,15 +9,24 @@
 <link rel="icon" href="./assets/mark.svg">
 <link rel="canonical" href="https://lvyou.app/">
 <script>(()=>{function forwardLegacy(){const old=location.hash;const known=/^#work\/(nanning|yuanmingyuan)$/.exec(old);if(known){location.replace("./world/?site="+known[1]);return}if(old.startsWith("#view/"))history.replaceState(null,"","#destinations")}forwardLegacy();addEventListener("hashchange",forwardLegacy)})();</script>
-<!-- One base map is enough for a playable first globe. Lighting and weather stream in. -->
+<!-- First paint is in this document; the day atlas upgrades the existing globe. -->
 <link rel="preload" href="/images/earth.webp" as="image" fetchpriority="high">
-<!-- flight:start -->
-<script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
+<!-- The native portal is usable before any script; don't queue cloud effects ahead of the globe. -->
+<script defer src="./assets/home-globe-v1.js?v=firstlook1"></script>
+<script defer src="./assets/home-v1.js?v=firstlook1"></script>
 <script defer src="./assets/time-stops.js?v=trail1"></script>
 <script defer src="./assets/cloud-flight-v4.js?v=glide1"></script>
-<!-- flight:end -->
-<script defer src="./assets/home-globe-v1.js?v=dawn1"></script>
-<script defer src="./assets/home-v1.js?v=dawn2"></script>
+<script>
+(() => {
+  const incoming=new URL(location.href);
+  if(incoming.searchParams.get('flight')!=='cloud')return;
+  // The homepage can paint its own poster. Return directly rather than
+  // letting the transit screen wait for the full Earth texture.
+  incoming.searchParams.delete('flight');
+  history.replaceState(history.state,'',incoming);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('home-arrival');
+})();
+</script>
 <script defer fetchpriority="low" src="./assets/community-works.js"></script>
 <!-- Styles generated from site/assets by tools/sync_home_styles.py. Edit sources, then sync. -->
 <style data-inline="home-v1.css">
@@ -288,6 +297,20 @@ footer li a{text-decoration:underline}
 <style>
 /* The dawn homepage, not the separately cached image-pilot route. */
 .globe-walker:not([style]){visibility:hidden}
+/* The same geographic view, visible before the full texture or any JS. */
+#globe .globe-poster,#globe .globe-portal{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#globe .globe-poster{display:block;pointer-events:none;object-fit:cover;visibility:visible}
+#globe .globe-portal{display:block;z-index:4}
+#globe:not([data-globe-drawn]) :is(canvas,.pins,.routes,.globe-walker){visibility:hidden}
+#globe[data-globe-drawn] canvas{animation:globe-resolve .18s ease-out both}
+#globe[data-globe-drawn] .globe-poster{visibility:hidden;transition:visibility 0s linear .18s}
+@keyframes globe-resolve{from{opacity:0}to{opacity:1}}
+.home-arrival #globe{animation:home-arrival .28s ease-out both}
+@keyframes home-arrival{from{filter:brightness(1.18)}to{filter:none}}
+@media(prefers-reduced-motion:reduce){
+  #globe[data-globe-drawn] canvas,.home-arrival #globe{animation:none}
+  #globe[data-globe-drawn] .globe-poster{transition:none}
+}
 .nearby-covers .dest .card:not(.near) img{display:none}
 @media print{.nearby-covers .dest .card:not(.near) img{display:block}}
 </style>
@@ -514,7 +537,9 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
       <path d="M1175 500A675 210 0 0 0-175 500"/>
       <circle cx="-117" cy="415" r="5"/>
     </svg>
-    <div id="globe" tabindex="0" role="group" aria-label="交互地球，轻点或按回车进入世界，拖动或用方向键旋转，选择地标直达景点，或点击小旅人一起出发" aria-describedby="dragHint">
+    <div id="globe" role="group" aria-label="地球">
+      <img class="globe-poster" src="data:image/webp;base64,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" width="148" height="148" alt="" aria-hidden="true">
+      <a class="globe-portal" href="./world/" aria-label="从地球进入旅行基地"></a>
       <canvas aria-hidden="true"></canvas>
       <svg class="routes" aria-hidden="true"></svg>
       <div class="pins"></div>
@@ -568,7 +593,7 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
         <path d="M31 0Q31-4 23-5L9-6-9-29h-6l9 24-16 1-6-8h-4l3 12-3 12h4l6-8 16 1-9 24h6L9 6l14-1Q31 4 31 0Z"/>
       </g>
     </svg>
-    <div class="planet-ui"><span id="dragHint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 20 3.8 13a1.6 1.6 0 0 1 2.4-2l2 1.8V4.5a1.6 1.6 0 0 1 3.2 0V11m0-2a1.6 1.6 0 0 1 3.2 0v2.6m0-1.5a1.6 1.6 0 0 1 3.2 0v2.5m0-1a1.6 1.6 0 0 1 3.2 0V16l-2.8 5H10z"/></svg>拖动旋转<span>·</span>点小旅人出发</span><button type="button" id="recenter" hidden>回到中国</button></div>
+    <div class="planet-ui"><span id="dragHint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 20 3.8 13a1.6 1.6 0 0 1 2.4-2l2 1.8V4.5a1.6 1.6 0 0 1 3.2 0V11m0-2a1.6 1.6 0 0 1 3.2 0v2.6m0-1.5a1.6 1.6 0 0 1 3.2 0v2.5m0-1a1.6 1.6 0 0 1 3.2 0V16l-2.8 5H10z"/></svg><span class="globe-hint">点地球进入世界</span></span><button type="button" id="recenter" hidden>回到中国</button></div>
   </div>
 </section>
 <section id="destinations" class="dest" aria-labelledby="stops">
