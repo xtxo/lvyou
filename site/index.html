@@ -18,9 +18,9 @@
 <script defer src="./assets/cloud-flight-v4.js"></script>
 <!-- flight:end -->
 <script defer src="./assets/home-globe-v1.js?v=era-1"></script>
-<script defer src="./assets/home-v1.js?v=era-1"></script>
+<script defer src="./assets/home-v1.js?v=pinned1"></script>
 <script defer src="./assets/community-works.js"></script>
-<link rel="stylesheet" href="./assets/xiangshan-feature.css?v=eiffel1">
+<link rel="stylesheet" href="./assets/xiangshan-feature.css?v=pinned1">
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0">
@@ -113,17 +113,20 @@
 </section>
 <section id="destinations" class="dest" aria-labelledby="stops">
   <div class="dest-top"><h2 id="stops">今天去哪里？</h2><a href="./world/?view=map" id="map-link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 6 12 12 12h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>打开全景地图</span></a></div>
-  <div class="cards">
+  <!-- Permanent pair, in screen and keyboard order. Add all new destinations to the next grid. -->
+  <div class="cards pinned-stops">
+    <a href="./era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.7">
+      <img src="./assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy">
+      <div class="card-copy"><p>北京西山 · 红叶许愿</p><h3>香山 · 红叶有信</h3><span>走进深秋，在树上挂一张许愿红签</span></div>
+      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+    </a>
     <a href="./era/?site=xian" class="card" data-place="xian" data-lat="34.2506" data-lon="108.9462" data-side="-0.92" data-row="1.7">
       <img src="./assets/era-xian.webp" alt="西安永宁门夜游三维场景：护城河与灯光下的城楼" width="960" height="540" loading="lazy">
       <div class="card-copy"><p>陕西西安 · 城墙夜游</p><h3>西安 · 永宁门</h3><span>过吊桥，穿瓮城，登城等长安亮灯</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
-    <a href="./era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.7">
-      <img src="./assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy">
-      <div class="card-copy"><p>北京西山 · 新景点</p><h3>香山 · 红叶有信</h3><span>走进深秋，在树上挂一张许愿红签</span></div>
-      <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
-    </a>
+  </div>
+  <div class="cards more-stops">
     <a href="./era/?site=eiffel" class="card" data-place="eiffel" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
       <img src="./assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy">
       <div class="card-copy"><p>法国 · 巴黎</p><h3>埃菲尔铁塔</h3><span>乘电梯上铁塔，等塞纳河两岸亮灯</span></div>
@@ -149,6 +152,7 @@
       <div class="card-copy"><p>北宋 · 汴河虹桥</p><h3>清明上河图</h3><span>走入画卷，沿河逛汴京</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
+    <!-- Append new destination cards here, in release order. -->
   </div>
 </section>
 <section id="eras" class="dest era-shelf" aria-labelledby="eras-title">

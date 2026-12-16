@@ -1,8 +1,33 @@
-#destinations .xiangshan-card{grid-column:1/-1;min-height:clamp(182px,28vw,335px);aspect-ratio:auto;background:#321814}
-#destinations .xiangshan-card img{object-position:center 44%}
-#destinations .xiangshan-card .card-copy{padding:clamp(15px,3.4vw,38px)}
-#destinations .xiangshan-card .card-copy h3{font-size:clamp(1.5rem,3.3vw,3.15rem);color:#fff4dc}
-#destinations .xiangshan-card .card-copy p{color:#ffe1a7}
-#destinations .xiangshan-card .card-copy span{font-size:clamp(.78rem,1.18vw,1.05rem);color:#fff1dd}
-
-@media(min-width:960px){#destinations .cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* Independent grids: the two permanent destinations never wrap into the catalog. */
+#destinations .pinned-stops{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin-bottom:clamp(12px,1.4vw,24px);
+}
+.pinned-stops .card{aspect-ratio:2.12}
+.pinned-stops .xiangshan-card{background:#321814}
+.pinned-stops .xiangshan-card img{object-position:center top}
+.pinned-stops [data-place=xian] img{object-position:center 40%}
+.pinned-stops .xiangshan-card .card-copy h3{color:#fff4dc}
+.pinned-stops .xiangshan-card .card-copy p{color:#ffe1a7}
+.pinned-stops .xiangshan-card .card-copy span{color:#fff1dd}
+@media(min-width:960px){
+  #destinations .more-stops{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:541px){
+  .pinned-stops .card-copy{padding:clamp(14px,2.1vw,30px)}
+  .pinned-stops .card-copy h3{font-size:clamp(1.5rem,2.9vw,2.75rem)}
+  .pinned-stops .card-copy span{font-size:clamp(.76rem,1.12vw,1rem)}
+}
+@media(max-width:790px){
+  .pinned-stops .card{aspect-ratio:1.69}
+}
+@media(max-width:540px){
+  #destinations .pinned-stops{margin-bottom:10px}
+  .pinned-stops .card{aspect-ratio:1.12}
+  .pinned-stops .card-copy{padding-inline:8px}
+  .pinned-stops .card-copy h3{font-size:clamp(.94rem,4.7vw,1.28rem);letter-spacing:0}
+}
+@media(max-width:340px){
+  #destinations .card-copy p{max-width:calc(100% - 37px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;font-size:.55rem;padding-inline:4px}
+  .pinned-stops .card-copy h3{font-size:4.7vw}
+}

@@ -13,10 +13,10 @@
 <script defer src="../assets/time-stops.js?v=trail1"></script>
 <script defer src="../assets/cloud-flight-v4.js"></script>
 <!-- flight:end -->
-<link rel="stylesheet" href="./harbor.css?v=trail1">
+<link rel="stylesheet" href="./harbor.css?v=postplay1">
 <link rel="stylesheet" href="../assets/travel-passport.css?v=1">
 <script defer src="../assets/travel-passport.js?v=5"></script>
-<script defer src="./guide.js?v=follow1"></script>
+<script defer src="./guide.js?v=postplay1"></script>
 </head>
 <body>
 <header>
@@ -74,8 +74,21 @@
 <p id="credit"></p><p data-lv-number="active" hidden></p>
 </section>
 </dialog>
-<dialog id="harbor-detail" aria-labelledby="harbor-detail-title">
-<button id="harbor-detail-close" type="button" aria-label="收起">×</button><div class="harbor-detail-content"><p id="harbor-detail-kicker"></p><h2 id="harbor-detail-title"></h2><p id="harbor-detail-line"></p><div class="harbor-detail-actions"><button id="harbor-next" type="button"></button><button id="harbor-keepsakes" aria-pressed="false" type="button" hidden>纪念架</button><button id="harbor-detail-pass" data-lv-passport type="button">护照</button><button id="harbor-print" type="button" hidden>印一张明信片</button></div></div>
+<div id="harbor-lens" aria-hidden="true"><i></i></div>
+<dialog id="harbor-detail" aria-labelledby="harbor-detail-title" aria-describedby="harbor-detail-line">
+<div class="harbor-detail-content">
+  <p id="harbor-detail-kicker" aria-live="polite"></p><h2 id="harbor-detail-title"></h2><p id="harbor-detail-line"></p>
+  <div class="harbor-detail-actions">
+    <button id="harbor-play" type="button"></button>
+    <button id="harbor-scope" type="button" aria-pressed="false" hidden>望远镜</button>
+    <button id="harbor-keepsakes" aria-pressed="false" type="button" hidden>纪念架</button>
+    <button id="harbor-print" type="button" hidden>印明信片</button>
+    <button id="harbor-next" type="button"></button>
+    <button id="harbor-sound" type="button" data-lv-audio hidden aria-label="关闭音效" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="sound-on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+    <button id="harbor-detail-pass" data-lv-passport type="button">护照</button>
+    <button id="harbor-detail-close" type="button" aria-label="返回漫游" title="返回漫游">×</button>
+  </div>
+</div>
 </dialog>
 </body>
 </html>

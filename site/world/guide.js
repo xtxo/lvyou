@@ -26,13 +26,14 @@
   }
   const timeDialog=$('#time-dialog');
   const harborDetails={
-    post:['01 · 往返邮局','寄一封给旅途尽头的信','船沿着灯漂走。走西岸，还能收一枚潮水印章。'],
-    tide:['02 · 收潮亭','留一眼给潮水','潮尺在动。从木亭往东望，远处是回声塔。'],
-    echo:['03 · 回声塔','沿着海风回头看','转动望远镜，回望走过的驿港。海上亮着的那处，是邮局。']
+    post:['纸船','往返邮局','集齐三枚印章，回邮局印一张明信片。'],
+    tide:['海玻璃','收潮亭','轻触潮汐计，看红浮标带动刻度。'],
+    echo:['小铜铃','回声塔','敲响塔上的铜铃，或用望远镜看海。']
   };
   const harbor=$('#harbor-detail'),dockMenu=$('#dock-menu'),dockPanel=$('#harbor-menu');
   function toggleDock(v){document.body.classList.toggle('dock-open',v);dockMenu.setAttribute('aria-expanded',String(v));}
   dockMenu.onclick=e=>{
+    if(harbor.open)harbor.close();
     const open=!document.body.classList.contains('dock-open');toggleDock(open);
     if(open&&e.detail===0)dockPanel.querySelector('button:not(:disabled),a[href]')?.focus();
   };
@@ -40,24 +41,49 @@
     if(e.key!=='Escape'||!document.body.classList.contains('dock-open')||document.querySelector('dialog[open]'))return;
     e.preventDefault();e.stopPropagation();toggleDock(false);dockMenu.focus();
   });
-  const pointers=Object.freeze({post:['tide','去收潮亭'],tide:['echo','去回声塔'],echo:['post','回往返邮局']});
-  let nextHarbor=null,lastLandmark=null,shelfOpen=false;
+
+  let nextHarbor=null,lastLandmark=null,shelfOpen=false,scopeOpen=false,playing=false;
   const shelfToggle=$('#harbor-keepsakes'),download=$('#harbor-print');
-  const headings=['kicker','title','line'];
-  function labelCard(data){headings.forEach((key,i)=>$('#harbor-detail-'+key).textContent=data[i]);}
-  function shelfData(){
-    const stamps=window.lvPassport?.state().landmarks||{};
-    const n=['post','tide','echo'].filter(id=>stamps[id]).length;
-    labelCard(['往返邮局 · 私人纪念架','从路上带回来的',n===3?'纸船、海玻璃、小铜铃。刚好够印一张明信片。':n===2?'还有一格。等你从下一站带东西回来。':n===1?'这一件归你的旅程。其余两格可以慢慢填。':'沿着港边走一圈，再来看看。']);
-    download.hidden=n!==3;
-    $('#harbor-next').textContent='继续漫游';
-  }
-  shelfToggle.onclick=()=>{
-    if(lastLandmark!=='post')return;
-    shelfOpen=!shelfOpen;scene?.inspectKeepsakes(shelfOpen);
+  const play=$('#harbor-play'),scope=$('#harbor-scope'),next=$('#harbor-next'),sound=$('#harbor-sound');
+  const marks=()=>window.lvPassport?.state().landmarks||{};
+  const count=state=>Object.keys(harborDetails).filter(id=>state[id]).length;
+  function syncShelf(){
+    const id=lastLandmark;if(!id)return;
+    const state=marks(),n=count(state),[item,title,hint]=harborDetails[id];
+    const post=id==='post',echo=id==='echo',complete=n===3;
+    const target=post?(state.tide?'echo':'tide'):id==='tide'?(state.echo?'post':'echo'):'post';
+    const hasWorld=!!scene&&!failed;
+    nextHarbor=hasWorld&&(!post||!complete)?target:null;
+    next.textContent=nextHarbor?'去'+harborDetails[target][1]+' →':'继续漫游';
+    next.hidden=scopeOpen||(post&&complete&&hasWorld);
+    play.hidden=!hasWorld||scopeOpen||shelfOpen;
+    play.textContent=post?(playing?'再放一艘':'放纸船'):echo?(playing?'再敲一次':'敲铜铃'):playing?'退回亭中':'看潮汐计';
+    scope.hidden=!hasWorld||!echo;
+    scope.textContent=scopeOpen?'收起望远镜':'望远镜';
+    scope.setAttribute('aria-pressed',String(scopeOpen));
+    sound.hidden=!hasWorld||!echo||scopeOpen;
+    shelfToggle.hidden=!post||!hasWorld||!scene.hasKeepsakes;
     shelfToggle.setAttribute('aria-pressed',String(shelfOpen));
-    shelfToggle.textContent=shelfOpen?'看纸船':'纪念架';
-    if(shelfOpen)shelfData();else{labelCard(harborDetails.post);download.hidden=true;$('#harbor-next').textContent=pointers.post[1]+' →';}
+    shelfToggle.textContent=shelfOpen||playing?'集章牌':'纪念架';
+    download.hidden=!hasWorld||!post||!complete;
+    $('#harbor-detail-pass').hidden=hasWorld;
+    $('#harbor-detail-kicker').textContent=hasWorld&&state[id]?item+'已收藏  ·  '+n+' / 3':'';
+    $('#harbor-detail-title').textContent=title;
+    $('#harbor-detail-line').textContent=scopeOpen?'拖动镜头或按方向键环望':post&&complete?'印章已集齐，可以印明信片了':hint;
+  }
+  play.onclick=()=>{
+    if(!scene||!harbor.open||scopeOpen)return;
+    playing=lastLandmark==='tide'?!playing:true;scene.play(lastLandmark);
+    syncShelf();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.animate?.([{transform:'scale(.93)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:240});
+  };
+  scope.onclick=()=>{
+    if(lastLandmark!=='echo'||!scene||!harbor.open)return;
+    scopeOpen=!scopeOpen;playing=false;scene.play('scope');syncShelf();
+  };
+  shelfToggle.onclick=()=>{
+    if(lastLandmark!=='post'||!scene||!harbor.open)return;
+    shelfOpen=!playing&&!shelfOpen;playing=false;scene.inspectKeepsakes(shelfOpen);syncShelf();
   };
   download.onclick=async()=>{
     if(download.disabled||download.hidden)return;
@@ -66,19 +92,20 @@
     catch{window.lvPassport?.open();}
     finally{download.disabled=false;}
   };
-  function syncShelf(){if(shelfOpen&&harbor.open)shelfData();}
   window.addEventListener('lvyou:passport-updated',syncShelf);
   window.addEventListener('storage',e=>{if(e.key==='lvyou.passport.v1')syncShelf();});
-  $('#harbor-next').onclick=()=>{if(harbor.open)harbor.close();if(!shelfOpen&&nextHarbor)scene?.follow(nextHarbor)};
+  next.onclick=()=>{
+    const to=nextHarbor;
+    if(harbor.open)harbor.close();
+    if(to)scene?.follow(to);
+  };
   function openLandmark(id){
-    const data=harborDetails[id];if(!data)return;
-    lastLandmark=id;shelfOpen=false;download.hidden=true;labelCard(data);
-    shelfToggle.hidden=id!=='post'||!scene?.hasKeepsakes;
-    shelfToggle.setAttribute('aria-pressed','false');shelfToggle.textContent='纪念架';
-    const next=pointers[id];nextHarbor=next?.[0];
-    $('#harbor-next').textContent=(next?.[1]||'继续走')+' →';
+    if(!Object.hasOwn(harborDetails,id))return;
+    lastLandmark=id;playing=scopeOpen=shelfOpen=false;
+    toggleDock(false);harbor.dataset.landmark=id;syncShelf();
     if(!harbor.open)harbor.show();
   }
+  harbor.addEventListener('close',()=>{if(!harbor.open)lastLandmark=null;});
   $('#harbor-detail-close').onclick=()=>harbor.close();
   $('#harbor-detail-pass').addEventListener('click',()=>{if(harbor.open)harbor.close();});
   function reached(id){
@@ -172,7 +199,7 @@
   map.disabled=$('#reset').disabled=true;
   buttons.forEach(b=>b.disabled=true);
   const incoming=getSite();
-  import('./harbor-world.js?v=follow1').then(({createWorld})=>{
+  import('./harbor-world.js?v=postplay1').then(({createWorld})=>{
     scene=createWorld({places,select,visit,initial:incoming,fallback,openTime,openLandmark,onArrive:reached,
       onReady(){document.body.classList.add('ready');status.hidden=true;}
     });

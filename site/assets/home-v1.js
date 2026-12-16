@@ -8,6 +8,8 @@
       lat:Number(data.lat), lon:Number(data.lon), side:Number(data.side), row:Number(data.row), era:data.era
     };
   });
+  const count=document.querySelector('.nav-dest small');
+  if(count)count.textContent=String(document.querySelectorAll('#destinations .card[data-place]').length).padStart(2,'0');
   function visit(i){
     const p=places[i],url=p?.url||'./world/';
     if(typeof window.lvTravel==='function')window.lvTravel(url,p?.city||'网上旅游');

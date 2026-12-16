@@ -1,4 +1,5 @@
 import * as T from '../assets/three.module.min.js';
+import {buildPostSign,bellChime} from './island-play.js?v=postplay1';
 import {moonGate,traveler,batch} from './island.js?v=harbor1';
 import {city,ruins} from './scenes.js';
 import {createTianmen} from './tianmen.js';
@@ -25,8 +26,16 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   const fill=new T.DirectionalLight('#bcdde4',.65);fill.position.set(24,11,-32);scene.add(fill);
 
   const landmarks=buildBaseLandmarks(T,scene);
+  const postSign=buildPostSign(T,scene);
+  const ring=bellChime($('#harbor-sound'));
+  const actions={post:'放纸船',tide:'看潮汐计',echo:'敲钟望海'};
+  // Look out to the gaff-rigged sailboat just south of the tower.
+  const bearing=3.236,pitch=-.059;
+  let scopeYaw=bearing,scopePitch=pitch,launchTime=0;
+  const scopeView={eye:V(22.12,2.4,2.47),look:V()};
   const updateKeepsakes=()=>{
     const marks=window.lvPassport?.state().landmarks||{};
+    postSign.paint(marks);
     landmarks.setKeepsakes?.(Object.fromEntries(['post','tide','echo'].map(id=>[id,!!marks[id]])));
     dirty=true;
   };
@@ -107,6 +116,11 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     marker.dataset.pin=d.id;
     const glyph=document.createElement('i');glyph.setAttribute('aria-hidden','true');glyph.textContent={post:'✉',tide:'≋',echo:'◉',time:'✧'}[d.id]||'◇';
     marker.append(glyph,document.createTextNode(d.title));marker.hidden=true;
+    if(actions[d.id]){
+      const hint=document.createElement('span');hint.className='pin-verb';
+      hint.textContent=d.id==='post'?'印明信片':d.id==='tide'?'观潮拾海玻璃':'敲钟望海';
+      marker.append(hint);marker.title=d.title+' · '+hint.textContent;
+    }
     marker.onclick=()=>follow(d.id);markers.append(marker);d.pin=marker;
     d.line=document.createElementNS(svgNS,'line');lines.append(d.line);leader(d,false);
   }
@@ -118,13 +132,17 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   let justArrived=null,firstNear=null,lastWithin=null,peek=null,departing=false;
   const animateDoors=buildDoorways(T,scene,doors,places,()=>{dirty=true;});
   const viewsByLandmark={
-    post:{eye:V(4.15,4.10,-.83),look:V(4.15,.29,-2.19)},
-    tide:{eye:V(-20.8,2.32,8.98),look:V(-24.66,.90,7.94)},
-    echo:{eye:V(21.45,2.50,1.26),look:V(23.4,1.48,1.86)},
+    post:{eye:V(4.17,1.53,-.79),look:V(4.17,1.38,-2.53)},
+    boat:{eye:V(2.8,.90,-1.46),look:V(2.8,.356,-2.205)},
+    tide:{eye:V(-22.47,2.34,8.06),look:V(-25.34,1.13,6.94)},
+    meter:{eye:V(-23.73,1.57,7.26),look:V(-25.41,1.25,6.79)},
+    echo:{eye:V(19.76,2.32,1.6),look:V(24.98,2.51,1.85)},
+    bell:{eye:V(23.28,4.67,2.0),look:V(26.39,4.51,2.0)},
+    scope:scopeView,
     keepsakes:{eye:V(4.26,2.14,.04),look:V(4.26,1.60,-3.02)}
   };
   function inspectKeepsakes(show){
-    if(peek!=='post'&&peek!=='keepsakes')return;
+    if(!['post','boat','keepsakes'].includes(peek))return;
     if(landmarks.keepsakeView){
       const {eye,look}=landmarks.keepsakeView;viewsByLandmark.keepsakes={eye:V(...eye),look:V(...look)};
     }
@@ -133,8 +151,29 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     if(motion.matches)snap(1);
     dirty=true;
   }
+  function play(id){
+    if(!peek)return;
+    if(id==='post'){
+      peek='boat';launchTime=time;landmarks.trigger('post',time);
+    }else if(id==='tide'){
+      peek=peek==='meter'?'tide':'meter';landmarks.trigger('tide',time);
+    }else if(id==='echo'){
+      peek='bell';landmarks.trigger('echo',time);ring();
+    }else if(id==='scope'){
+      if(peek==='scope')peek='echo';
+      else{peek='scope';scopeYaw=bearing;scopePitch=pitch;}
+    }
+    document.body.classList.toggle('harbor-scope',peek==='scope');
+    if(motion.matches)snap(1);dirty=true;
+  }
+  function panScope(dx,dy=0){
+    if(peek!=='scope')return;
+    scopeYaw=clamp(scopeYaw+dx,.82,3.94);
+    scopePitch=clamp(scopePitch+dy,-.47,.37);
+    dirty=true;
+  }
   function clearPeek(close=true){
-    if(peek===null)return;peek=null;document.body.classList.remove('harbor-inspect');
+    if(peek===null)return;peek=null;document.body.classList.remove('harbor-inspect','harbor-scope');
     person.root.visible=true;if(close&&stamp?.open)stamp.close();dirty=true;
   }
   const keys=new Set(),joystick=new T.Vector2();
@@ -175,10 +214,27 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   function followCamera(amount){
     // A slightly wider lens inside the signpost keeps the three cubbies in
     // frame on narrow phones without seeing the back of the outdoor sign.
-    const zoom=!wide&&peek==='keepsakes'?Math.min(1,cam.aspect*1.23):1;
+    if(peek==='scope'){
+      scopeView.look.set(-Math.sin(scopeYaw),Math.tan(scopePitch),-Math.cos(scopeYaw)).multiplyScalar(18).add(scopeView.eye);
+    }
+    const postal=peek==='post'||peek==='boat';
+    if(peek==='boat'){
+      // Match the folded boat's 4.8 s launch in base-landmarks, not a static view of the empty channel.
+      const x=2.8+(motion.matches?0:2.65*T.MathUtils.smootherstep(time-launchTime,0,4.8));
+      viewsByLandmark.boat.eye.x=viewsByLandmark.boat.look.x=x;
+    }
+    let zoom=1;
+    if(!wide)switch(peek){
+      case 'scope':zoom=2.15;break;
+      case 'post':zoom=Math.min(.57,cam.aspect*.535);break;
+      case 'boat':zoom=Math.min(1,cam.aspect*.88);break;
+      case 'keepsakes':zoom=Math.min(1,cam.aspect*.86);break;
+      case 'tide':case 'bell':zoom=Math.min(1,cam.aspect*1.7);break;
+      case 'echo':zoom=.77;break;
+    }
     if(cam.zoom!==zoom){cam.zoom=zoom;cam.updateProjectionMatrix();}
     if(wide){desired.copy(mapCamera);target.copy(center);scene.fog.density=.00112;}
-    else if(peek){const m=viewsByLandmark[peek];desired.copy(m.eye);target.copy(m.look);if(tall())desired.y+=peek==='post'?1.17:peek==='keepsakes'?.06:.13;scene.fog.density=.00625;}
+    else if(peek){const m=viewsByLandmark[peek];desired.copy(m.eye);target.copy(m.look);if(tall()&&!postal&&peek!=='scope')desired.y+=peek==='keepsakes'?.06:.13;scene.fog.density=.00625;}
     else {
       const tallScreen=tall(),fromHub=pos.distanceTo(hub),intro=clamp(1-fromHub/19,0,1);
       // Pull in at the semicircle so the arch silhouettes stay above the
@@ -242,7 +298,8 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     const d=byId.get(id);if(!d)return;
     if(d.kind==='landmark'){
       if(Number.isFinite(d.yaw))yaw=d.yaw;
-      landmarks.trigger?.(id,time);
+      if(id==='tide')landmarks.trigger?.(id,time);
+      document.body.classList.remove('harbor-scope');
       if(viewsByLandmark[id]){
         peek=id;person.root.visible=false;document.body.classList.add('harbor-inspect');
         if(motion.matches)snap(1);
@@ -293,7 +350,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
     }
     if(candidate?.id!==firstNear){
       firstNear=candidate?.id||null;
-      if(near){near.hidden=!candidate||wide||!!door;near.textContent=candidate?(candidate.kind==='landmark'?'看看':'进入')+' '+candidate.title:'';}
+      if(near){near.hidden=!candidate||wide||!!door;near.textContent=candidate?(candidate.kind==='landmark'?candidate.title+' · '+(candidate.id==='post'?'看集章牌':actions[candidate.id]):'进入 '+candidate.title):'';}
 
     }
     const district=door?'穿门即达 · '+places[door.id].name:firstNear?motionLabel(firstNear):pos.z< -17?'北岛栈桥':pos.x< -9?'西岸风廊':pos.x>9?'东岸石径':pos.z>4?'南岸 · 抵达':'潮汐广场';
@@ -381,6 +438,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   function click(x,y){
     const rect=stage.getBoundingClientRect();
     oneRay.setFromCamera(new T.Vector2((x-rect.x)/width*2-1,1-(y-rect.y)/height*2),cam);
+    if(!wide&&pos.distanceTo(byId.get('post').point)<9&&postSign.hit(oneRay)){follow('post');return;}
     let hit=null,dist=Infinity;
     for(const d of waypoints){
       // The old station's large hotspot must not swallow taps on the
@@ -433,12 +491,20 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
 
   function changed(e){
     if(departing||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select')||modal())return;
+    if(peek==='scope'&&e.code.startsWith('Arrow')){
+      e.preventDefault();
+      panScope(e.code==='ArrowLeft'?.084:e.code==='ArrowRight'?-.084:0,e.code==='ArrowUp'?.048:e.code==='ArrowDown'?-.048:0);
+      return;
+    }
     if(movement.has(e.code)){e.preventDefault();if(wide)showMap();keys.add(e.code);dirty=true;}
     if(e.repeat)return;
     if(e.code==='KeyM')showMap();
     if(e.code==='Escape'&&wide)showMap();
     else if(e.code==='Escape'&&peek)clearPeek();
-    if(e.code==='KeyE'&&firstNear&&!wide)follow(firstNear);
+    if(e.code==='KeyE'&&!wide){
+      if(peek)$('#harbor-play').click();
+      else if(firstNear)follow(firstNear);
+    }
   }
   window.addEventListener('keydown',changed);
   window.addEventListener('keyup',e=>keys.delete(e.code));
@@ -446,18 +512,43 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   window.addEventListener('resize',refreshSize);
   window.addEventListener('lvyou:passport-updated',updateKeepsakes);
   window.addEventListener('storage',e=>{if(e.key==='lvyou.passport.v1')updateKeepsakes();});
-  stamp?.addEventListener('close',()=>clearPeek(false));
+  stamp?.addEventListener('close',()=>{if(!stamp.open)clearPeek(false);});
   for(const d of [story,timeDialog,stamp])d?.addEventListener('close',()=>{pause();dirty=true;});
   document.addEventListener('close',e=>{if(e.target.id==='lv-passport'){pause();dirty=true;}},true);
   motion.addEventListener('change',()=>{dirty=true;});window.addEventListener('pageshow',()=>{departing=false;pause();dirty=true;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else dirty=true;});
-  stage.onpointerdown=e=>{if(drag||e.button!==0)return;if(peek)clearPeek();stage.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,tilt,dragged:false};};
+  stage.onpointerdown=e=>{
+    if(drag||e.button!==0)return;
+    stage.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,tilt,mode:peek,dragged:false};
+  };
   stage.onpointermove=e=>{
     if(drag?.id!==e.pointerId)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;
     if(Math.hypot(x,y)>5)drag.dragged=true;if(!drag.dragged||wide)return;
+    if(drag.mode==='scope'&&peek==='scope'){
+      panScope(-x*.0039,y*.0028);drag.x=e.clientX;drag.y=e.clientY;return;
+    }
+    if(peek)clearPeek();
     yaw=drag.yaw-x*.0052;tilt=clamp(drag.tilt+y*.0028,-.27,.53);dirty=true;
   };
-  stage.onpointerup=e=>{if(drag?.id===e.pointerId){const tap=!drag.dragged;drag=null;if(tap)click(e.clientX,e.clientY);}};
+  stage.onpointerup=e=>{
+    if(drag?.id!==e.pointerId)return;
+    const {mode,dragged}=drag;drag=null;if(dragged)return;
+    if(!mode){click(e.clientX,e.clientY);return;}
+    if(mode!==peek)return;
+    const u=e.clientX/width,v=e.clientY/height;
+    if(peek==='post'){
+      oneRay.setFromCamera(new T.Vector2(u*2-1,1-2*v),cam);
+      const stop=postSign.hit(oneRay);
+      if(stop==='post')$('#harbor-play').click();
+      else if(stop)follow(stop);
+      else if(v>.5&&u>.12&&u<.88)$('#harbor-keepsakes').click();
+      else clearPeek();
+    }else if(peek==='scope')panScope((.5-u)*.44,(.5-v)*.22);
+    else if(peek==='keepsakes')$('#harbor-keepsakes').click();
+    else if(peek==='echo'&&v>.52)$('#harbor-scope').click();
+    else $('#harbor-play').click();
+  };
   stage.onlostpointercapture=e=>{if(e.target===stage)drag=null;};stage.onpointercancel=()=>{drag=null;};
   stick.onpointerdown=e=>{if(stickId!==null&&stickId!==undefined)return;if(wide)showMap();stick.setPointerCapture(e.pointerId);stickId=e.pointerId;stick.onpointermove(e);};
   stick.onpointermove=e=>{if(stickId!==e.pointerId)return;
@@ -475,5 +566,5 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   enterAt(initial||(returned==='time'?'time':returned==='song'?'song':null));
   if(url.searchParams.get('view')==='map')showMap();
   requestAnimationFrame(frame);
-  return {jump:enterAt,overview:showMap,follow,inspectKeepsakes,hasKeepsakes:typeof landmarks.setKeepsakes==='function'};
+  return {jump:enterAt,overview:showMap,follow,inspectKeepsakes,play,panScope,hasKeepsakes:typeof landmarks.setKeepsakes==='function'};
 }

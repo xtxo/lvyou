@@ -94,3 +94,68 @@ body:not(.overhead) .harbor-pin[data-pin=echo].fork-pin{background:#514137;borde
 .harbor-detail-actions #harbor-keepsakes,.harbor-detail-actions #harbor-print{min-height:34px;border:1px solid #a98d62;border-radius:99px;padding:0 10px;margin-top:4px;background:#fbedd0;color:#31514a;font-size:12px;font-weight:650}
 .harbor-detail-actions #harbor-keepsakes[aria-pressed=true]{border-color:#7f9f86;background:#e7ebd6}
 .harbor-detail-actions #harbor-print{background:#863f39;border-color:#71312e;color:#fff1d2}
+/* One in-world scene, no information sheet. The controls float just above
+   the shore; a desktop mouse can also use the painted signs and objects. */
+.harbor-pin.landmark{display:grid;grid-template-columns:18px auto;gap:0 4px;padding:5px 9px;line-height:1.25;border-radius:13px}
+.harbor-pin.landmark i{grid-row:1/3}
+.harbor-pin.landmark .pin-verb{grid-column:2;font:500 10.5px/1.45 system-ui,sans-serif;letter-spacing:.02em;color:#f4d8a9}
+.harbor-pin.landmark[data-pin=tide] .pin-verb{color:#b2dfd6}
+.harbor-pin.landmark[data-pin=echo] .pin-verb{color:#fdd29e}
+.overhead .harbor-pin.landmark{display:flex;border-radius:32px}
+.overhead .harbor-pin.landmark .pin-verb{display:none}
+.harbor-inspect :is(#arrival,#tools,#stick){display:none!important}
+.harbor-inspect #stage{cursor:pointer}
+.harbor-inspect main:after{background:linear-gradient(transparent,#071825b0 74%,#071825cf);height:min(32%,180px)}
+body:not(.fallback) #harbor-detail{
+  inset:auto 0 calc(19px + env(safe-area-inset-bottom));color:#fff0ca;
+  margin:0 auto;padding:0 7px;border:0;width:100%;max-width:100%;height:auto;
+  background:transparent;box-shadow:none;overflow:visible;pointer-events:none;text-align:center
+}
+body:not(.fallback) #harbor-detail :is(h2,#harbor-detail-line){
+  position:absolute;width:1px;height:1px;white-space:nowrap;clip-path:inset(50%);overflow:hidden
+}
+body:not(.fallback) #harbor-detail #harbor-detail-kicker{
+  font:650 14px/1.35 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.055em;text-shadow:0 1px 7px #051e24,0 0 15px #051e24;
+  margin:0 0 9px;color:#fff1c6
+}
+body:not(.fallback) .harbor-detail-actions{justify-content:center;gap:7px}
+body:not(.fallback) #harbor-detail .harbor-detail-actions button{
+  pointer-events:auto;position:static;min-height:42px;min-width:42px;margin:0;padding:0 15px;
+  border:1px solid #f6d499ab;border-radius:18px;color:#ffeecc;background:#143e40f2;box-shadow:0 3px 0 #081d2599,inset 0 -3px 0 #092d3280;
+  font:700 14px/1.2 system-ui,sans-serif;transition:transform .12s
+}
+body:not(.fallback) #harbor-detail .harbor-detail-actions button:active{transform:translateY(2px)}
+body:not(.fallback) #harbor-detail .harbor-detail-actions :is(#harbor-play,#harbor-print){
+  color:#392814;background:linear-gradient(#ffe5ac,#efb96a);border-color:#ffe6b1;box-shadow:0 3px 0 #713f22,inset 0 -3px 0 #d9934a
+}
+body:not(.fallback) #harbor-detail .harbor-detail-actions :is(#harbor-sound,#harbor-detail-close){border-radius:50%;padding:0;width:42px;height:42px}
+body:not(.fallback) #harbor-detail .harbor-detail-actions #harbor-detail-close{font:500 24px/1 system-ui,sans-serif}
+#harbor-sound[aria-pressed=true] .sound-off,#harbor-sound[aria-pressed=false] .sound-on{display:none}
+#harbor-lens{position:fixed;inset:0;z-index:1;display:none;pointer-events:none;
+ background:radial-gradient(circle closest-side at center,transparent 64%,#1119114a 79%,#f9d995 79.35%,#805b34 80%,#0a181bf5 81%,#06121a 98%)}
+.harbor-scope #harbor-lens{display:block}
+.harbor-scope #stage{cursor:grab}
+#harbor-lens:before,#harbor-lens:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:1px;width:9vmin;background:linear-gradient(90deg,#253829 0 30%,transparent 30% 70%,#253829 70%)}
+#harbor-lens:after{transform:translate(-50%,-50%) rotate(90deg)}
+#harbor-lens i{display:block;position:absolute;inset:0;margin:auto;width:14px;height:14px;border:1px solid #253829a1;border-radius:50%}
+body.harbor-scope:not(.fallback) #harbor-detail #harbor-detail-line{position:static;clip-path:none;width:auto;height:auto;color:#ffdf9a;font-size:12px;margin:0 0 8px}
+.harbor-scope #harbor-detail-kicker{display:none}
+@media(max-width:550px){
+  body:not(.fallback) #harbor-detail{bottom:calc(14px + env(safe-area-inset-bottom))}
+  body:not(.fallback) .harbor-detail-actions{gap:5px}
+  body:not(.fallback) #harbor-detail .harbor-detail-actions button{font-size:12px;padding:0 9px}
+  body:not(.fallback) #harbor-detail #harbor-detail-kicker{font-size:13px}
+  .harbor-pin.landmark{grid-template-columns:14px auto;padding:5px 6px}
+  .harbor-pin.landmark .pin-verb{font-size:10px}
+}
+@media(max-width:354px){
+  body:not(.fallback) #harbor-detail .harbor-detail-actions button{padding:0 6px;font-size:11px}
+  body:not(.fallback) #harbor-detail .harbor-detail-actions :is(#harbor-sound,#harbor-detail-close){width:36px;min-width:36px}
+}
+@media(max-height:440px){
+  body:not(.fallback) #harbor-detail{bottom:calc(7px + env(safe-area-inset-bottom))}
+  body:not(.fallback) #harbor-detail #harbor-detail-kicker{font-size:11px;margin-bottom:4px}
+  body:not(.fallback) #harbor-detail .harbor-detail-actions button{min-height:35px}
+  body:not(.fallback) #harbor-detail .harbor-detail-actions :is(#harbor-sound,#harbor-detail-close){height:35px}
+}
+@media(prefers-reduced-motion:reduce){body:not(.fallback) #harbor-detail .harbor-detail-actions button{transition:none}}
