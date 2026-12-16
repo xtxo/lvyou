@@ -179,19 +179,30 @@ export function createTraveler(T,world,{id=''}={}){
     // post at the edge of the path cannot cause rapid zoom in/zoom out.
     boom=!Number.isFinite(boom)||boom>d?d:boom+(d-boom)*(1-exp(-sec*11));
     const reach=smooth((boom-.29)/1.02);
-    if(reach<.018){root.visible=false;return;}
     // Let deliberate sky/ground looks naturally pan past the figure.
     const lens=Math.tan(cam.fov*PI/360),feet=atan(.527*lens);
     const aim=clamp(pitch-(id==='eiffel' ? .155 : .116),-.99,1.15);
     const h=clamp(boom*Math.tan(clamp(feet-aim,-.3,.83)),max(.70,hi+.36),1.97);
-    const tilt=clamp(feet-atan(h/boom),aim-.25,aim+.09);
-    const angle=pitch+(tilt-pitch)*reach;
+    const tilt=clamp(feet-atan2(h,boom),aim-.25,aim+.09);
+    let angle=pitch+(tilt-pitch)*reach;
     const depth=boom*reach;
     cam.position.set(x+bx*depth,y+1.65+(h-1.65)*reach,z+bz*depth);
+    let modelScale=min(size,(boom+.1)*.134);
+    {
+      // At the edge you are still on solid ground, but the camera has run
+      // out of room behind you. Move over the shoulder and look down at the
+      // same traveler instead of switching to an empty first-person view.
+      const close=1-smooth((depth-.96)/1.05);
+      if(close>0){
+        const eye=cam.position.y-y;
+        modelScale+=(size*.82-modelScale)*close;
+        const track=atan2(floor+modelScale*.84-eye,Math.max(.001,depth))+.17+pitch*.15;
+        angle+=(clamp(track,-1.48,1.15)-angle)*close;
+      }
+    }
     look.set(cam.position.x+dx*cos(angle),cam.position.y+sin(angle),cam.position.z+dz*cos(angle));
     cam.lookAt(look);cam.updateMatrixWorld();
-    root.scale.setScalar(min(size,(boom+.1)*.134));
+    root.scale.setScalar(modelScale);
   }
   return {root,walk,frame,stop,reset};
 }
-

@@ -619,7 +619,8 @@ export function build(T, scene) {
     }
     return true;
   }
-  return {start:[0,8.10,PI],startPitch:.143,speed:3.28,ground:(x,z)=>hypot(x-px,z-pz)<2.24 ? .15 : 0,canWalk,update,tap,spots:[
+  // Frame the whole crown from the paved approach, not from underneath it.
+  return {start:[0,7.98,PI],startPitch:mobile?.43:.54,walkFov:aspect=>aspect<.65?92:aspect<.9?79:69,speed:3.28,ground:(x,z)=>hypot(x-px,z-pz)<2.24 ? .15 : 0,canWalk,update,tap,spots:[
     {x:.17,z:5.21,heading:PI,pitch:.16,pinHeight:.73,label:'许愿树',description:'点一下风里的红签，看看上面写了什么。自己的愿望，可以在树前的香炉处写。',actionLabel:'读一张红签',action:()=>readTag(orderedSlots[0])},
     {x:-4.8,z:2.31,heading:3.73,pitch:.154,pinHeight:1.36,label:'紫烟亭',description:'香炉峰上有座紫烟亭。晨昏时，薄雾染上淡紫色，亭子在云里时隐时现。',actionLabel:'唤一阵秋风',action:()=>{breeze=last;}},
     {x:6.08,z:-3.71,heading:2.68,pitch:.143,pinHeight:1.59,label:'琉璃塔',description:'远处的琉璃塔取材自香山昭庙。七层、八角，每个檐角悬一枚铜铃，合起来是五十六枚。'},

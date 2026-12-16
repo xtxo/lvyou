@@ -154,9 +154,12 @@
         // Keep the walk camera between the market stalls whenever the river ends.
         const towardsBank=Math.sign(c)*pos.z;
         const bound=Math.abs(c)>.001?(20.68-towardsBank)/Math.abs(c):arm;
-        const short=Math.max(1.55,Math.min(arm,bound,Math.abs(pos.z+c*arm)>7.16?side:arm));
+        const short=Math.max(.65,Math.min(arm,bound,Math.abs(pos.z+c*arm)>7.16?side:arm));
+        const close=1-T.MathUtils.smoothstep(short,.68,3.71);
+        const lead=T.MathUtils.lerp(1.76,.08,close);
+        const aimY=T.MathUtils.lerp(1.289,.69,close);
         eye.set(pos.x+s*short,pos.y+2.64+tilt*1.52+Math.max(0,height(pos.z+c*short)-pos.y)*.71,pos.z+c*short);
-        target.set(pos.x-s*1.76,pos.y+1.289,pos.z-c*1.76);
+        target.set(pos.x-s*lead,pos.y+aimY,pos.z-c*lead);
         fov=cam.aspect<.8?65:62;
       }
       const t=snap||reduce?1:1-Math.exp(-dt*6.82);

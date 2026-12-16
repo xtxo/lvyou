@@ -85,7 +85,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=traveler1':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=hanging-blessing1':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=1')]).then(([T,mod,{createTraveler}])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=opening3':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=backstep1':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=follow3')]).then(([T,mod,{createTraveler}])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
@@ -108,7 +108,7 @@
     const lift=$('#lift-ui'),liftGauge=$('#lift-progress'),liftSkip=$('#lift-skip');
     function resize(){
       hx=Math.max(1,stage.clientWidth);yz=Math.max(1,stage.clientHeight);
-      cam.aspect=hx/yz;cam.fov=info.id==='eiffel'?82:cam.aspect<.9?(info.id==='spring'?73:68):57;cam.updateProjectionMatrix();
+      cam.aspect=hx/yz;const flightFov=data.walkFov?.(cam.aspect);cam.fov=Number.isFinite(flightFov)?flightFov:info.id==='eiffel'?82:cam.aspect<.9?(info.id==='spring'?73:68):57;cam.updateProjectionMatrix();
       const limit=info.id==='spring'?(coarse.matches?620000:1350000):info.id==='xian'?(coarse.matches?700000:1450000):1850000;
       r.setPixelRatio(Math.min(devicePixelRatio,(info.id==='spring'||info.id==='xian')?1.35:1.55,Math.sqrt(limit/(hx*yz)))*quality);
       r.setSize(hx,yz,false);
@@ -300,7 +300,7 @@
       }
       try{
         walk(dt);camera();
-        traveler.frame(cam,{x,z,y:data.ground(x,z),yaw,pitch,dt,reduced:reduce.matches,ride:!!ride,canWalk:data.canWalk,ground:data.ground});
+        traveler.frame(cam,{x,z,y:data.ground(x,z),yaw,pitch,dt,reduced:reduce.matches,ride:!!ride,canWalk:data.canCamera||data.canWalk,ground:data.ground});
         if(!ride)data.pose?.(x,z);data.update?.(elapsed,dt,reduce.matches,cam);r.render(world,cam);labels();refreshHover(t);
         if(info.id==='spring'&&window.lvSpringCapture){
           const cb=window.lvSpringCapture;window.lvSpringCapture=null;

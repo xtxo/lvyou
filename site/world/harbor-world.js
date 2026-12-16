@@ -195,9 +195,20 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
         }
       }
       const lift=T.MathUtils.lerp(rise,2.43,corridor);
-      const offset=T.MathUtils.lerp(1.4+intro*2.0,1.36,corridor);
+      // When a post retracts the camera, shift its aim back toward the
+      // traveler too. A fixed far target would drop them below the viewport.
+      const close=1-T.MathUtils.smoothstep(boom,.50,2.75);
+      const offset=T.MathUtils.lerp(T.MathUtils.lerp(1.4+intro*2.0,1.36,corridor),.11,close);
+      let focusY=T.MathUtils.lerp(T.MathUtils.lerp(2.5+intro*1.3-tilt*2.7-.85*yard,1.30,corridor),.59,close);
+      const framing=1-T.MathUtils.smoothstep(boom,2.9,4.15);
+      if(framing){
+        const margin=cam.fov*Math.PI/180*.418;
+        const angle=Math.atan2(focusY-lift,boom+offset);
+        const safelyFramed=clamp(angle,Math.atan2(1.69-lift,boom)-margin,Math.atan2(.08-lift,boom)+margin);
+        focusY=T.MathUtils.lerp(focusY,lift+Math.tan(safelyFramed)*(boom+offset),framing);
+      }
       desired.set(pos.x+tx*boom,lift+pos.y,pos.z+tz*boom);
-      target.set(pos.x-tx*offset,pos.y+T.MathUtils.lerp(2.5+intro*1.3-tilt*2.7-.85*yard,1.30,corridor),pos.z-tz*offset);
+      target.set(pos.x-tx*offset,pos.y+focusY,pos.z-tz*offset);
       scene.fog.density=.00625;
     }
     cam.position.lerp(desired,amount);smoothTarget.lerp(target,amount);cam.lookAt(smoothTarget);cam.updateMatrixWorld();

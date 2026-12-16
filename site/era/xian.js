@@ -454,7 +454,8 @@ export function build(T,scene){
   flying.visible=false;flying.frustumCulled=false;flying.renderOrder=3;scene.add(flying);
 
   const flat=innerWidth>=innerHeight*.82;
-  const start=flat?[17.95,35.242,PI+.487]:[15.882,38.02,PI+.394];
+  // Keep the initial follow camera clear of the plaza bollard.
+  const start=flat?[16.85,35.242,PI+.46]:[15.882,38.02,PI+.394];
   const pitch=flat?.093:.142;
   const spots=[
     {label:'护城河',description:'看那道金色的灯影，护城河把一座城楼映成了两座。',x:start[0],z:start[1],heading:start[2],pitch,marker:[3.2,3,20.01]},
@@ -467,10 +468,14 @@ export function build(T,scene){
     || (abs(x)>=18.6&&abs(x)<=23.17&&z<0&&z>=-29.3)
     || (abs(x)>=14.1&&abs(x)<=23.17&&z<=-24&&z>=-29.3);
   const ground=(x,z)=>upper(x,z)?H:ramp(x,z)?H*(-6.4-z)/17.6:0;
+  const plazaPost=(x,z)=>abs(z-35.9)<.43&&abs(abs(x)-4.2-Math.round((abs(x)-4.2)/14.24)*14.24)<.41;
+  // The apron continues outside the travel boundary. The chase camera can
+  // use that empty paving without letting the traveler leave the play area.
+  const canCamera=(x,z)=>z>=34.73&&z<=44&&abs(x)<35.3?!plazaPost(x,z):canWalk(x,z);
   function canWalk(x,z){
     const a=abs(x);
     if(z>40.8||z< -29.26||a>54)return false;
-    if(z>=34.73)return a<32&&!(abs(z-35.9)<.43&&abs(a-4.2-Math.round((a-4.2)/14.24)*14.24)<.41);
+    if(z>=34.73)return a<32&&!plazaPost(x,z);
     if(z>=4.24)return a<2.76;
     // Overlap the vault's walkable center with the court, including slow steps.
     if(abs(z)<4.5&&a<2.04)return true;
@@ -601,6 +606,6 @@ export function build(T,scene){
     un.delay.value=age;
     flying.visible=age>.4&&age<16;
   }
-  return {start,startPitch:pitch,spots,canWalk,ground,pose,arrive,transition,tap,hover:courier.hover,update,speed:5.81};
+  return {start,startPitch:pitch,spots,canWalk,canCamera,ground,pose,arrive,transition,tap,hover:courier.hover,update,speed:5.81};
 }
 

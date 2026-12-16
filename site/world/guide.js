@@ -172,7 +172,7 @@
   map.disabled=$('#reset').disabled=true;
   buttons.forEach(b=>b.disabled=true);
   const incoming=getSite();
-  import('./harbor-world.js?v=trail1').then(({createWorld})=>{
+  import('./harbor-world.js?v=follow1').then(({createWorld})=>{
     scene=createWorld({places,select,visit,initial:incoming,fallback,openTime,openLandmark,onArrive:reached,
       onReady(){document.body.classList.add('ready');status.hidden=true;}
     });
