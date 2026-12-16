@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "e2670fcdba1ea1e33b6dda7291bfaf852e6b7fc1",
-  "pagesDeployment": "51bf859b-1751-4884-b751-80daaf3bce53",
-  "verification": "Cloudflare commit_hash, two public domains and bound routes verified against the same previewed release."
+  "runtimeCommit": "bfdfc39edf2e5be6846e13f9573c0a3e80c3cbaa",
+  "pagesDeployment": "bc25faea-1703-40b3-96e6-ba03488c33a0",
+  "verification": "Cloudflare commit_hash and production origins verified against the previewed isolated image-comparison release; unchanged homepage and API routes."
 }
