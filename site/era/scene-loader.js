@@ -24,12 +24,12 @@
     import('./eiffel-ui.js').catch(e=>console.warn('巴黎标签暂不可用',e));
   }
   if(info.id==='xian'){
-    for(const file of ['./xian.css?v=game2','./xian-climb.css?v=1']){
+    for(const file of ['./xian.css?v=lantern1','./xian-climb.css?v=1']){
       const link=document.createElement('link');link.rel='stylesheet';link.href=file;document.head.append(link);
     }
     journeyVeil=document.createElement('div');journeyVeil.id='xian-climb-veil';journeyVeil.setAttribute('aria-hidden','true');
     document.querySelector('main').append(journeyVeil);
-    import('./xian-ui.js?v=game2').catch(e=>console.warn('西安灯影暂不可用',e));
+    import('./xian-ui.js?v=lantern1').catch(e=>console.warn('西安灯影暂不可用',e));
     reset.textContent='回到护城河';
     const source=document.createElement('a');
     source.href=info.source;source.target='_blank';source.rel='noopener noreferrer';
@@ -196,7 +196,6 @@
       });
     }
     addEventListener('lvyou:wish-open',clearWalk);
-    addEventListener('lvyou:xian-card-open',clearWalk);
     for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>{
       // Touch starts on the canvas, then the stage explicitly takes capture.
       // The canvas's bubbled loss is unrelated to losing capture on the stage.

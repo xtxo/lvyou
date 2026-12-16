@@ -197,110 +197,51 @@ body[data-era=xian] #stops button[aria-pressed=true]:active {background:#ffe1af}
   100% {scale:1}
 }
 
-/* A two-tone engraved xiangjian: a lacquer sleeve, antique paper, and one red seal. */
+
+/* The same silk lantern becomes a nearby, clickable reward. No modal or backdrop. */
+.xi-courier,#xian-blessing {
+  position:absolute;z-index:5;left:50%;top:44%;transform:translate(-50%,-50%);
+}
+.xi-courier:not(.is-landed) {pointer-events:none}
+#xian-claim {
+  border:0;background:none;color:#fff1d2;display:grid;justify-items:center;gap:6px;
+  padding:6px;min-width:112px;min-height:44px;border-radius:12px;
+  font:700 .81rem/1.1 var(--xi-song);letter-spacing:.10em;touch-action:manipulation;
+}
+#xian-claim svg {
+  width:clamp(58px,15vw,82px);height:auto;
+  filter:drop-shadow(0 0 12px #ff9b428e) drop-shadow(0 3px 24px #ffc14e57);
+}
+#xian-claim span {
+  visibility:hidden;background:#2b1b24ed;border:1px solid #f4ca8588;border-radius:999px;
+  padding:7px 10px;white-space:nowrap;box-shadow:0 5px 15px #0c091553;
+}
+.is-landed #xian-claim span {visibility:visible}
+#xian-claim:active svg {scale:.93}
 #xian-blessing {
-  position:fixed;inset:0;margin:auto;
-  width:min(395px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));
-  max-width:none;max-height:calc(100vh - 20px);
-  max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  border:1px solid #cf9b63;border-radius:15px;background:#492823;color:#ffedcc;padding:0;
-  box-shadow:0 16px 65px #1608079f,0 0 38px #ffc07b3b;
-  overflow:auto;overscroll-behavior:contain;
+  display:flex;align-items:center;gap:9px;padding:0 3px 0 12px;
+  min-height:46px;width:max-content;max-width:calc(100vw - 44px);
+  background:linear-gradient(104deg,#ffedcd,#f3d5a5);color:#6a2a22;
+  border:1px solid #bd8756;border-radius:7px;box-shadow:0 5px 26px #1d0a16ab;
 }
-#xian-blessing:not([open]) {display:none}
-#xian-blessing::backdrop {
-  background:radial-gradient(ellipse at center,#11132136 12%,#07132462 100%);
+#xian-blessing i {
+  background:#963827;color:#ffdfaa;border:1px solid #ad664f;
+  box-shadow:inset 0 0 0 1px #f9c88c6f;border-radius:2px;width:20px;height:20px;
+  display:grid;place-items:center;transform:rotate(-7deg);font:700 12px var(--xi-song);
 }
-.xi-slip {
-  position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
-  padding:13px 17px 15px;border-radius:inherit;isolation:isolate;
-  background:radial-gradient(ellipse at 52% 20%,#6d352e 10%,#502320 61%,#371e20 100%);
+#xian-blessing strong {font:700 .98rem/1.22 var(--xi-song);letter-spacing:.065em}
+#xian-blessing button {
+  background:none;border:0;color:inherit;font:1.19rem/1 system-ui;
+  min-width:44px;min-height:44px;padding:0;border-radius:5px;touch-action:manipulation;
 }
-.xi-slip:before {
-  content:"";position:absolute;inset:5px;border:1px solid #efb97960;border-radius:10px;
-  pointer-events:none;
+#xian-blessing button:hover {background:#692c2014}
+#xian-blessing[hidden],.xi-courier[hidden] {display:none}
+@media (max-height:520px) { .xi-courier,#xian-blessing {top:47%} #xian-claim svg {width:51px} }
+@media (prefers-reduced-motion:no-preference) {
+  .is-landed #xian-claim svg {animation:xi-float 2.8s ease-in-out 2}
+  .is-landed #xian-claim span {animation:xi-hint .28s ease-out both}
+  #xian-blessing:not([hidden]) {animation:xi-blessing-open .29s cubic-bezier(.18,.78,.27,1) both}
 }
-.xi-slip-head {
-  display:flex;align-items:center;justify-content:space-between;gap:6px;
-  padding-left:6px;
-}
-.xi-slip-head span {font:600 .91rem/1.2 var(--xi-song);letter-spacing:.16em}
-.xi-slip-head b {font-weight:500;color:#e4ab70;padding-inline:2px}
-.xi-slip-close,.xi-forward {
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  min-height:44px;min-width:44px;border-radius:8px;color:#ffebc4;touch-action:manipulation;
-}
-.xi-slip-close {width:44px;flex:none;background:#29181d55;border:1px solid #edbb8052}
-.xi-slip-close svg,.xi-forward svg {
-  width:18px;height:18px;flex:none;fill:none;stroke:currentColor;
-  stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;
-}
-.xi-slip-paper {
-  display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;
-  position:relative;overflow:hidden;isolation:isolate;text-align:center;
-  padding:16px 12px 13px;color:#723020;
-  background:repeating-linear-gradient(12deg,#82521c04 0 1px,transparent 1px 3px),
-    radial-gradient(ellipse at 48% 35%,#fff0cf 15%,#f2dab0 70%,#dbac77);
-  border:1px solid #b7854f;border-radius:4px;
-  box-shadow:0 6px 14px #210e10a3,inset 0 0 26px #9b5d333d;
-}
-.xi-slip-paper:before {
-  content:"";position:absolute;pointer-events:none;inset:6px;
-  border:1px solid #b4753c80;outline:1px solid #ffedcbae;border-radius:2px;
-}
-.xi-slip-paper:after {
-  content:"";position:absolute;pointer-events:none;bottom:0;inset-inline:0;height:12px;
-  background:repeating-linear-gradient(135deg,#a36c3925 0 1px,#a36c3900 1px 5px);
-  mask-image:linear-gradient(#0000,#000);
-}
-.xi-gate-mark {width:min(156px,55%);height:auto;color:#8a5634}
-#xian-blessing-title {
-  margin:8px 0 3px;
-  font:650 clamp(23px,6.7vw,36px)/1.4 var(--xi-song);letter-spacing:.09em;
-  padding-inline-start:.09em;
-}
-.xi-slip-foot {display:grid;place-items:center;width:52%;margin:6px auto 4px}
-.xi-slip-foot:before {
-  content:"";position:absolute;width:min(54%,170px);height:1px;background:#a26a3a61;
-}
-.xi-seal {z-index:1;width:28px;height:28px;transform:rotate(-7deg);box-shadow:1px 2px 3px #4a251235}
-.xi-forward {
-  justify-self:center;padding:0 16px;background:#e6ba7d;color:#392119;
-  border:1px solid #ffd49b;font-weight:730;letter-spacing:.10em;
-}
-@media(hover:hover) {
-  .xi-forward:hover {background:#f5d29e}
-  .xi-slip-close:hover {background:#784037}
-}
-.xi-forward:active {background:#f5d29e;scale:.97}
-@media(max-height:410px) {
-  .xi-slip {gap:6px;padding:8px 12px 9px}
-  .xi-slip-paper {padding-block:9px 7px}
-  .xi-gate-mark {width:110px}
-  #xian-blessing-title {font-size:clamp(22px,6vw,31px);margin-top:4px}
-  .xi-slip-foot {margin-block:2px}
-  .xi-seal {width:24px;height:24px}
-}
-@media(max-height:280px) {
-  .xi-gate-mark {width:81px}
-  .xi-slip-paper {padding-block:6px}
-  #xian-blessing-title {margin-block:2px}
-}
-@media(prefers-reduced-motion:no-preference) {
-  #xian-blessing[open] {animation:xi-case .48s cubic-bezier(.16,.6,.27,1) both}
-  #xian-blessing[open] .xi-slip-paper {animation:xi-unfold .52s .02s cubic-bezier(.25,.77,.29,1) both}
-  #xian-blessing[open] .xi-seal {animation:xi-stamp .26s .39s cubic-bezier(.14,.78,.32,1.14) both}
-}
-@keyframes xi-case {
-  from {opacity:0;transform:translateY(10px) scale(.97)}
-  to {opacity:1;transform:translateY(0) scale(1)}
-}
-@keyframes xi-unfold {
-  from {clip-path:inset(46% 14% 46% 14% round 3px);filter:brightness(1.12)}
-  to {clip-path:inset(0 round 4px);filter:brightness(1)}
-}
-@keyframes xi-stamp {
-  from {opacity:0;transform:scale(1.58) rotate(-12deg)}
-  58% {opacity:1;transform:scale(.95) rotate(-7deg)}
-  to {opacity:1;transform:scale(1) rotate(-7deg)}
-}
+@keyframes xi-float { 50% {transform:translateY(-5px) rotate(3deg)} }
+@keyframes xi-hint {from {opacity:0;transform:translateY(-3px)}}
+@keyframes xi-blessing-open {from {opacity:0;transform:translate(-50%,-50%) scale(.82,.96)}}

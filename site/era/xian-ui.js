@@ -9,7 +9,7 @@ const dock = document.createElement('div');
 dock.className = 'xi-lights';
 dock.hidden = true;
 dock.innerHTML = `
-<button type="button" id="xian-lantern" aria-label="点灯，点亮城墙上的灯笼" aria-haspopup="dialog" aria-controls="xian-blessing" aria-disabled="false">
+<button type="button" id="xian-lantern" aria-label="点灯，点亮城墙上的灯笼" aria-disabled="false">
   <svg viewBox="0 0 64 80" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="xi-silk" cx="48%" cy="43%" r="58%">
@@ -66,39 +66,26 @@ const live = document.createElement('div');
 live.className = 'xi-visually-hidden'; live.setAttribute('role','status');
 live.setAttribute('aria-atomic','true');
 
-const card = document.createElement('dialog');
-card.id = 'xian-blessing';
-card.setAttribute('aria-labelledby','xian-blessing-title');
-card.innerHTML = `
-  <article class="xi-slip">
-    <div class="xi-slip-head">
-      <span>永宁门 <b>·</b> 长安灯笺</span>
-      <button class="xi-slip-close" type="button" aria-label="关闭祝福">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
-      </button>
-    </div>
-    <div class="xi-slip-paper">
-      <svg class="xi-gate-mark" viewBox="0 0 192 92" fill="none" stroke="currentColor" aria-hidden="true">
-        <path opacity=".45" d="M109 31a15 15 0 1 1 25 7M20 69h18m-11 5h9m119-14h18m-12 5h12M58 22h6m-3-3v6m91 4h8m-4-4v8"/>
-        <path stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"
-          d="M96 11v11m-3-5h6M63 39q18-1 33-17 15 16 33 17M61 36q1 6 6 7h58q5-1 6-7m-12 7v12m-46-12v12m7-10v11m10-11v11m12-11v11m10-11v11M47 63q18 0 31-9h36q13 9 31 9M46 60q2 7 7 7h86q5 0 7-7m-89 7v9m78-9v9M36 77h120v8H36zm-12 8h144M90 77v-6h12v6m-32-1v-6m8 6v-6m36 6v-6m8 6v-6"/>
-        <path opacity=".55" d="M40 80v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5m10-5v5"/>
-        <g fill="#ad4e35" stroke="none"><circle cx="60" cy="68" r="1.8"/><circle cx="132" cy="68" r="1.8"/><circle cx="81" cy="43" r="1.7"/><circle cx="111" cy="43" r="1.7"/></g>
-      </svg>
-      <h2 id="xian-blessing-title">愿你岁岁长安</h2>
-      <div class="xi-slip-foot">
-        <svg class="xi-seal" viewBox="0 0 32 32" aria-hidden="true">
-          <path fill="#963827" d="M3 2 29 1l2 2v25l-2 2-26 1-2-2V5z"/>
-          <path fill="none" stroke="#f7dcb3" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"
-            d="m4 5 23-1v23L5 28ZM16 7v3M9 14v-3h14v3m-8-1-3 6 9 4M8 16h16m-4 0q-2 6-10 8"/>
-        </svg>
-      </div>
-    </div>
-    <button class="xi-forward" type="button" autofocus>继续游览 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
-  </article>`;
-const forward = card.querySelector('.xi-forward');
-main.append(sound,dock,spark,receipt,live);
-body.append(card);
+// One lantern becomes the reward target. It is only interactive after landing.
+const courier = document.createElement('div');
+courier.className = 'xi-courier';
+courier.hidden = true;
+const claim = document.createElement('button');
+claim.type = 'button';
+claim.id = 'xian-claim';
+claim.setAttribute('aria-label','点飞来的灯笼，收下祝福');
+claim.setAttribute('aria-controls','xian-blessing');
+claim.setAttribute('aria-disabled','true');
+const silk = lamp.querySelector('svg').outerHTML.replaceAll('xi-silk','xi-flying-silk').replaceAll('xi-brass','xi-flying-brass');
+claim.innerHTML = silk + '<span>点灯笼看祝福</span>';
+courier.append(claim);
+
+const blessing = document.createElement('div');
+blessing.id = 'xian-blessing';
+blessing.hidden = true;
+blessing.innerHTML = '<i aria-hidden="true">安</i><strong>愿你岁岁长安</strong><button type="button" aria-label="收起祝福">×</button>';
+const dismiss = blessing.querySelector('button');
+main.append(sound,dock,spark,receipt,courier,blessing,live);
 
 // Give the primer a user gesture (including on iOS); the active bus can then
 // deliver delayed musical accents and footsteps without asking to play again.
@@ -183,6 +170,7 @@ const patterns = {
   climb:[[352,.21,.115,0],[453,.19,.15,.066],[613,.13,.21,.137]],
   rampart:[[428,.19,.19,0],[573,.17,.27,.07],[854,.12,.26,.173]],
   light:[[312,.26,.11,0,204],[547,.28,.85,.048],[819,.19,.47,.049],[1227,.075,.26,.05],[548.7,.12,1.22,.052]],
+  arriveLamp:[[672,.11,.22,0],[894,.072,.29,.074]],
   seal:[[177,.21,.12,0,111],[452,.12,.3,.014],[675,.11,.38,.059]],
   close:[[351,.13,.085,0,318]],
 };
@@ -233,55 +221,81 @@ function arrival(kind,surface) {
     clearTimeout(receiptTimer);
     receiptTimer = setTimeout(clearReceipt,1380);
   }
-  live.textContent = label;
+  // Don't interrupt the announcement for the available reward.
+  if (phase==='idle') live.textContent = label;
 }
 window.addEventListener('lvyou:xian-journey',e => {
   const {kind,surface} = e.detail || {};
-  if (document.hidden || !body.classList.contains('ready') || card.hasAttribute('open')) return;
+  if (document.hidden || !body.classList.contains('ready')) return;
   if (kind==='step'||kind==='select') play(kind,surface);
   else arrival(kind,surface);
 });
 
-let near = false, selected = false, lit = false, cardTimer, lightTimer, sparkTimer;
-let restoreFocus;
+let near=false, selected=false, phase='idle', launchTimer, sparkTimer, flight;
+let returnFocus;
 const blocked = () => document.hidden || Boolean($('dialog[open], #lv-flight:not([hidden])'));
-function showCard() {
-  if (!lit || dock.hidden || blocked()) return;
-  clearReceipt();
-  window.dispatchEvent(new Event('lvyou:xian-card-open'));
-  try { card.showModal(); } catch { card.setAttribute('open',''); }
-  forward.focus({preventScroll:true});
-  play('seal',undefined,reduce.matches ? 0 : .325);
-}
-function closeCard(restore = true) {
-  clearTimeout(cardTimer);
-  if (!card.hasAttribute('open')) return;
-  if (typeof card.close==='function') card.close();
-  else card.removeAttribute('open');
-  if (restore && restoreFocus?.isConnected && restoreFocus.getClientRects().length) {
-    restoreFocus.focus({preventScroll:true});
-  }
-}
-function finishCard() { closeCard(); play('close'); }
-card.addEventListener('cancel',e => { e.preventDefault(); finishCard(); });
-card.querySelector('.xi-slip-close').addEventListener('click',finishCard);
-forward.addEventListener('click',finishCard);
-card.addEventListener('click',e => { if (e.target===card) finishCard(); });
-card.addEventListener('keydown',e => {
-  if (e.key==='Escape') {
-    e.stopPropagation(); e.preventDefault(); finishCard();
-  }
-});
-function clearLight() {
-  clearTimeout(lightTimer);
+function clearLight(restore=false) {
+  const focused = courier.contains(document.activeElement) || blessing.contains(document.activeElement);
+  clearTimeout(launchTimer);
   clearTimeout(sparkTimer);
-  spark.hidden = true;
-  lit = false;
+  flight?.cancel(); flight=undefined;
+  spark.hidden = courier.hidden = blessing.hidden = true;
+  courier.classList.remove('is-landed');
+  claim.tabIndex = -1;
+  claim.setAttribute('aria-disabled','true');
+  phase = 'idle';
   dock.classList.remove('is-lit');
   lamp.setAttribute('aria-disabled','false');
   caption.textContent = '点灯';
+  if (restore && focused && !dock.hidden && returnFocus) lamp.focus({preventScroll:true});
 }
-function resetLight(restore) { closeCard(restore); clearLight(); clearReceipt(); }
+function resetLight(restore) { clearLight(restore); clearReceipt(); }
+function land() {
+  if (phase!=='flying' || dock.hidden || document.hidden) return;
+  flight?.cancel(); flight=undefined;
+  phase = 'landed';
+  courier.classList.add('is-landed');
+  claim.tabIndex = 0;
+  claim.setAttribute('aria-disabled','false');
+  live.textContent = '灯笼飞到了，点灯笼看祝福';
+  if (!blocked()) play('arriveLamp');
+}
+function sendLantern() {
+  if (phase!=='lifting' || dock.hidden || document.hidden) return;
+  phase = 'flying';
+  courier.hidden = false;
+  if (reduce.matches || !courier.animate) { land(); return; }
+  // Rise and arc across the view before growing into a nearby lantern.
+  flight = courier.animate([
+    {offset:0,opacity:0,transform:'translate(calc(-50% + min(24vw, 188px)), calc(-50% + min(16vh, 92px))) scale(.12) rotate(13deg)'},
+    {offset:.23,opacity:.9,transform:'translate(calc(-50% + min(17vw, 135px)), calc(-50% - min(11vh, 64px))) scale(.24) rotate(-14deg)'},
+    {offset:.53,opacity:1,transform:'translate(calc(-50% - min(9vw, 78px)), calc(-50% - min(15vh, 106px))) scale(.54) rotate(-10deg)'},
+    {offset:.85,opacity:1,transform:'translate(calc(-50% - 8px), calc(-50% - 12px)) scale(1.06) rotate(5deg)'},
+    {offset:1,opacity:1,transform:'translate(-50%,-50%) scale(1) rotate(0deg)'}
+  ],{duration:1440,easing:'cubic-bezier(.39,.1,.23,1)',fill:'both'});
+  flight.finished.then(land,()=>{});
+}
+claim.addEventListener('click',e=>{
+  if (!e.isTrusted || phase!=='landed' || blocked()) return;
+  phase='read';
+  const fromKeyboard=e.detail===0;
+  courier.hidden=true;
+  blessing.hidden=false;
+  if (fromKeyboard) dismiss.focus({preventScroll:true});
+  live.textContent='愿你岁岁长安';
+  play('seal');
+});
+dismiss.addEventListener('click',()=>{ clearLight(true); live.textContent=''; play('close'); });
+window.addEventListener('keydown',e=>{
+  if (e.key!=='Escape' || blocked() || (phase!=='landed' && phase!=='read')) return;
+  clearLight(true);
+  live.textContent='';
+});
+reduce.addEventListener('change',()=>{
+  if (!reduce.matches) return;
+  if (phase==='lifting') { clearTimeout(launchTimer); sendLantern(); }
+  else if (phase==='flying') land();
+});
 function refresh() {
   const ready = body.classList.contains('ready');
   const hidden = !ready || !(near||selected) || body.classList.contains('lv-xian-climb');
@@ -302,23 +316,19 @@ function glintAt(e) {
   sparkTimer = setTimeout(() => spark.hidden = true,610);
 }
 function light(e) {
-  if (blocked() || dock.hidden || lit) return;
-  // The ring and the reflected light acknowledge the tap without waiting
-  // for the card. Keep the city visible for a beat before the paper opens.
-  lit = true;
-  restoreFocus = document.activeElement===lamp ? lamp : document.activeElement;
+  if (blocked() || dock.hidden || phase!=='idle') return;
+  phase='lifting';
+  returnFocus = document.activeElement===lamp || e.detail===0;
   dock.classList.add('is-lit');
   lamp.setAttribute('aria-disabled','true');
-  caption.textContent = '长安';
+  caption.textContent = '已亮';
   $('#detail').hidden = true;
   clearReceipt();
   glintAt(e);
-  live.textContent = '灯已亮起';
+  live.textContent = '灯已点亮，正飘向夜空';
   play('light');
   window.dispatchEvent(new CustomEvent('lvyou:xian-light',{detail:{reduced:reduce.matches}}));
-  if (reduce.matches) showCard();
-  else cardTimer = setTimeout(showCard,1040);
-  lightTimer = setTimeout(clearLight,9500);
+  launchTimer = setTimeout(sendLantern,reduce.matches ? 180 : 1050);
 }
 lamp.addEventListener('click',light);
 window.addEventListener('lvyou:xian-tap',light);
