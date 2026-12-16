@@ -65,7 +65,8 @@
 
 # Isolated, opt-in image route; never index A/B links.
 /image-pilot/
-  Cache-Control: no-cache
+  Cache-Control: no-cache, no-transform
+  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' https://lvyouimg.xcx.la; img-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Robots-Tag: noindex, follow
 /image-pilot/*
   X-Robots-Tag: noindex, follow
