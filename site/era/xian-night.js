@@ -230,7 +230,7 @@ export function night(T,scene,rnd){
     const mobile=matchMedia('(pointer: coarse)').matches;
     const rt=new T.WebGLRenderTarget(mobile?352:640,mobile?512:416,{depthBuffer:true});
     un.mirrorMap=u(rt.texture);un.reflectionVP=u(new T.Matrix4());
-    const g=new T.PlaneGeometry(238,28); g.rotateX(-Math.PI/2);g.translate(0,-1.26,20);
+    const g=new T.PlaneGeometry(238,28); g.rotateX(-Math.PI/2);g.translate(0,-1.26,20);g.computeBoundingBox();
     const surface=new T.Mesh(g,material(`
       uniform mat4 reflectionVP;
       varying vec3 pt; varying vec4 reflectedPos;
@@ -261,9 +261,14 @@ export function night(T,scene,rnd){
     `));
     surface.renderOrder=1; scene.add(surface);
     const mirror=new T.PerspectiveCamera(), dir=new T.Vector3(), prev=new T.Matrix4();
+    const frustum=new T.Frustum(),vp=new T.Matrix4();
     let last=-2, lastDelay=-2;
     surface.onBeforeRender=(r,world,camera)=>{
       if(!surface.visible||camera.position.y< -1.25)return;
+      // A wide, thin plane's culling sphere reaches into the barbican even
+      // when all the water is behind us. Avoid a second render on the stairs.
+      vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      if(!frustum.setFromProjectionMatrix(vp).intersectsBox(g.boundingBox))return;
       const t=un.now.value,delay=un.delay.value;
       if(prev.equals(camera.matrixWorld)&&t-last<.33&&Math.abs(delay-lastDelay)<.095)return;
       last=t;lastDelay=delay;prev.copy(camera.matrixWorld);

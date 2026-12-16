@@ -7,7 +7,7 @@
   const stage=$('#stage'),status=$('#loading'),hud=$('#hud'),detail=$('#detail'),action=$('#interact'),stops=$('#stops');
   const stick=$('#stick'),reset=$('#reset'),markers=$('#markers');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'),coarse=matchMedia('(pointer: coarse)');
-  let active=true,data,renderer,raf=0;
+  let active=true,data,renderer,raf=0,journeyVeil=null;
   if(!info){status.hidden=true;$('#scene-fallback').hidden=false;document.body.classList.add('fallback');return}
   document.body.dataset.era=info.id;
   $('#eyebrow').textContent=info.era;$('#title').textContent=info.label;$('#subtitle').textContent=info.note;
@@ -24,8 +24,12 @@
     import('./eiffel-ui.js').catch(e=>console.warn('巴黎标签暂不可用',e));
   }
   if(info.id==='xian'){
-    const link=document.createElement('link');link.rel='stylesheet';link.href='./xian.css?v=1';document.head.append(link);
-    import('./xian-ui.js?v=1').catch(e=>console.warn('西安灯影暂不可用',e));
+    for(const file of ['./xian.css?v=game2','./xian-climb.css?v=1']){
+      const link=document.createElement('link');link.rel='stylesheet';link.href=file;document.head.append(link);
+    }
+    journeyVeil=document.createElement('div');journeyVeil.id='xian-climb-veil';journeyVeil.setAttribute('aria-hidden','true');
+    document.querySelector('main').append(journeyVeil);
+    import('./xian-ui.js?v=game2').catch(e=>console.warn('西安灯影暂不可用',e));
     reset.textContent='回到护城河';
     const source=document.createElement('a');
     source.href=info.source;source.target='_blank';source.rel='noopener noreferrer';
@@ -39,7 +43,7 @@
     stage.replaceChildren();stage.style.backgroundImage='url("'+info.cover+'")';
     stage.setAttribute('role','img');stage.setAttribute('aria-label',info.label+'的三维场景截图');
     status.hidden=true;$('#scene-fallback').hidden=false;document.body.classList.remove('ready');document.body.classList.add('fallback');
-    stick.hidden=true;reset.hidden=true;$('#lift-ui').hidden=true;document.body.classList.remove('lv-lifting');markers.replaceChildren();stops.replaceChildren();
+    stick.hidden=true;reset.hidden=true;$('#lift-ui').hidden=true;document.body.classList.remove('lv-lifting','lv-xian-climb');if(journeyVeil)journeyVeil.style.opacity='0';markers.replaceChildren();stops.replaceChildren();
     $('#help').hidden=true;action.hidden=true;
     const captions=data?.spots||info.fallback.map(([label,description])=>({label,description}));
     for(const [i,s] of captions.entries()){
@@ -70,7 +74,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':info.id==='spring'?'?v=family1':info.id==='xian'?'?v=night1':''))]).then(([T,mod])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':info.id==='spring'?'?v=family1':info.id==='xian'?'?v=game2':''))]).then(([T,mod])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
@@ -104,15 +108,22 @@
     }
     function pose(){return {x,z,y:data.ground(x,z)+1.65,yaw,pitch}}
     function endRide(){
-      lift.hidden=true;document.body.classList.remove('lv-lifting');
+      lift.hidden=true;document.body.classList.remove('lv-lifting','lv-xian-climb');
+      if(journeyVeil)journeyVeil.style.opacity='0';
       if(ride){const before=ride;ride=null;commit(before.s,before.i,before.to);}
     }
     function camera(){
       if(!ride){cameraPose(pose());return;}
-      const t=clamp((elapsed-ride.since)/ride.duration,0,1);
+      const now=ride.wallClock?performance.now()/1000:elapsed;
+      const target=clamp((now-ride.since)/ride.duration,0,1);
+      // Keep several actual stair frames on slower renderers, but never trap
+      // a visitor behind a slow animation. The skip control always works.
+      const t=ride.wallClock&&now-ride.since<3.7?Math.min(target,(ride.progress??0)+.19):target;
+      ride.progress=t;
       liftGauge.value=t;
       if(t>=1||reduce.matches){endRide();cameraPose(pose());return;}
-      const f=data.cameraPath(ride.from,ride.to,t,ride.s);
+      if(journeyVeil)journeyVeil.style.opacity=String(clamp(ride.veil?.(t)||0,0,1));
+      const f=ride.sample(t);
       cameraPose(f&&[f.x,f.y,f.z,f.yaw,f.pitch].every(Number.isFinite)?f:ride.from);
     }
     function clearWalk(){keys.clear();drag=null;stickId=null;joy.x=joy.y=0;stick.firstElementChild.style.transform=''}
@@ -131,8 +142,19 @@
       const tx=(narrow?s.mobileX:undefined)??s.x,tz=(narrow?s.mobileZ:undefined)??s.z;
       const delta=Math.hypot(x-tx,z-tz);
       const from=pose(),to={x:tx,z:tz,y:(s.altitude??data.ground(tx,tz))+1.65,yaw:(narrow?s.mobileHeading:undefined)??s.heading??(delta>.15?Math.atan2(tx-x,tz-z):yaw),pitch:(narrow?s.mobilePitch:undefined)??s.pitch??0};
-      if(!reduce.matches&&typeof data.cameraPath==='function'&&Math.abs(from.y-to.y)>7){
-        clearWalk();detail.hidden=true;ride={from,to,s,i,since:elapsed,duration:4.5};
+      if(info.id==='xian')window.dispatchEvent(new CustomEvent('lvyou:xian-journey',{detail:{kind:'select',index:i}}));
+      const trip=!reduce.matches ? data.transition?.(from,to,s,i) : undefined;
+      if(trip&&typeof trip.sample==='function'&&Number.isFinite(trip.duration)&&trip.duration>0){
+        clearWalk();detail.hidden=true;
+        ride={from,to,s,i,since:performance.now()/1000,wallClock:true,duration:trip.duration,sample:trip.sample,veil:trip.veil};
+        lift.setAttribute('aria-label','登上西安城墙');
+        lift.querySelector('small').textContent='YONGNING GATE';
+        liftGauge.setAttribute('aria-label','登城进度');
+        $('#lift-label').textContent=trip.label||'登上永宁门';liftGauge.value=0;
+        lift.hidden=false;document.body.classList.add('lv-lifting','lv-xian-climb');
+      }else if(!reduce.matches&&typeof data.cameraPath==='function'&&Math.abs(from.y-to.y)>7){
+        clearWalk();detail.hidden=true;
+        ride={from,to,s,i,since:elapsed,duration:4.5,sample:t=>data.cameraPath(from,to,t,s)};
         $('#lift-label').textContent=to.y>from.y?'前往二层观景台':'返回塔下';liftGauge.value=0;
         lift.hidden=false;document.body.classList.add('lv-lifting');
       }else commit(s,i,to);
@@ -174,6 +196,7 @@
       });
     }
     addEventListener('lvyou:wish-open',clearWalk);
+    addEventListener('lvyou:xian-card-open',clearWalk);
     for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>{
       // Touch starts on the canvas, then the stage explicitly takes capture.
       // The canvas's bubbled loss is unrelated to losing capture on the stage.
@@ -193,7 +216,7 @@
     const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
     const has=(...v)=>v.some(k=>keys.has(k))?1:0;
     addEventListener('keydown',e=>{
-      if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('#wish-dialog[open]')||e.target?.closest?.('input,textarea,select'))return;
+      if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('#wish-dialog[open],#xian-blessing[open]')||e.target?.closest?.('input,textarea,select'))return;
       if(ride){if(e.code==='Escape'&&!document.querySelector('#lv-flight'))endRide();if(movement.includes(e.code))e.preventDefault();return;}
       if(movement.includes(e.code)){e.preventDefault();keys.add(e.code)}
       if(e.code==='Escape'&&!document.querySelector('#lv-flight'))detail.hidden=true;
@@ -240,7 +263,7 @@
       if(previous&&t-previous<26&&coarse.matches){raf=requestAnimationFrame(draw);return}
       const dt=previous?Math.min((t-previous)/1000,.07):0;previous=t;elapsed+=dt;
       try{
-        walk(dt);camera();data.pose?.(x,z);data.update?.(elapsed,dt,reduce.matches);r.render(world,cam);labels();
+        walk(dt);camera();if(!ride)data.pose?.(x,z);data.update?.(elapsed,dt,reduce.matches);r.render(world,cam);labels();
         if(info.id==='spring'&&window.lvSpringCapture){
           const cb=window.lvSpringCapture;window.lvSpringCapture=null;
           try{cb(r.domElement,{x,z,yaw,pitch})}catch(e){console.warn('春节截图暂不可用',e)}

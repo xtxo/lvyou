@@ -1,7 +1,7 @@
 // 西安 · 永宁门 | Original nocturne, not a measured survey. Distances are
 // compressed so visitors can walk from the bank through the court to the wall.
 // Background reading: https://qjxq.xa.gov.cn/zjqj/gyqj/tsqj/5df21c5565cbd81235fc1efa.html
-import {night} from './xian-night.js?v=1';
+import {night} from './xian-night.js?v=2';
 
 export function build(T,scene){
   const {sin,cos,PI,abs,hypot,min,max}=Math,TAU=PI*2;
@@ -476,17 +476,107 @@ export function build(T,scene){
     if(z> -6.1&&a<17.46)return true;
     return a>=14.65&&a<=17.48;
   }
-  function pose(x,z){
-    const next=ground(x,z)>=H-.01;
+  const clamp01=v=>min(1,max(0,v));
+  const ease=v=>{const t=clamp01(v);return t*t*(3-2*t)};
+  const heard=new Set();
+  const hit=new T.Vector3();
+  let lastX=start[0],lastZ=start[1],strideX=lastX,strideZ=lastZ,
+      mileage=0,lastStep=-Infinity,region=null,regionX=0,regionZ=0;
+  function notify(kind,detail={}){
+    window.dispatchEvent(new CustomEvent('lvyou:xian-journey',{detail:{kind,...detail}}));
+  }
+  function checkpoint(kind,via){
+    if(heard.has(kind))return;
+    heard.add(kind);
+    notify(kind,{via,surface:kind==='bridge'?'wood':'stone'});
+  }
+  function reanchor(x,z){
+    lastX=strideX=x;lastZ=strideZ=z;mileage=0;region=null;
+  }
+  function arrive(_,index){
+    // A viewpoint selection is not a stride. Reset the travel anchors, not
+    // the audio preference or a checkpoint already earned in this journey.
+    reanchor(NaN,NaN);
+    if(index<0){heard.clear();lastStep=-Infinity;}
+    if(index===1)checkpoint('court','view');
+    if(index===2)checkpoint('rampart','view');
+  }
+  const wood=(x,z)=>abs(x)<2.77&&z>6.05&&z<34.09;
+  function pose(x,z,now=performance.now()){
+    const height=ground(x,z);
+    // Separate threshold to exit so a slow move across the top tread does
+    // not flicker the lamp UI as the player clears the stair.
+    const next=height>=(near?H-.16:H-.01);
     if(next!==near){
       near=next;
       window.dispatchEvent(new CustomEvent('lvyou:xian-near',{detail:{near}}));
     }
+    const delta=hypot(x-lastX,z-lastZ);
+    if(!Number.isFinite(delta)||delta>1.14){reanchor(x,z);return;}
+    lastX=x;lastZ=z;
+    if(delta<.001)return;
+    const onWood=wood(x,z),onStair=ramp(x,z);
+    const here=height>=H-.035?'rampart':onStair&&height>.38?'climb':
+      onWood&&z<31.7&&z>7?'bridge':height<.06&&z< -5.32&&z> -28.8?'court':null;
+    if(region!==here){region=here;regionX=x;regionZ=z;}
+    else if(here&&hypot(x-regionX,z-regionZ)>(here==='climb'?.54:.68))checkpoint(here,'walk');
+
+    // Use both arc length and displacement, so stick wobble against a post or
+    // pacing a tiny loop on one spot cannot keep generating artificial steps.
+    mileage+=delta;
+    const stride=onStair?1.46:onWood?1.53:1.68;
+    if(mileage>=stride&&hypot(x-strideX,z-strideZ)>=stride*.75&&now-lastStep>=241){
+      lastStep=now;strideX=x;strideZ=z;mileage=0;
+      notify('step',{surface:onWood?'wood':'stone',via:'walk',stair:onStair});
+    }
   }
-  function tap(ray){
+  function transition(from,to,_,index){
+    const fromGround=ground(from.x,from.z);
+    if(index!==2||fromGround>=H-.025)return null;
+    const side=from.x< -3?-1:1;
+    const onAxis=abs(from.x)>14.76&&abs(from.x)<17.36&&from.z< -5.14&&from.z> -24;
+    const angle=Math.atan2(sin(from.yaw-PI),cos(from.yaw-PI));
+    const follow=onAxis&&abs(angle)<.72&&abs(from.pitch-.18)<.51;
+    const ix=onAxis?from.x:16.08*side;
+    const iz=onAxis?from.z:-5.17;
+    const firstCut=.075,lastCut=.911;
+    const actionStart=follow?0:firstCut,actionEnd=.895;
+    let called=false;
+    return {
+      duration:1.96,
+      label:'登上永宁门',
+      // Occlude jumps only. Frames seen between the edits traverse the same
+      // staircase used by keyboard and touch, rather than moving through the
+      // walls or flying outside the gate. The closing cut joins the panorama.
+      veil(t){
+        if(!follow&&t<.173)return t<firstCut?ease(t/firstCut):1-ease((t-firstCut)/(.173-firstCut));
+        return t<lastCut?ease((t-.837)/(lastCut-.837)):1-ease((t-lastCut)/(1-lastCut));
+      },
+      sample(t){
+        if(t>=lastCut)return to;
+        if(t<=0||(!follow&&t<firstCut))return from;
+        const travel=ease((t-actionStart)/(actionEnd-actionStart));
+        const x=mix(ix,16.28*side,travel);
+        const z=mix(iz,-25.67,travel);
+        const height=ground(x,z);
+        const turn=ease((travel-.62)/.38),easeIn=ease(travel/.34);
+        const roofward=PI+turn*1.055*side;
+        const yaw=follow?mix(from.yaw,from.yaw-angle+turn*1.055*side,easeIn):roofward;
+        const framing=.176+.077*sin(PI*travel)-.107*turn;
+        const pitch=follow?mix(from.pitch,framing,easeIn):framing;
+        if(!called&&t>=.221&&height>.39){
+          called=true;
+          checkpoint('climb','ride');
+        }
+        return {x,z,y:height+1.65,yaw,pitch};
+      }
+    };
+  }
+  function tap(ray,{x,y}={}){
     if(!near)return;
-    for(const s of targets)if(ray.ray.intersectsSphere(s)){
-      window.dispatchEvent(new CustomEvent('lvyou:xian-tap'));break;
+    for(const s of targets)if(ray.ray.intersectSphere(s,hit)&&ray.ray.origin.distanceToSquared(hit)<14.8**2){
+      const detail=Number.isFinite(x)&&Number.isFinite(y)?{x,y}:{};
+      window.dispatchEvent(new CustomEvent('lvyou:xian-tap',{detail}));break;
     }
   }
   window.addEventListener('lvyou:xian-light',e=>{
@@ -498,6 +588,6 @@ export function build(T,scene){
     un.delay.value=age;
     flying.visible=age>.4&&age<16;
   }
-  return {start,startPitch:pitch,spots,canWalk,ground,pose,tap,update,speed:5.81};
+  return {start,startPitch:pitch,spots,canWalk,ground,pose,arrive,transition,tap,update,speed:5.81};
 }
 
