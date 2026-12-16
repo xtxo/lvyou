@@ -55,7 +55,17 @@
   const probe=enabled?mirror(dayPath,'high').catch(()=>{slow=true;return null}):Promise.resolve(null);
   const eligible=async()=>!!await probe&&navigator.onLine!==false&&
     !document.hidden&&!navigator.connection?.saveData;
-  let day;
+  let coverTurn,day;
+  function afterInitialPaint(){
+    // Coalesce visible cards on fresh connections. A slow first renderer
+    // can briefly monopolize the browser; don't spend image deadlines there.
+    if(!coverTurn)coverTurn=new Promise(resolve=>{
+      const go=()=>{clearTimeout(timeout);resolve()};
+      const timeout=setTimeout(go,160);
+      requestAnimationFrame(()=>requestAnimationFrame(go));
+    });
+    return coverTurn;
+  }
   function dayMap(){
     if(!day)day=probe.then(native=>{
       if(native){native.release();native.image.dataset.transport='cn';return native.image}
@@ -81,11 +91,14 @@
       if(!key||!manifest[key]||el.dataset.homeStarted)return;
       el.dataset.homeStarted='1';
       if(await eligible())try{
+        await afterInitialPaint();
+        if(document.hidden)throw Error('Page hidden');
         const native=await mirror(key,'low');
         for(const att of el.attributes)if(att.name!=='src')native.image.setAttribute(att.name,att.value);
         native.image.dataset.transport='cn';
+        // Keep the object URL usable for native Open/Save Image for this page's
+        // lifetime. Browsers release these ten objects when the document exits.
         el.replaceWith(native.image);
-        native.release();
         return;
       }catch{}
       el.dataset.transport='origin';
