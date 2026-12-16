@@ -148,7 +148,7 @@ header{padding-top:8px}
 .time-heading p:first-child{color:#f6cf90;letter-spacing:.12em;font-weight:700;font-size:.73rem}
 .time-heading h2{color:#fff4df;font:760 clamp(1.6rem,3.4vw,2.55rem)/1.2 'Noto Serif CJK SC','Songti SC','SimSun',serif;margin:.28em 0}
 #time-close{position:absolute;right:12px;top:12px;width:42px;height:42px;border:1px solid #fff7e24f;border-radius:50%;background:#213d4c;font-size:1.3rem}
-.timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.timeline [data-era=xiangshan]{border-color:#efb577;background:#58251a}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.timeline [data-era=xiangshan]{border-color:#efb577;background:#58251a}
 .timeline a{position:relative;display:flex;align-items:end;justify-content:start;isolation:isolate;overflow:hidden;min-height:150px;border:1px solid #ecdfb569;border-radius:13px;background:#324c53;text-align:left}
 .timeline a:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 15%,#071b29df 90%);z-index:-1}
 .timeline img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}

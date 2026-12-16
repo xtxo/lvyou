@@ -14,7 +14,7 @@
 
 只接受精确的 HTTPS 路径 `/api/visits`，不接受查询参数。所有返回都是不可缓存的 JSON，无 cookie，也不设置跨站许可。只读汇总可直接访问；若带 Origin 必须与请求 URL 的来源一致。POST 要求同源 Origin，仅 `https://lvyou.app` 与 `https://www.lvyou.app`；有 Fetch Metadata 时要求 same-origin。两个来源共用同一数据库，但浏览器本机存储互不共享。
 
-- **GET** → 200，`{version:1,totals:{base:0,nanning:0,yuanmingyuan:0,tianmen:0,song:0,spring:0,garden:0,future:0,xiangshan:0,eiffel:0}}`。这里的零仅表示空库契约，不是线上读数。
+- **GET** → 200，`{version:1,totals:{base:0,nanning:0,yuanmingyuan:0,tianmen:0,song:0,spring:0,garden:0,future:0,xiangshan:0,eiffel:0,xian:0}}`。这里的零仅表示空库契约，不是线上读数。
 - **POST** → 200，首发、重复提交、超时后重试均为 `{version:1,scene:'spring',ordinal:1,total:1}`。ordinal 为这张票首次获发的号，total 是查询时该站已签发总数，后者会增长。只在请求体提交 `{scene,visitId}` 两个字段，内容类型 application/json（UTF-8），上限 256 字节。visitId 为本站容器按来源、按场景独立生成并持久化的 `crypto.randomUUID()`（v4）。它是私密重试凭据，不应置入链接、分享内容、日志或第三方服务。客户端不跟踪或无法可靠保存凭据时禁止申请。
 - **错误** → `{error:'code'}`。400 invalid_json / invalid_fields / invalid_scene / invalid_visit_id；403 forbidden / opted_out；404 not_found；405 method_not_allowed；413 too_large；415 json_required；429 rate_limited；503 unavailable。429/503 附 `Retry-After` 秒数。重试只用同一凭据，避免刷新领新号；其他错误不应自动重试。GPC 或 DNT 为 1 时只读不写。本机关闭编号由宿主阻止上报。
 - 没有公开的按人查询、写总数、重置、删号、管理或第三方收集接口。Origin 限制和限流是防误用措施，不证明真人、实际时长或外站访问；不得把数字当作精确 UV、付费结算或投票依据。

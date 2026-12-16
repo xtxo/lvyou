@@ -2,7 +2,7 @@
 const ORIGINS = new Set(['https://lvyou.app', 'https://www.lvyou.app']);
 const SCENES = Object.freeze([
   'base', 'nanning', 'yuanmingyuan', 'tianmen', 'song',
-  'spring', 'garden', 'future', 'xiangshan', 'eiffel'
+  'spring', 'garden', 'future', 'xiangshan', 'eiffel', 'xian'
 ]);
 const UUID4 = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i;
 const MAX_BYTES = 256;
@@ -10,7 +10,7 @@ const NEW_PER_SCENE_PER_HOUR = 60;
 const encoder = new TextEncoder();
 
 // All values are bound. The single interpolated fragment is a fixed list of
-// placeholders. Ten indexed seeks, not a full-table COUNT or GROUP BY.
+// placeholders. One indexed seek per scene, not a full-table COUNT or GROUP BY.
 const TOTALS = `WITH allowed(scene) AS (VALUES ${SCENES.map(() => '(?)').join(',')})
   SELECT a.scene, COALESCE((SELECT MAX(ordinal) FROM lv_visit_stamps
     WHERE scene = a.scene), 0) AS total FROM allowed AS a`;

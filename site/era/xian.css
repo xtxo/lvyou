@@ -1,0 +1,172 @@
+/* Yongning Gate night walk. Generic selectors stay local to the Xi’an scene. */
+body[data-era=xian] {
+  --glass:#101c2ce6;
+  --accent:#ffd38e;
+  --line:#dec6a450;
+  --xi-paper:#ffefd8;
+  --xi-song:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+  background:#111c2e;
+}
+body[data-era=xian] #stage {background-color:#0b1826}
+body[data-era=xian] .shade {
+  background:linear-gradient(#071326a8,transparent 27%,transparent 75%,#070e1ccb),
+    radial-gradient(ellipse at 0 10%,#07101f62,transparent 42%);
+}
+body[data-era=xian] main>header {
+  padding-left:max(var(--pad),env(safe-area-inset-left));
+  padding-right:max(var(--pad),env(safe-area-inset-right));
+}
+body[data-era=xian] #tag {
+  left:max(var(--pad),env(safe-area-inset-left));
+  max-width:min(490px,calc(100vw - 145px));
+  color:var(--xi-paper);
+  text-shadow:0 2px 8px #060c18d9,0 0 22px #060f20c9;
+}
+body[data-era=xian] #eyebrow {letter-spacing:.18em;font-weight:600}
+body[data-era=xian] #eyebrow:before {
+  content:"";display:inline-block;width:19px;height:1px;
+  margin:0 8px .31em 0;background:currentColor;
+}
+body[data-era=xian] #title {
+  font:600 clamp(1.94rem,3.8vw,3.8rem)/1.19 var(--xi-song);
+  letter-spacing:.08em;margin:.05em 0 .14em;
+}
+body[data-era=xian] #subtitle {line-height:1.58;max-width:20.2em;text-wrap:pretty}
+body[data-era=xian] #tag [data-lv-number] {font-size:.76rem;margin-top:5px}
+body[data-era=xian] #stops button {color:var(--xi-paper);min-height:44px}
+body[data-era=xian] #stops button[aria-pressed=true] {background:var(--accent);color:#342315}
+body[data-era=xian] .scene-pin {background:#101c2bbf;color:var(--xi-paper)}
+body[data-era=xian] #stick {left:max(var(--pad),env(safe-area-inset-left))}
+body[data-era=xian] #stick i {background:#ffdaa9cc}
+body[data-era=xian] #detail {border-radius:12px;gap:8px;padding:9px 6px 8px 15px}
+body[data-era=xian] #detail strong {font:650 1.1rem/1.3 var(--xi-song);letter-spacing:.1em}
+body[data-era=xian] #dismiss {height:44px;width:44px}
+.xian-source {
+  display:inline-flex;align-items:center;min-height:27px;color:var(--accent);
+  font-size:.76rem;text-decoration:underline;text-decoration-color:#ecc0806e;text-underline-offset:3px;
+}
+body[data-era=xian] #scene-fallback .xian-source {min-height:35px}
+body[data-era=xian].fallback #detail .xian-source {display:none}
+
+/* Keep the center clear for the gate; only the lamp and sound buttons intercept input. */
+.xi-lights {
+  position:absolute;z-index:4;right:max(var(--pad),env(safe-area-inset-right));
+  top:calc(75px + env(safe-area-inset-top));bottom:calc(154px + env(safe-area-inset-bottom));
+  width:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;pointer-events:none;
+}
+body[data-era=xian]:not(.ready) .xi-lights {display:none}
+.xi-lights button {
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:auto;touch-action:manipulation;
+  color:var(--xi-paper);padding:0;background:none;
+}
+#xian-lantern {position:relative;border-radius:20px;width:64px;flex-direction:column}
+#xian-lantern:before {
+  content:"";position:absolute;width:110px;height:110px;top:36%;left:50%;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(#ffb55ec9,#ff89384f 35%,#ff6b1800 69%);opacity:.58;
+}
+#xian-lantern svg {
+  display:block;width:60px;transform-origin:50% 0;
+  filter:drop-shadow(0 3px 7px #190a00a6);
+}
+#xian-lantern span {
+  display:block;position:relative;padding:4px 8px 4px 10px;
+  background:#2c190fdb;color:#ffdfad;border:1px solid #e3b2709c;
+  font:600 .86rem/1.2 var(--xi-song);letter-spacing:.2em;
+  border-radius:5px;box-shadow:0 3px 11px #1114213d;
+}
+#xian-lantern:hover span,#xian-lantern:focus-visible span,
+.xi-lights.is-lit #xian-lantern span {background:#6b2b1d;color:#fff2ce}
+.xi-lights.is-lit #xian-lantern {cursor:default}
+.xi-lights.is-lit #xian-lantern:before {opacity:1}
+.xi-lights.is-lit #xian-lantern svg {filter:brightness(1.26) drop-shadow(0 0 7px #ff8e4866)}
+#xian-audio {border:1px solid var(--line);border-radius:50%;width:44px;height:44px;flex:none;background:var(--glass)}
+#xian-audio svg {width:21px;height:21px}
+#xian-audio[aria-pressed=false] .xi-on,#xian-audio[aria-pressed=true] .xi-off {display:none}
+#xian-audio[aria-pressed=true] {border-color:#ffda90a1;color:var(--accent)}
+.xi-blessing {
+  display:flex;align-items:center;gap:10px;position:absolute;opacity:0;
+  color:#ffe2ab;font:600 clamp(19px,2.1vw,30px)/1.45 var(--xi-song);letter-spacing:.22em;
+}
+.xi-blessing.is-lit {position:static;opacity:1}
+.xi-blessing svg {width:1.08em;height:1.08em;transform:rotate(-6deg)}
+body[data-era=xian] #tag:has(.xi-blessing.is-lit) #subtitle {display:none}
+
+@media(max-width:560px) {
+  body[data-era=xian] {--pad:13px}
+  body[data-era=xian] main>header {gap:5px;padding-top:calc(12px + env(safe-area-inset-top))}
+  body[data-era=xian] nav {gap:4px}
+  body[data-era=xian] main>header :is(nav a,nav button) {font-size:.76rem;padding:0 9px;min-height:44px}
+  body[data-era=xian] .brand {gap:6px;font-size:.85rem;white-space:nowrap}
+  body[data-era=xian] .brand small {font-size:9px}
+  body[data-era=xian] #title {font-size:clamp(1.68rem,7vw,2.2rem)}
+  body[data-era=xian] #tag {top:calc(67px + env(safe-area-inset-top));max-width:18rem}
+  body[data-era=xian] #tag #eyebrow {font-size:.68rem}
+  body[data-era=xian] #stops {width:min(100%,370px);gap:5px;flex-wrap:nowrap}
+  body[data-era=xian] #stops button {flex:1 1 auto;padding-inline:5px;white-space:nowrap}
+  body[data-era=xian] #help {gap:6px;font-size:.68rem}
+  body[data-era=xian] #detail {padding:7px 2px 5px 11px;gap:3px}
+  body[data-era=xian] #detail p {font-size:.75rem}
+  body[data-era=xian] #detail strong {font-size:.94rem}
+  body[data-era=xian] #detail #dismiss {align-self:start}
+  .xi-lights {right:10px;width:56px;bottom:calc(173px + env(safe-area-inset-bottom))}
+  #xian-lantern {width:56px}
+  #xian-lantern svg {width:49px}
+}
+@media(max-width:560px) and (min-height:605px) {
+  /* Float above the eaves rather than cover the lit tower in portrait. */
+  .xi-lights {top:calc(max(157px,18vh) + env(safe-area-inset-top));bottom:auto}
+}
+@media(min-width:561px) and (min-height:521px) {
+  .xi-lights {top:calc(84px + env(safe-area-inset-top));bottom:auto}
+}
+@media(max-width:360px) {
+  body[data-era=xian] .brand img {width:25px;height:25px}
+  body[data-era=xian] [data-random] span {display:none}
+  body[data-era=xian] main>header :is(nav a,nav button) {padding:0 7px}
+  body[data-era=xian] #reset {font-size:.68rem}
+}
+@media(pointer:coarse) and (max-width:755px) {
+  body[data-era=xian].ready #detail {justify-self:end;width:calc(100% - 88px)}
+}
+@media(max-height:520px) {
+  body[data-era=xian] #tag {top:calc(61px + env(safe-area-inset-top))}
+  body[data-era=xian] #subtitle {display:none}
+  body[data-era=xian] #title {font-size:1.55rem}
+  body[data-era=xian] main>header {padding-top:calc(9px + env(safe-area-inset-top))}
+  body[data-era=xian] #hud {bottom:calc(6px + env(safe-area-inset-bottom));gap:4px}
+  body[data-era=xian] #help span {display:none}
+  body[data-era=xian] #stick {bottom:calc(58px + env(safe-area-inset-bottom))}
+  body[data-era=xian] #detail {padding-block:5px}
+  body[data-era=xian] #detail p {margin:0;font-size:.75rem}
+  .xi-lights {top:calc(60px + env(safe-area-inset-top));bottom:calc(96px + env(safe-area-inset-bottom));gap:5px}
+  #xian-lantern svg {width:40px}
+  #xian-lantern span {font-size:.75rem}
+  .xi-blessing {font-size:1.05rem}
+}
+@media(max-height:520px) and (max-width:560px) {
+  body[data-era=xian] #tag {max-width:calc(100vw - 94px)}
+  body[data-era=xian] #stick {bottom:calc(95px + env(safe-area-inset-bottom))}
+}
+@media(max-height:520px) and (orientation:portrait) {
+  .xi-lights {top:calc(98px + env(safe-area-inset-top));bottom:auto}
+}
+@media(max-height:520px) and (orientation:landscape) {
+  body[data-era=xian].ready #detail {width:min(500px,calc(100vw - 220px));justify-self:center}
+  body[data-era=xian].fallback #tag {max-width:42vw}
+  body[data-era=xian] #scene-fallback {top:42%;left:auto;right:max(var(--pad),env(safe-area-inset-right));transform:translateY(-65%);max-width:45vw;font-size:.76rem}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #xian-lantern svg {animation:xi-sway 2.4s ease-in-out 2}
+  #xian-lantern .xi-glint {animation:xi-flash 2s ease-in-out 2}
+  .xi-blessing.is-lit span {animation:xi-brush 1.24s .85s both}
+  .xi-blessing.is-lit svg {animation:xi-seal .52s 2.04s both}
+  .xi-lights.is-lit #xian-lantern:before {animation:xi-halo 1.5s ease-out}
+}
+@keyframes xi-sway {0%,100%{transform:rotate(0)}25%{transform:rotate(5deg)}75%{transform:rotate(-5deg)}}
+@keyframes xi-flash {0%,60%,100%{opacity:1}26%{opacity:.07}}
+@keyframes xi-brush {from{clip-path:inset(0 100% 0 0);opacity:0}to{clip-path:inset(0);opacity:1}}
+@keyframes xi-seal {from{opacity:0;transform:scale(1.4) rotate(-10deg)}to{opacity:1;transform:rotate(-6deg)}}
+@keyframes xi-halo {0%{opacity:.8}45%{transform:translate(-50%,-50%) scale(1.6);opacity:1}}

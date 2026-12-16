@@ -3,7 +3,7 @@
   const $=s=>document.querySelector(s);
   const query=new URLSearchParams(location.search);
   const entries=window.lvTime?.sites||[];
-  const info=entries.find(s=>s.id===query.get('site'))||entries[0];
+  const info=entries.find(s=>s.id===query.get('site'))||entries.find(s=>s.id==='xiangshan')||entries[0];
   const stage=$('#stage'),status=$('#loading'),hud=$('#hud'),detail=$('#detail'),action=$('#interact'),stops=$('#stops');
   const stick=$('#stick'),reset=$('#reset'),markers=$('#markers');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'),coarse=matchMedia('(pointer: coarse)');
@@ -23,6 +23,16 @@
     const link=document.createElement('link');link.rel='stylesheet';link.href='./eiffel.css';document.head.append(link);
     import('./eiffel-ui.js').catch(e=>console.warn('巴黎标签暂不可用',e));
   }
+  if(info.id==='xian'){
+    const link=document.createElement('link');link.rel='stylesheet';link.href='./xian.css?v=1';document.head.append(link);
+    import('./xian-ui.js?v=1').catch(e=>console.warn('西安灯影暂不可用',e));
+    reset.textContent='回到护城河';
+    const source=document.createElement('a');
+    source.href=info.source;source.target='_blank';source.rel='noopener noreferrer';
+    source.textContent='西安城墙资料 ↗';source.className='xian-source';
+    $('#scene-fallback').append(source.cloneNode(true));
+    $('#detail-copy').parentElement.append(source);
+  }
   function fallback(){
     if(!active)return;
     active=false;clearTimeout(timer);cancelAnimationFrame(raf);renderer?.dispose();
@@ -36,6 +46,10 @@
       const b=document.createElement('button');b.type='button';b.textContent=s.label;b.onclick=()=>{
         if(info.id==='eiffel'){
           const shot=new URL('../assets/'+(['era-eiffel.webp','eiffel-base.webp','eiffel-deck.webp'][i]||'era-eiffel.webp'),location.href);
+          stage.style.backgroundImage='url("'+shot.href+'")';
+        }
+        if(info.id==='xian'){
+          const shot=new URL('../assets/'+(['era-xian.webp','xian-court.webp','xian-rampart.webp'][i]||'era-xian.webp'),location.href);
           stage.style.backgroundImage='url("'+shot.href+'")';
         }
         explain(s,i,false);
@@ -56,7 +70,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':info.id==='spring'?'?v=family1':''))]).then(([T,mod])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=ritual1':info.id==='eiffel'?'?v=eiffel1':info.id==='spring'?'?v=family1':info.id==='xian'?'?v=night1':''))]).then(([T,mod])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
@@ -78,8 +92,8 @@
     function resize(){
       hx=Math.max(1,stage.clientWidth);yz=Math.max(1,stage.clientHeight);
       cam.aspect=hx/yz;cam.fov=cam.aspect<.9?(info.id==='spring'?73:68):57;cam.updateProjectionMatrix();
-      const limit=info.id==='spring'?(coarse.matches?620000:1350000):1850000;
-      r.setPixelRatio(Math.min(devicePixelRatio,info.id==='spring'?1.35:1.55,Math.sqrt(limit/(hx*yz))));
+      const limit=info.id==='spring'?(coarse.matches?620000:1350000):info.id==='xian'?(coarse.matches?700000:1450000):1850000;
+      r.setPixelRatio(Math.min(devicePixelRatio,(info.id==='spring'||info.id==='xian')?1.35:1.55,Math.sqrt(limit/(hx*yz))));
       r.setSize(hx,yz,false);
     }
     function cameraPose(f){
@@ -109,10 +123,11 @@
       menu.forEach((b,j)=>b.setAttribute('aria-pressed',i===j?'true':'false'));
       if(info.id==='eiffel')window.dispatchEvent(new CustomEvent('lvyou:eiffel-stop',{detail:{index:i}}));
       if(info.id==='spring')document.dispatchEvent(new CustomEvent('lvyou:spring-stop',{detail:i}));
+      if(info.id==='xian')window.dispatchEvent(new CustomEvent('lvyou:xian-stop',{detail:{index:i}}));
     }
     function select(s,i){
       if(ride)return;
-      const narrow=info.id==='spring'&&hx/yz<.7;
+      const narrow=(info.id==='spring'||info.id==='xian')&&hx/yz<.7;
       const tx=(narrow?s.mobileX:undefined)??s.x,tz=(narrow?s.mobileZ:undefined)??s.z;
       const delta=Math.hypot(x-tx,z-tz);
       const from=pose(),to={x:tx,z:tz,y:(s.altitude??data.ground(tx,tz))+1.65,yaw:(narrow?s.mobileHeading:undefined)??s.heading??(delta>.15?Math.atan2(tx-x,tz-z):yaw),pitch:(narrow?s.mobilePitch:undefined)??s.pitch??0};
@@ -133,6 +148,7 @@
       ride=null;endRide();data.arrive?.(null,-1);
       if(info.id==='eiffel')window.dispatchEvent(new CustomEvent('lvyou:eiffel-stop',{detail:{index:-1}}));
       if(info.id==='spring')document.dispatchEvent(new CustomEvent('lvyou:spring-stop',{detail:-1}));
+      if(info.id==='xian')window.dispatchEvent(new CustomEvent('lvyou:xian-stop',{detail:{index:-1}}));
       [x,z,yaw]=data.start;pitch=data.startPitch??0;current=-1;detail.hidden=true;clearWalk();
       menu.forEach(b=>b.setAttribute('aria-pressed','false'));
     };

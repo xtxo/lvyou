@@ -1,7 +1,7 @@
 /* LVYOU first-party passport. Numbers are issued by the server; the personal diary stays in this browser. */
 (() => {
   'use strict';
-  const labels=Object.freeze({base:'潮汐驿港',nanning:'网上南宁 · 基地入口',yuanmingyuan:'圆明园 · 基地入口',tianmen:'云上天门',song:'清明上河图',spring:'2000 年春节',garden:'大观园',future:'云海天港',xiangshan:'香山许愿树',eiffel:'埃菲尔铁塔'});
+  const labels=Object.freeze({base:'潮汐驿港',nanning:'网上南宁 · 基地入口',yuanmingyuan:'圆明园 · 基地入口',tianmen:'云上天门',song:'清明上河图',spring:'2000 年春节',garden:'大观园',future:'云海天港',xiangshan:'香山许愿树',eiffel:'埃菲尔铁塔',xian:'西安 · 永宁门'});
   const landmarkLabels=Object.freeze({post:'往返邮局',tide:'收潮亭',echo:'回声塔'});
   const origins=new Set(['https://lvyou.app','https://www.lvyou.app']);
   const stateKey='lvyou.passport.v1';
@@ -215,7 +215,7 @@
   window.lvPassport=Object.freeze({arrive,focus,discover,open,totals,labels,landmarkLabels,state:()=>structuredClone(sync())});
   // Non-base internal scene entries are recorded only after meaningful content is available.
   const epoch=new URL(location.href).searchParams.get('site');
-  const era=['spring','xiangshan','eiffel','garden','future'];
+  const era=['spring','xiangshan','eiffel','xian','garden','future'];
   const scene=/^\/song(?:\/|$)/.test(location.pathname)?'song':(/^\/era(?:\/|$)/.test(location.pathname)&&era.includes(epoch)?epoch:null);
   if(scene){
     const ready=()=>{

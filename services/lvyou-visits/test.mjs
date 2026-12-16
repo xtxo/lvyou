@@ -14,7 +14,7 @@ const mf = new Miniflare({
   cf: false, host: '127.0.0.1', port: 0, compatibilityDate: '2026-07-01',
   d1Databases: ['DB'], modules: [{type: 'ESModule', path: fileURLToPath(new URL('./worker.mjs', import.meta.url))}]
 });
-const scenes = ['base', 'nanning', 'yuanmingyuan', 'tianmen', 'song', 'spring', 'garden', 'future', 'xiangshan', 'eiffel'];
+const scenes = ['base', 'nanning', 'yuanmingyuan', 'tianmen', 'song', 'spring', 'garden', 'future', 'xiangshan', 'eiffel', 'xian'];
 const origin = 'https://lvyou.app', www = 'https://www.lvyou.app';
 const url = origin + '/api/visits';
 const ip = '192.0.2.41';
@@ -208,6 +208,13 @@ try {
       await checkResult(app.fetch(missingEdge, {DB:db}), 503, 'unavailable');
     } finally { console.error = savedLog; }
     assert.deepEqual(logs, Array(2).fill('{"event":"visit_service_unavailable"}'));
+  });
+  await check('Xi’an numbering is independent from existing destinations', async () => {
+    const prior=await list(), next=prior.xian+1;
+    const visit=fresh('xian');
+    assert.deepEqual(await receive(visit),stub('xian',next));
+    assert.deepEqual(await receive(visit),stub('xian',next));
+    assert.deepEqual(await list(),{...prior,xian:next});
   });
   console.log('PASS:', tests, 'groups, ephemeral D1 only');
 } finally {
