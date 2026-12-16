@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "db516afd083b3d07b91316e8ac1aaa6f35e8b106",
-  "pagesDeployment": "2f91077d-37de-4f44-8a50-b5f0de13baf3",
-  "verification": "Initial mapping for a legacy direct-upload deployment. The deployed Pages files were compared with the runtime commit; the prior deploy did not include commit metadata."
+  "runtimeCommit": "6c1e9e8d899f2da8c00be500bddc70b534893295",
+  "pagesDeployment": "656a59cf-2c97-425c-b4b0-d39d022f8243",
+  "verification": "Cloudflare commit_hash and two public domains verified against the same previewed release."
 }
