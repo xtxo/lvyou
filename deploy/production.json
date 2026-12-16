@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "80a666890f44e605ac7bcd29fc5ec817835382a4",
-  "pagesDeployment": "98606fbd-c080-4b36-9c27-6e8733cfe23d",
-  "verification": "The Pages canonical build matches the frozen and independently verified dawn-first preview. Mainland ECS GET comparison, mobile/desktop first globe frame, isolated image-pilot defaults, and existing Worker routes checked."
+  "runtimeCommit": "f1b0fa187c8e9bc7ea80fb4e4b5203b770dc4425",
+  "pagesDeployment": "ffc18a7c-73df-488d-96bf-deebc97de92e",
+  "verification": "Canonical release matches frozen final homepage preview. Verified existing Worker bindings, two public origins, images-only origin allowlist, native first frame and short-timeout same-origin fallback."
 }
