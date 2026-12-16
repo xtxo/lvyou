@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "2285dd2c3a56b14d021ace0885e4856db9a99601",
-  "pagesDeployment": "b462c7b9-7f37-4bfc-b382-20c68e575673",
-  "verification": "Homepage footer-only contact update. Canonical build matches frozen source; existing images, scene and service routes unchanged."
+  "runtimeCommit": "0f282dc9a5de4aff4cca2303d73ca556f0208b44",
+  "pagesDeployment": "6d55c4e0-3a55-4843-a94c-32e8e633fba9",
+  "verification": "Homepage footer-only update. Keep the publicly approved address as an exact mailto without client-side decoding; Pages source and unchanged service routes verified."
 }
