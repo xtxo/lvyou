@@ -71,7 +71,7 @@ body.fallback header.lv-route nav :is(#passport-button,#lv-dress){display:inline
 }
 @media (max-width:590px) {
   body header.lv-route[data-lv-route]{padding-top:calc(10px + env(safe-area-inset-top));align-items:flex-start}
-  .lv-route[data-lv-route=world] nav{position:relative;flex-wrap:wrap;justify-content:flex-end;max-width:250px}
+  .lv-route[data-lv-route=world] nav{position:relative;flex-shrink:1;flex-wrap:wrap;justify-content:flex-end;max-width:270px}
   .lv-route nav .lv-tools{flex-basis:100%;justify-content:flex-end;order:3}
   .lv-route .lv-tools button:is(#reset,#dock-menu,#map){width:44px;min-width:44px;height:44px}
   .lv-route #lv-dress{padding-right:9px;gap:5px}
@@ -88,7 +88,7 @@ body.fallback header.lv-route nav :is(#passport-button,#lv-dress){display:inline
   body .lv-route nav a:is([data-lv-home],[data-lv-base]) svg{display:none}
   body .lv-route nav a:is([data-lv-home],[data-lv-base]){min-width:54px;padding-inline:8px}
   body header.lv-route[data-lv-route]{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));gap:4px}
-  .lv-route[data-lv-route=world] nav{max-width:210px}
+  .lv-route[data-lv-route=world] nav{max-width:245px}
   .lv-route nav :is(#map,#dock-menu,#reset){backdrop-filter:none;-webkit-backdrop-filter:none}
   body .lv-route [data-lv-brand]{gap:4px;font-size:13px;letter-spacing:.045em}
   body .lv-route [data-lv-brand] img{width:27px;height:27px}
@@ -103,6 +103,12 @@ body.fallback header.lv-route nav :is(#passport-button,#lv-dress){display:inline
   body header.lv-route[data-lv-route] [data-lv-brand] img{width:23px;height:23px}
   body header.lv-route[data-lv-route] [data-lv-brand] small{letter-spacing:.05em}
   #arrival #base-label{font-size:18px}
+}
+@media (max-width:359px) {
+  .lv-route[data-lv-route=world] #lv-dress{gap:4px;padding-right:7px}
+  .lv-route[data-lv-route=world] #lv-dress i{width:30px;height:30px}
+  .lv-route[data-lv-route=world] #passport-button{padding-inline:6px;min-width:44px}
+  .lv-route[data-lv-route=world] #passport-button svg{display:none}
 }
 @media (max-width:339px) {
   body header.lv-route[data-lv-route=song] nav :is([data-lv-passport],#overview,#song-sound){width:37px;min-width:37px}

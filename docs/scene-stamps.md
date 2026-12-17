@@ -16,7 +16,7 @@
 2. 在 `site/scene-spec/registry.json` 增加一条 `kind: "era"` 的同源路由，入口为 `/era/?site=<id>`，`file` 是 `site/era/` 下模块名。在 `assets/time-stops.js` 登记相同 ID、文件、封面和非空图文导览，在 `world/guide.js` 注册地点，在 `site/index.html` 放对应的 `a[data-place]`。新增页或新壳须先更新检查器和验收矩阵，不以改名绕过。
 3. 场景模块导出 `build(T, scene)`，参考 `site/era/garden.js`。提供起点、地面高度、通行与镜头边界、可达交互点。共用 `era/scene-loader.js` 负责 `createTraveler(T,world,{id:info.id})`、`walk` 和 `frame`。基地与清明分别使用 `createFigure(...,'base')` 和 `createFigure(...,'song')`。不得另从 CDN 引入第二份 Three.js 或根据查询参数拼任意脚本路径。
 4. 同步 `assets/travel-passport.js` 的名称和接入白名单、旅行手札站点展示、`services/lvyou-visits/worker.mjs` 的 `SCENES` 及其测试。涉及新增服务端站点的代码**另行审核、部署并验证**，更新静态页不会自动更新 Worker 或数据库。
-5. 三种壳都只加载一次 `/assets/travel-passport.js`。时代站和清明有 `button[data-lv-passport]`；基地有 `button[data-lv-studio]`（装扮）及 `button[data-lv-journal]`（足迹 → 旅行手札）。不要绕过壳直接编辑存储、发访问请求或自行计算旅客号。
+5. 三种壳都只加载一次 `/assets/travel-passport.js`。时代站和清明有 `button[data-lv-passport]`；基地有 `button[data-lv-studio]`（我的形象）及 `button[data-lv-journal]`（足迹 → 旅行手札）。不要绕过壳直接编辑存储、发访问请求或自行计算旅客号。
 
 ## 哪一步算到过
 
@@ -42,7 +42,7 @@ python3 -IB tools/check_scene_contract.py --root ../candidate --stable site/scen
 
 - 检查器离线、仅用 Python 3.10+ 标准库，按三种现有场景壳约定读取 HTML、声明式清单和关键接口。真实候选为通过样例，内存中删改标识、回程、旅人、记录与站点 ID 为拒绝样例。它能阻止常见漏接，不能证明任意脚本是安全的，也不能替代浏览器验收。
 - [只读 CI 模板](scene-contract-ci.yml) **不自动生效**。管理员可在检查器落到受信主分支后启用模板，并将对应检查设为必需。不要给 PR 注入密钥、不要自动部署。核对 v2 正式包时 `tools/check_release.py` 也会先跑门禁。
-- 审过代码后，用隔离预览从**首页真实入口**操作：进入基地 → 捏脸换装并保存 → 去西安、清明各走一段 → 分别点回首页、回基地 → 打开旅行手札，检查去重、收藏以及重载后造型。取消改动应还原，关闭匿名编号后仍可游览。不要向生产写入测试投稿或盖章。
+- 审过代码后，用隔离预览从**首页真实入口**操作：进入基地 → 在「我的形象」换装并保存 → 去西安、清明各走一段 → 分别点回首页、回基地 → 打开旅行手札，检查去重、收藏以及重载后造型。取消改动应还原，关闭匿名编号后仍可游览。不要向生产写入测试投稿或盖章。
 - 桌面键盘、窄屏触控、横屏和无 WebGL 各验一遍，保留实际截图。核对标志和右上两按钮可看、可点、互不遮挡，不与摇杆抢操作；有声场景默认开启、首次手势后才播放，可静音，尊重减少动效。第三方只验本站出口，不能把对方站内访问当成绩。
 - 有一项不符即退回修改。维护者须独立审查功能、素材权利、网络边界、性能和交付差异。投稿、PR、检查通过均不等于自动上线。
 

@@ -221,14 +221,14 @@
     if(harbor.open)harbor.close();
     pending=btn;btn.setAttribute('aria-busy','true');notice.hidden=true;
     try{
-      const open=btn===dress?(await import('../assets/traveler-studio.js?v=voyager1')).openStudio
-        :(await import('../assets/traveler-journal.js?v=voyager1')).openJournal;
+      const open=btn===dress?(await import('../assets/traveler-studio.js?v=atelier2')).openStudio
+        :(await import('../assets/traveler-journal.js?v=pack1')).openJournal;
       if(pending!==btn||document.hidden||$('dialog[open]')||document.documentElement.classList.contains('lv-fly-out'))return;
       scene?.pause();await open();
     }catch{
       if(pending===btn&&!$('dialog[open]')){
         if(btn===book&&window.lvPassport)window.lvPassport.open();
-        else announce('试衣间暂未打开，请稍后再试');
+        else announce('「我的形象」暂时打不开，请稍后再试');
       }
     }finally{
       if(pending===btn){btn.removeAttribute('aria-busy');pending=null;}

@@ -16,7 +16,7 @@ const marks={
   coat:'M8 4Q12 10 16 4L22 8L20 13L17 12V21H7V12L4 13L2 8ZM9 4L12 8L15 4'
 };
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+marks[k]+'"/></svg>';
-const tabs=[['preset','旅人'],['face','捏脸'],['hair','发型'],['coat','穿搭']];
+const tabs=[['preset','旅人'],['face','面部'],['hair','发型'],['coat','穿搭']];
 const groups={
   skin:['肤色',['杏仁','瓷白','麦芽','焦糖','深棕'],tones],
   face:['脸型',['团子','鹅蛋','方圆']],
@@ -146,14 +146,14 @@ export function openStudio(){
   if(active?.open||document.body.classList.contains('lvyou-dialog-open'))return;
   const previous=document.activeElement;
   const dialog=document.createElement('dialog');
-  dialog.id='lv-atelier';dialog.setAttribute('aria-label','我的旅人 · 装扮');
+  dialog.id='lv-atelier';dialog.setAttribute('aria-label','我的形象');
   dialog.style.cssText='border:0;padding:0;margin:auto;max-width:none;max-height:none;width:max-content;height:max-content;overflow:hidden;background:transparent;color:#173f45;border-radius:24px;box-shadow:0 30px 90px #001d2980;';
   const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
   let tab=0,draft=loadLook(),history=[],frameId=0,disposed=false;
   const $=s=>root.querySelector(s);
   root.innerHTML='<link rel="stylesheet" href="'+new URL('./traveler-studio.css?v=voyager1',import.meta.url).href+'">'+
   '<div class="room" style="visibility:hidden"><div class="stage">'+landscape+
-    '<div class="brand"><small>LVYOU.APP</small><strong>我的旅人</strong></div>'+
+    '<div class="brand"><small>LVYOU.APP</small><strong>我的形象</strong></div>'+
     '<div class="plinth"></div><div class="vista"></div>'+
     '<button class="corner" data-act="zoom" aria-label="看脸部">'+icon('plus')+'</button>'+
     '<button class="turn" data-act="turn" aria-label="旋转旅人">'+icon('spin')+'<span>拖动旋转</span></button>'+
@@ -264,7 +264,7 @@ export function openStudio(){
   sheet.onload=()=>{$('.room').style.visibility='';$('.close').focus({preventScroll:true})};
   sheet.onerror=()=>{
     // Remain reachable if this style asset is unavailable on a poor connection.
-    $('.room').innerHTML='<button data-act="exit" style="padding:22px;background:#fffef3;border:none">暂时无法打开装扮，点此返回</button>';
+    $('.room').innerHTML='<button data-act="exit" style="padding:22px;background:#fffef3;border:none">暂时无法打开「我的形象」，点此返回</button>';
     $('.room').style.visibility='';
   };
   draw();
