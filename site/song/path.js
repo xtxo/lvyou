@@ -39,8 +39,8 @@
   stops.forEach((n,i)=>n.addEventListener('click',()=>choose?.(i)));
   const timeout=setTimeout(fallback,14000);
   // The optional audio layer must never be able to hold the scene hostage.
-  const soundModule=import('./sound.js?v=bian1').catch(()=>null);
-  Promise.all([import('./river.js?v=bian1'),import('../assets/traveler-avatar.js?v=step1'),import('../assets/three.module.min.js')]).then(([{makeTown,height},{createStride,createFigure},T])=>{
+  const soundModule=import('./sound.js?v=bian2').catch(()=>null);
+  Promise.all([import('./river.js?v=bian2'),import('../assets/traveler-avatar.js?v=step1'),import('../assets/three.module.min.js')]).then(([{makeTown,height},{createStride,createFigure},T])=>{
     if(!active)return;
     const scene=new T.Scene(),cam=new T.PerspectiveCamera(49,1,.066,202);
     // Save the multisample framebuffer on small-memory/low-core devices. This

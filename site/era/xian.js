@@ -2,7 +2,7 @@
 // compressed so visitors can walk from the bank through the court to the wall.
 // Background reading: https://qjxq.xa.gov.cn/zjqj/gyqj/tsqj/5df21c5565cbd81235fc1efa.html
 import {makeCourier} from './xian-world-lantern.js?v=2';
-import {night} from './xian-night.js?v=4';
+import {night} from './xian-night.js?v=xianwarm2';
 
 export function build(T,scene){
   const {sin,cos,PI,abs,hypot,min,max}=Math,TAU=PI*2;
