@@ -1,6 +1,6 @@
 // Lazy-loaded only when entering the dressing room. Never create another
 // scene renderer at page load. The editor owns a draft until the stamp is pressed.
-import {createFigure,loadLook,saveLook,sanitizeLook,patterns,portrait,faceShapes,tuningDefaults,tones,inks,fabrics,silks} from './traveler-model.js?v=looks4';
+import {createFigure,loadLook,saveLook,sanitizeLook,patterns,portrait,faceShapes,tuningDefaults,tones,inks,fabrics,silks} from './traveler-model.js?v=looks5';
 
 const marks={
   clear:'M6 6l12 12M6 18L18 6',

@@ -132,7 +132,7 @@ function inkFrame(m,a,b,face=false){
 }
 
 // No input text or URL can enter the SVG; shape indexes and bounded numbers only.
-export function portrait(data=loadLook()){
+function portraitSVG(data,bust){
   const p=sanitizeLook(data);
   const skin=tones[p.skin],h=inks[p.ink],c=fabrics[p.coat],s=silks[p.scarf];
   const back=[
@@ -159,16 +159,22 @@ export function portrait(data=loadLook()){
   const browFit=custom?inkFrame(form,40,60,true):'';
   const faceLine=faceShapes[p.face].line;
   const decorated=path=>custom?'<g'+inkFrame(form,16,40)+'>'+path+'</g>':path;
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" style="width:100%;height:100%;stroke:none;display:block;overflow:hidden" stroke-linecap="round">'+
-    '<path fill="'+h+'" d="'+back+'"'+hairFit+'/><path fill="'+c+'" d="M10 108Q12 69 50 69Q88 69 90 108Z"/>'+
+  const shoulders=bust?'<path fill="'+c+'" d="M10 108Q12 69 50 69Q88 69 90 108Z"/>'+
     '<path fill="#694235" d="M22 101L26 77L32 76L30 101ZM68 76L74 77L78 101H70Z"/>'+
-    '<path fill="'+s+'" d="M21 72Q25 67 50 66Q80 64 79 77L50 90Q19 84 21 72"/><circle fill="#ffda7f" cx="50" cy="88" r="4"/>'+
+    '<path fill="'+s+'" d="M21 72Q25 67 50 66Q80 64 79 77L50 90Q19 84 21 72"/><circle fill="#ffda7f" cx="50" cy="88" r="4"/>':'';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" style="width:100%;height:100%;stroke:none;display:block;overflow:hidden" stroke-linecap="round">'+
+    '<path fill="'+h+'" d="'+back+'"'+hairFit+'/>'+shoulders+
     '<g fill="'+skin+'"><ellipse cx="21" cy="52" rx="6" ry="7"'+earFit+'/><ellipse cx="79" cy="52" rx="6" ry="7"'+earFit+'/>'+
     '<path d="'+(custom?inkOutline(faceLine,form):faceLine)+'"/></g>'+
     '<path fill="'+h+'" d="M25 30Q27 14 50 14Q71 12 75 30Z"'+hairFit+'/>'+
     (custom?'<g'+browFit+'>'+faceSVG(p)+'</g>':faceSVG(p))+
     '<path fill="'+h+'" d="'+fringe+'"'+hairFit+'/>'+decorated(hat)+'</svg>';
 }
+
+// The passport and fitting room still use the full bust. The animated globe
+// sprite already draws its own shoulders, scarf, hands and feet.
+export function portrait(data=loadLook()){return portraitSVG(data,true)}
+export function walkerHead(data=loadLook()){return portraitSVG(data,false)}
 
 // The head uses a single two-frame atlas: no frame-time canvas drawing/upload.
 // Bootstrapping and physics tests run without a browser or a GPU as well.

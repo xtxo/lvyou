@@ -2,60 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>场景接入规范 · 网上旅游 LVYOU.APP</title>
-<link rel="icon" href="../assets/mark.svg">
-<style>
-:root{color:#203d40;background:#faf6ed;font:16px/1.75 system-ui,sans-serif;--ink:#164745;--line:#d8d7c6}
-*{box-sizing:border-box}body{margin:0}a{color:#125c59;text-underline-offset:.22em}a:hover{color:#ab481e}
-:focus-visible{outline:3px solid #d37931;outline-offset:4px}
-header,main{width:min(50rem,90%);margin:auto}
-header{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:1.2rem 0;border-bottom:1px solid var(--line)}
-header a,nav{display:flex;align-items:center;gap:.45rem;text-decoration:none;font-size:.92rem;font-weight:650}
-nav{gap:1.25rem}header img{width:2rem;height:2rem}
-h1,h2{font-family:'Songti SC','Noto Serif CJK SC',serif;line-height:1.35;color:var(--ink)}
-h1{font-size:clamp(2rem,6vw,3.2rem);margin:.3rem 0 1rem}h2{margin:0 0 .6rem;font-size:1.36rem}
-p{margin:.6rem 0}main{padding:2.5rem 0}section{padding:1.7rem 0;border-top:1px solid var(--line)}
-.eyebrow{font:650 .75rem/1.4 system-ui;letter-spacing:.12em;color:#8c492d}
-ol{list-style:none;padding:0;margin:1.8rem 0 2.5rem}
-li{display:grid;grid-template-columns:2.3rem 1fr;gap:.25rem .75rem;align-items:start;padding:.85rem 0}
-li::before{content:attr(data-n);font:italic 1.5rem Georgia;color:#ac582b}
-strong{color:var(--ink)}li strong{display:block;margin-bottom:.18rem}
-code{font-size:.92em;overflow-wrap:anywhere}footer{border-top:1px solid var(--line);padding-top:1rem;font-size:.9rem}
-@media(max-width:380px){nav{gap:.7rem}header a{font-size:.83rem}header img{width:1.5rem;height:1.5rem}}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://github.com/xtxo/lvyou/blob/main/docs/scene-stamps.md">
+<meta http-equiv="refresh" content="0;url=https://github.com/xtxo/lvyou/blob/main/docs/scene-stamps.md">
+<title>场景接入规范已移至 GitHub · LVYOU.APP</title>
 </head>
 <body>
-<header>
-<a href="../"><img src="../assets/mark.svg" alt="">网上旅游</a>
-<nav aria-label="返回"><a href="../">回首页</a><a href="../world/">回基地</a></nav>
-</header>
-<main>
-<p class="eyebrow">LVYOU.APP / SCENE CONTRACT 02</p>
-<h1>带着同一个人，去不同的世界。</h1>
-<p>你来创造目的地。网上旅游负责旅人、回程和旅行手札。接入本站的每一座 3D 场景，都要满足以下三条。</p>
-<ol>
-<li data-n="01"><div><strong>左上角，认得出网上旅游。</strong>沿用统一图标和「网上旅游」字标。作者署名和景点名称另放，不覆盖、不替换品牌。</div></li>
-<li data-n="02"><div><strong>右上角，回首页、回基地都能一键点。</strong>两个独立入口始终可见，不藏进菜单，不依赖浏览器后退。已经在基地时，标明「当前在基地」。手机横竖屏和不支持 3D 的设备也能返回。</div></li>
-<li data-n="03"><div><strong>旅人和足迹一起走。</strong>在基地点「我的形象」保存装扮，去每一站都带着同一副模样。接入统一旅人和护照，回基地点「足迹」打开旅行手札，能看到去过的地方和找到的纪念物。换装不会清空记录。</div></li>
-</ol>
-<section>
-<h2>已有网页，还是新建一站？</h2>
-<p><strong>已有独立网站：</strong>走<a href="../submit/">作品投稿</a>，提交公开 HTTPS 链接、简介、16:9 封面及授权、作者署名和适配信息。标明实景、复原或原创想象。审核后以外链打开，不嵌入代码、不带走角色或护照，也不统计对方网站内的行为。</p>
-<p><strong>站内 3D：</strong>先在 <a href="https://github.com/xtxo/lvyou/issues/new/choose">GitHub 提构想</a>。确认一个小写字母开头、只含小写字母、数字和分段短横线的永久 ID，例如 <code>moon-harbor</code>。维护者登记后再提代码，检查通过、人工体验合格才可发布。ID 不改名、不复用。</p>
-<p><a href="./example.scene.json">投稿示例</a> · <a href="./scene.schema.json">投稿格式 v1</a> · <a href="./registry.json">已登记站点</a>。投稿格式与站内接入规范分开版本，提交不等于上线。</p>
-</section>
-<section>
-<h2>什么时候算到过？</h2>
-<p>真正可游览的第一帧，或有完整介绍的替代内容就绪，才记本站足迹。悬停、预载、全景地图、空白或错误页都不算。网上南宁、圆明园只可记录本站入口，不是到过原站。基地里的纸船、海玻璃、小铜铃是纪念物，不单独发号。</p>
-<p>旅行手札在当前浏览器中保存，站数按不同站点去重。换浏览器前，在基地「足迹」里导出备份，再到新浏览器导入，带走形象、足迹和藏品，不带走编号。每站的「第几位」是匿名护照签发顺序，不是实名人数或在线人数。关闭匿名编号、开启 GPC/DNT 或离线时，不伪造号码。清除本机记录不改变公开累计数。无需注册，也不跨站追踪。</p>
-</section>
-<section>
-<h2>走一趟，再交付。</h2>
-<p>从首页进基地，在「我的形象」里换装，去一站，走几步；分别点回首页和回基地，再查旅行手札。提供桌面和手机截图。触屏与键盘都能控制；音效默认开启，等第一次操作后再播放，保留静音。关闭动效或没有 WebGL 时，仍可读介绍、找到回程。</p>
-<p>站内代码使用统一场景壳，不重复调用盖章接口。先运行 <code>python3 -IB tools/check_scene_contract.py --self-test</code>，再按仓库里的<a href="https://github.com/xtxo/lvyou/blob/main/docs/scene-stamps.md">开发与验收细则</a>复核。</p>
-</section>
-<footer><a href="../era/?site=xian">试玩西安永宁门</a>　<a href="https://github.com/xtxo/lvyou/blob/main/docs/game-feedback.md">游戏反馈约定</a></footer>
-</main>
+<p>场景接入规范已移至 GitHub。<a href="https://github.com/xtxo/lvyou/blob/main/docs/scene-stamps.md">查看场景接入规范</a> · <a href="https://github.com/xtxo/lvyou/blob/main/AGENTS.md">给 Agent 的说明</a></p>
 </body>
 </html>

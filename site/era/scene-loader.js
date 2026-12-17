@@ -85,7 +85,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=opening3':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=xianwarm2':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=looks4')]).then(([T,mod,{createTraveler}])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=opening3':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=xianwarm2':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=looks5')]).then(([T,mod,{createTraveler}])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);

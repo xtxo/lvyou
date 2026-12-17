@@ -42,6 +42,15 @@ p,h1,h2,h3{margin:0}
 .mast nav,.mast nav a{display:flex;align-items:center;white-space:nowrap}
 .mast nav{gap:clamp(16px,2.3vw,38px);color:#e8f2ff;font-size:.91rem}
 .mast nav a{min-height:40px;gap:7px}
+.mast .nav-github{justify-content:center;font:600 .97em/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.02em}
+.nav-github svg,.join-agent svg:first-child{width:19px;height:19px;fill:var(--white);flex:none}
+@media(max-width:540px){
+  .mast .nav-github{width:40px}
+  .mast .nav-github span{display:none}
+  .mast .nav-github svg{width:21px;height:21px}
+}
+@media(max-width:380px){.mast nav[aria-label]{column-gap:6px}.mast .nav-github{width:36px}}
+@media(max-width:319px){.mast nav .nav-github{display:none}}
 .mast small{font:600 .7rem ui-monospace,monospace;color:var(--lime)}
 .nav-enter{padding:0 16px;border:1px solid var(--line);border-radius:99px;background:#07112280}
 .nav-enter .icon{color:var(--lime)}
@@ -228,7 +237,17 @@ footer li a{text-decoration:underline}
 .community h2{font:750 clamp(1.9rem,4.5vw,3.65rem)/1.15 'Noto Serif CJK SC','Songti SC','SimSun',serif;color:#f4efff}
 .community-copy>p:not(.era-kicker){margin-top:13px;line-height:1.7;color:#d4e1ed;text-wrap:pretty;max-width:44em}
 .community-links{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:19px}
-.community-links .primary{font-size:.9rem;min-height:44px;padding:0 14px}
+.community-links a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.9rem;min-height:44px;border-radius:99px}
+.community-links .primary{padding:0 16px}
+.join-agent{padding:0 13px;color:#e5edf8;border:1px solid var(--line)}
+.join-agent .icon{width:14px;height:14px;color:#adc1d8}
+.join-agent:hover,.join-agent:focus-visible{color:var(--lime);border-color:var(--lime)}
+@media(max-width:390px){
+  .community-links{gap:8px}
+  .community-links a{font-size:.82rem;gap:5px;padding-inline:10px}
+  .join-agent svg:first-child{width:16px;height:16px}
+}
+@media(max-width:345px){.community-links a{width:100%}}
 .community-stamp{align-self:center;justify-self:center;aspect-ratio:1;display:grid;align-content:center;justify-items:center;width:min(90%,230px);border-radius:50%;border:1px dashed #dbe89963;color:var(--lime);rotate:-10deg}
 .community-stamp svg{width:46%;height:auto;aspect-ratio:1}.community-stamp b{letter-spacing:.2em;font-size:1em}.community-stamp span{letter-spacing:.13em;font-size:.59em;padding-top:4px}
 @media(max-width:620px){.mast .nav-dest{display:none}.community{grid-template-columns:1fr}.community-stamp{display:none}}

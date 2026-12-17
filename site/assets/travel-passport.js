@@ -136,7 +136,6 @@
     const prefs=node('label','lv-pass-pref');const toggle=node('input');toggle.type='checkbox';
     prefs.append(toggle,node('span',null,'参与匿名旅客编号'));
     const hint=node('p',null,'记录留在这个浏览器。编号从功能上线起按浏览器护照计，同一站重访不重复领取。外站入口只统计 LVYOU.APP 里的到站。');
-    const docs=node('a',null,'场景接入规范 ↗');docs.href='/scene-spec/';docs.target='_blank';docs.rel='noopener noreferrer';
     const wipe=node('button','lv-pass-wipe','清除本机记录');wipe.type='button';
     const confirmText=node('p','lv-pass-confirm','只清除这个浏览器里的印章和编号。公开累计数不变。');
     const cancel=node('button','lv-pass-wipe','取消'),yes=node('button','lv-pass-wipe','确认清除');
@@ -152,7 +151,7 @@
       });
       confirm.hidden=true;wipe.focus();update('clear',null);
     };
-    foot.append(prefs,hint,docs,wipe,confirm);shell.append(h,summary,land,keepsake,rows,foot);dlg.append(shell);
+    foot.append(prefs,hint,wipe,confirm);shell.append(h,summary,land,keepsake,rows,foot);dlg.append(shell);
     document.body.append(dlg);
     ui={dlg,summary,land,rows,toggle,keepsake};
     toggle.onchange=async()=>{

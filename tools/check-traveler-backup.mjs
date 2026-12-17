@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {pack, unpack, mergeTrips, restore} from '../site/assets/traveler-backup.js';
-import {loadLook, patterns, faceShapes, tuningDefaults} from '../site/assets/traveler-model.js?v=looks4';
+import {loadLook, patterns, faceShapes, tuningDefaults} from '../site/assets/traveler-model.js?v=looks5';
 
 const {stations, landmarks} = JSON.parse(await readFile(new URL('../site/scene-spec/registry.json',import.meta.url)));
 const all = ids => Object.fromEntries(ids.map(id => [id, id]));
