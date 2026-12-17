@@ -127,7 +127,7 @@ function makeMixer(ctx){
     walk(onBridge,pace){
       if(ctx.currentTime-last<.141)return;
       last=ctx.currentTime;
-      play(onBridge?wood:stone,.45+.24*unit(pace/4.9),.115*(footSide*=-1),pick(.915,1.067));
+      play(onBridge?wood:stone,.75*(.45+.24*unit(pace/4.9)),.115*(footSide*=-1),pick(.915,1.067));
     },
     riverEvent(isMast,pan,nearness){
       if(nearness>.045)play(isMast?tackle:oar,(isMast?.43:.87)*nearness,pan,pick(.92,1.05));

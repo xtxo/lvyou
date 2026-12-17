@@ -45,10 +45,10 @@
   stops.forEach((n,i)=>n.addEventListener('click',()=>choose?.(i)));
   const timeout=setTimeout(fallback,14000);
   // The optional audio layer must never be able to hold the scene hostage.
-  const soundModule=import('./sound.js?v=mark-audio1').catch(()=>null);
-  const loadPeople=import('./market.js?v=mark-audio1').catch(()=>({marketPeople:[],runMarket:()=>null}));
-  Promise.all([import('./river.js?v=market1'),import('../assets/traveler-avatar.js?v=step1'),import('../assets/three.module.min.js'),
-    import('./lanes.js?v=market1'),import('./navigate.js?v=market1'),import('./encounter.js?v=market1'),loadPeople]
+  const soundModule=import('./sound.js?v=bian-quiet1').catch(()=>null);
+  const loadPeople=import('./market.js?v=bian-quiet1').catch(()=>({marketPeople:[],runMarket:()=>null}));
+  Promise.all([import('./river.js?v=bian-quiet1'),import('../assets/traveler-avatar.js?v=step1'),import('../assets/three.module.min.js'),
+    import('./lanes.js?v=bian-quiet1'),import('./navigate.js?v=bian-quiet1'),import('./encounter.js?v=bian-quiet1'),loadPeople]
   ).then(([{makeTown,height},{createStride,createFigure},T,lanes,nav,ui,people])=>{
     if(!active)return;
     const scene=new T.Scene(),cam=new T.PerspectiveCamera(49,1,.066,202);
