@@ -1,6 +1,6 @@
 // Lazy-loaded only when entering the dressing room. Never create another
 // scene renderer at page load. The editor owns a draft until the stamp is pressed.
-import {createFigure,loadLook,saveLook,patterns,portrait,faceShapes,tones,inks,fabrics,silks} from './traveler-model.js?v=looks3';
+import {createFigure,loadLook,saveLook,sanitizeLook,patterns,portrait,faceShapes,tuningDefaults,tones,inks,fabrics,silks} from './traveler-model.js?v=looks4';
 
 const marks={
   clear:'M6 6l12 12M6 18L18 6',
@@ -29,6 +29,13 @@ const groups={
   scarf:['围巾',['湖绿','枫红','琥珀','米白','梅紫','夜蓝'],silks]
 };
 const slices=[[],['face','skin','eyes','smile'],['hair','ink','hat'],['coat','scarf','hat']];
+const tuning={
+  faceWidth:['脸宽','偏窄','偏宽'],
+  faceLength:['脸长','偏短','偏长'],
+  chinWidth:['下巴宽度','偏尖','偏宽']
+};
+const tuneKeys=Object.keys(tuning);
+const isTuned=draft=>tuneKeys.some(key=>draft[key]!==tuningDefaults[key]);
 const landscape='<svg class="sky" viewBox="0 0 420 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+
   '<defs><linearGradient id="air" x2="0" y2="1"><stop stop-color="#3d919a"/><stop offset=".5" stop-color="#9ed8ce"/><stop offset=".75" stop-color="#f7e0ab"/><stop offset="1" stop-color="#7ab7b1"/></linearGradient>'+
   '<linearGradient id="sea" x2="0" y2="1"><stop stop-color="#67b1ac"/><stop offset="1" stop-color="#1f777e"/></linearGradient></defs>'+
@@ -47,24 +54,32 @@ function gallery(root,getDraft){
   const holder=root.querySelector('.vista'),frame=root.querySelector('.stage');
   const zoomBtn=root.querySelector('[data-act=zoom]'),turn=root.querySelector('[data-act=turn]');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
-  let sized=false,still=false,dirty=true;
-  function request(){dirty=true;if(!closed&&figure&&!still&&!raf)raf=requestAnimationFrame(loop)}
+  let width=0,height=0,needsSize=true,still=false,dirty=true,pending=false,greet=false;
+  function request(){
+    dirty=true;
+    if(!closed&&(figure||still)&&!raf)raf=requestAnimationFrame(loop);
+  }
   function resize(){
-    if(!renderer)return;
-    const w=frame.clientWidth,h=frame.clientHeight;
-    sized=!!w&&!!h;
-    if(sized)renderer.setSize(w,h,false);
-    request();
+    needsSize=true;request();
   }
   function loop(now){
-    raf=0;if(closed||!figure||!sized||document.hidden)return;
+    raf=0;if(closed||document.hidden)return;
+    if(still){if(pending){pending=false;fallback()}return}
+    if(!figure)return;
+    if(needsSize){
+      const w=frame.clientWidth,h=frame.clientHeight;
+      if(w&&h&&(w!==width||h!==height))renderer.setSize(w,h,false);
+      width=w;height=h;needsSize=false;
+    }
+    if(!width||!height)return;
+    if(pending){figure.setLook(getDraft());if(greet)figure.greet();pending=greet=false;}
     const dt=Math.min(.075,(now-last)/1000);
     const snap=motion.matches||drag;
     if(!snap&&!dirty&&dt<.031){raf=requestAnimationFrame(loop);return}
     last=now;
     spin+=(desired-spin)*(snap?1:1-Math.exp(-dt*13));
     zoom+=(target-zoom)*(motion.matches?1:1-Math.exp(-dt*11));
-    const a=frame.clientWidth/frame.clientHeight,view=Math.max(1.25/a,2.38-zoom*1.06);
+    const a=width/height,view=Math.max(1.25/a,2.38-zoom*1.06);
     const h=.775+zoom*.47;
     camera.top=view/2;camera.bottom=-view/2;
     camera.left=-a*view/2;camera.right=a*view/2;camera.updateProjectionMatrix();
@@ -125,11 +140,7 @@ function gallery(root,getDraft){
   }).catch(fallback);
   return {
     update(hello){
-      if(still){fallback();return}
-      if(!figure)return;
-      figure.setLook(getDraft());
-      if(hello)figure.greet();
-      request();
+      pending=true;greet||=hello;request();
     },
     closeUp,
     dispose(){
@@ -149,9 +160,9 @@ export function openStudio(){
   dialog.id='lv-atelier';dialog.setAttribute('aria-label','我的形象');
   dialog.style.cssText='border:0;padding:0;margin:auto;max-width:none;max-height:none;width:max-content;height:max-content;overflow:hidden;background:transparent;color:#173f45;border-radius:24px;box-shadow:0 30px 90px #001d2980;';
   const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
-  let tab=0,draft=loadLook(),history=[],frameId=0,disposed=false;
+  let tab=0,draft=loadLook(),history=[],disposed=false;
   const $=s=>root.querySelector(s);
-  root.innerHTML='<link rel="stylesheet" href="'+new URL('./traveler-studio.css?v=looks3',import.meta.url).href+'">'+
+  root.innerHTML='<link rel="stylesheet" href="'+new URL('./traveler-studio.css?v=looks4',import.meta.url).href+'">'+
   '<div class="room" style="visibility:hidden"><div class="stage">'+landscape+
     '<div class="brand"><small>LVYOU.APP</small><strong>我的形象</strong></div>'+
     '<div class="plinth"></div><div class="vista"></div>'+
@@ -180,13 +191,32 @@ export function openStudio(){
       return '<button '+attr+'>'+label+'</button>';
     }).join('')+'</div></div>';
   };
+  const tuneHTML='<div class="face-tuning" role="group" aria-label="脸型微调">'+
+    '<div class="tune-head"><b>脸型微调</b><button type="button" data-act="reset-face">恢复默认</button></div>'+
+    '<div class="tune-sliders">'+tuneKeys.map(k=>{
+      const label=tuning[k][0];
+      return '<label><span>'+label+'</span><output aria-hidden="true" data-readout="'+k+'"></output>'+
+        '<input type="range" min="0" max="100" step="1" aria-label="'+label+'" data-morph="'+k+'"></label>';
+    }).join('')+'</div></div>';
+  function reflectSlider(input){
+    const key=input.dataset.morph,v=draft[key];
+    if(input.valueAsNumber!==v)input.value=v;
+    if(!Object.hasOwn(tuning,key))return;
+    const delta=v-tuningDefaults[key];
+    root.querySelector('[data-readout="'+key+'"]').value=delta>0?'+'+delta:delta<0?'−'+Math.abs(delta):'0';
+    input.setAttribute('aria-valuetext',delta?tuning[key][delta<0?1:2]+' '+Math.abs(delta):'默认');
+  }
+  function reflectReset(){
+    const reset=$('[data-act=reset-face]');
+    if(reset)reset.disabled=!isTuned(draft);
+  }
   function draw(){
     root.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.tab===tab)));
     if(!tab){
       panel.innerHTML='<div class="templates">'+patterns.map(({name,look},i)=>
         '<button data-key="'+i+'" aria-label="'+name+'"><span>'+portrait(look)+'</span><strong>'+name+'</strong></button>').join('')+'</div>';
     }else{
-      panel.innerHTML=slices[tab].map(group).join('')+(tab===1?'<div class="morph">'+
+      panel.innerHTML=slices[tab].map(k=>group(k)+(k==='face'?tuneHTML:'')).join('')+(tab===1?'<div class="morph">'+
         [['space','眼距'],['size','眼睛大小']].map(([k,label])=>'<label>'+label+'<input aria-label="'+label+'" type="range" min="0" max="100" value="'+draft[k]+'" data-morph="'+k+'"></label>').join('')+'</div>':'');
     }
     reflect();
@@ -203,10 +233,11 @@ export function openStudio(){
       }
     }
     for(const b of root.querySelectorAll('[data-key]')){
-      const {look}=patterns[+b.dataset.key];
+      const look=sanitizeLook(patterns[+b.dataset.key].look);
       b.setAttribute('aria-pressed',String(Object.keys(look).every(k=>look[k]===draft[k])));
     }
-    for(const el of root.querySelectorAll('[data-morph]'))el.value=draft[el.dataset.morph];
+    for(const el of root.querySelectorAll('[data-morph]'))reflectSlider(el);
+    reflectReset();
   }
   function remember(){history.push({...draft});if(history.length>36)history.shift()}
   let adjusting=null;
@@ -216,12 +247,13 @@ export function openStudio(){
     if(!k)return;
     if(adjusting!==k){remember();adjusting=k}
     draft[k]=e.target.valueAsNumber;undo.disabled=false;
-    if(!frameId)frameId=requestAnimationFrame(()=>{frameId=0;stage.update(false)});
+    reflectSlider(e.target);reflectReset();stage.update(false);
   });
   root.addEventListener('change',settle);
+  root.addEventListener('focusout',settle);
+  root.addEventListener('pointercancel',settle);
   function finish(){
     if(disposed)return;disposed=true;
-    cancelAnimationFrame(frameId);
     stage.dispose();active=null;
     dialog.remove();document.body.classList.remove('lvyou-dialog-open');
     if(previous?.isConnected)previous.focus({preventScroll:true});
@@ -245,12 +277,15 @@ export function openStudio(){
     if(act==='undo'){
       if(!history.length)return;
       draft=history.pop();
+    }else if(act==='reset-face'){
+      if(!isTuned(draft))return;
+      remember();Object.assign(draft,tuningDefaults);
     }else if(act==='dice'){
       remember();
       for(const [k,g] of Object.entries(groups))draft[k]=Math.floor(Math.random()*g[1].length);
       draft.space=35+Math.floor(Math.random()*31);draft.size=35+Math.floor(Math.random()*31);
     }else if(key!==undefined){
-      remember();draft={...patterns[+key].look};stage.closeUp(false);
+      remember();draft=sanitizeLook(patterns[+key].look);stage.closeUp(false);
     }else if(pick){
       if(draft[pick]===+value)return;
       remember();draft[pick]=+value;

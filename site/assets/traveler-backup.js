@@ -1,12 +1,16 @@
 // Only local, displayable trip data may cross the file boundary. Never copy
 // the browser's storage wholesale: in particular, no visitor IDs or ordinals.
-import {sanitizeLook, loadLook, restoreLook, portrait} from './traveler-model.js?v=looks3';
+import {sanitizeLook, loadLook, restoreLook, portrait, tuningDefaults} from './traveler-model.js?v=looks4';
 
 const key = 'lvyou.passport.v1';
 const lookKey = 'lvyou.avatar.v1';
 const maxBytes = 32 * 1024;
 const format = 'lvyou.app/traveler';
 const fields = ['format', 'version', 'savedAt', 'avatar', 'visits', 'keepsakes'];
+const axes = Object.keys(tuningDefaults);
+const lookFields = Object.keys(sanitizeLook());
+const legacyFields = lookFields.filter(k => !axes.includes(k));
+const pickFields = (look, keys) => Object.fromEntries(keys.map(k => [k, look[k]]));
 const isPortal = id => id === 'nanning' || id === 'yuanmingyuan';
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const sameLook = (a, b) => Object.keys(a).every(k => a[k] === b[k]);
@@ -36,7 +40,12 @@ export function pack(passport, avatar) {
     const at = data.landmarks[id];
     if (at === true || validDate(at)) keepsakes[id] = at;
   }
-  return {format, version:1, savedAt:new Date().toISOString(), avatar:sanitizeLook(avatar), visits, keepsakes};
+  // Neutral adjustments still export a v1 file readable by older previews.
+  // Non-neutral adjustments need every v2 field, never a lossy downgrade.
+  const look = sanitizeLook(avatar);
+  const tuned = axes.some(k => look[k] !== tuningDefaults[k]);
+  return {format, version:tuned ? 2 : 1, savedAt:new Date().toISOString(),
+    avatar:tuned ? look : pickFields(look, legacyFields), visits, keepsakes};
 }
 
 export async function unpack(file, passport) {
@@ -47,10 +56,12 @@ export async function unpack(file, passport) {
     obj = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
   } catch { throw new BackupError('文件读不出来，请选择原来的 JSON 备份。'); }
   requireValid(isRecord(obj) && obj.format === format);
-  requireValid(obj.version === 1, '这个备份版本暂不支持，请检查网站版本。');
+  requireValid(obj.version === 1 || obj.version === 2, '这个备份版本暂不支持，请检查网站版本。');
   requireValid(exact(obj, fields) && validDate(obj.savedAt));
+  const allowed = obj.version === 1 ? legacyFields : lookFields;
+  requireValid(exact(obj.avatar, allowed));
   const checked = sanitizeLook(obj.avatar);
-  requireValid(exact(obj.avatar, Object.keys(checked)) && sameLook(checked, obj.avatar));
+  requireValid(sameLook(pickFields(checked, allowed), obj.avatar));
   function checkMap(map, labels, legacyMarks) {
     requireValid(isRecord(map) && Object.keys(map).length <= Object.keys(labels).length);
     for (const [id, value] of Object.entries(map)) {
@@ -59,7 +70,7 @@ export async function unpack(file, passport) {
   }
   checkMap(obj.visits, passport.labels, false);
   checkMap(obj.keepsakes, passport.landmarkLabels, true);
-  return obj;
+  return {...obj, avatar:checked};
 }
 
 function oldest(local, incoming) {
@@ -177,8 +188,10 @@ export function installBackup(dialog, tools) {
   dialog.addEventListener('cancel', close);
   save.onclick = () => {
     try {
-      download(pack(window.lvPassport, loadLook()));
-      say('请保存好 JSON 文件，换浏览器后点「导入备份」。');
+      const backup = pack(window.lvPassport, loadLook());
+      download(backup);
+      say(backup.version === 2 ? '备份含脸型微调，请在新版 LVYOU.APP 导入。' :
+        '请保存好 JSON 文件，换浏览器后点「导入备份」。');
     } catch (err) { say(err instanceof BackupError ? err.message : '暂时无法导出，请检查下载权限。', true); }
   };
   pick.onclick = () => {

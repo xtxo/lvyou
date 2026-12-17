@@ -1,5 +1,5 @@
 // LVYOU.APP • 一只会旅行的风筝 · shared model + wardrobe, no network calls.
-// Only bounded palette/shape IDs and two morph values cross the storage boundary.
+// Only bounded palette/shape IDs and numeric sliders cross the storage boundary.
 const {sin,cos,exp,abs,atan,max,min,hypot,PI}=Math;
 const clamp=(v,a,b)=>max(a,min(v,b));
 const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -32,9 +32,14 @@ export const faceShapes=[
   {name:'苹果',width:.353,line:'M19 42Q20 13 50 13Q80 13 81 42Q87 60 68 66Q50 71 32 66Q13 60 19 42Z',
     jaw:[.05,-.006,.122,.209,.291,.351,.366,.355,.345]}
 ];
-const limits={face:faceShapes.length-1,eyes:3,smile:2,skin:4,hair:3,ink:5,hat:3,coat:5,scarf:5,space:100,size:100};
+export const tuningDefaults=Object.freeze({faceWidth:50,faceLength:50,chinWidth:50});
+const tuningKeys=Object.keys(tuningDefaults);
+const limits={face:faceShapes.length-1,eyes:3,smile:2,skin:4,hair:3,ink:5,hat:3,coat:5,scarf:5,
+  space:100,size:100,faceWidth:100,faceLength:100,chinWidth:100};
+const defaults={...patterns[0].look,...tuningDefaults};
+const wardrobeKeys=Object.keys(patterns[0].look);
 export function sanitizeLook(data){
-  const defaults=patterns[0].look, out={};
+  const out={};
   for(const prop in limits){
     const v=data?.[prop];
     out[prop]=Number.isInteger(v)&&v>=0&&v<=limits[prop]?v:defaults[prop];
@@ -93,7 +98,40 @@ function expression(p,closed=false){
 function faceSVG(p){
   return expression(p).map(([d,f,s,w,o])=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" opacity="'+o+'"/>').join('');
 }
-// No input text or URL can enter the SVG; shape indexes only.
+// Shared contour in model units. Pivot at the collar; taper the chin's width
+// before the cheekbones. The crown, hair and ears follow width and height but
+// not the jaw, so they stay put when only the chin changes.
+const contour=p=>({width:(p.faceWidth-50)/50,length:(p.faceLength-50)/50,chin:(p.chinWidth-50)/50});
+const altered=m=>!!(m.width||m.length||m.chin);
+const widen=(m,y,face)=>1+m.width*(.075+.095*smooth((1.441-y)/.32))+
+  (face?.39*m.chin*smooth((1.183-y)/.218):0);
+const lengthen=(m,y)=>y+.102*m.length*smooth((y-.978)/.335);
+
+// The inked portrait follows the same contour as the 3D mannequin. The
+// Paths consist only of the program's own absolute Bézier/line commands.
+const inkY=y=>.945+(72-y)*.0122;
+const inkFit=(m,y)=>72-(lengthen(m,inkY(y))-.945)/.0122;
+const round2=n=>Math.round(n*100)/100;
+function inkOutline(line,m){
+  let x=50,y=42;
+  const point=(a,b)=>[round2(50+(a-50)*widen(m,inkY(b),true)),round2(inkFit(m,b))].join(' ');
+  return line.replace(/([MLCQHVZ])([^MLCQHVZ]*)/g,(_,op,args)=>{
+    if(op==='Z')return 'Z';
+    const n=args.trim().split(/ +/).map(Number);
+    if(op==='H'){x=n[0];return 'L'+point(x,y)}
+    if(op==='V'){y=n[0];return 'L'+point(x,y)}
+    const values=[];
+    for(let i=0;i<n.length;i+=2){x=n[i];y=n[i+1];values.push(point(x,y))}
+    return op+values.join(' ');
+  });
+}
+function inkFrame(m,a,b,face=false){
+  const lo=inkFit(m,a), hi=inkFit(m,b);
+  return ' transform="translate(50 '+round2(lo)+') scale('+round2(widen(m,inkY((a+b)/2),face))+' '+
+    round2((hi-lo)/(b-a))+') translate(-50 -'+a+')"';
+}
+
+// No input text or URL can enter the SVG; shape indexes and bounded numbers only.
 export function portrait(data=loadLook()){
   const p=sanitizeLook(data);
   const skin=tones[p.skin],h=inks[p.ink],c=fabrics[p.coat],s=silks[p.scarf];
@@ -115,13 +153,21 @@ export function portrait(data=loadLook()){
     '<path fill="#683e33" d="M17 23L82 23L86 32Q52 28 14 32Z"/>'+[35,64].map(x=>'<circle cx="'+x+'" cy="24" r="11" fill="#ffbe6b"/><circle cx="'+x+'" cy="24" r="8" fill="#245065"/><path fill="#8ce4df" d="M'+(x-7)+' 24q4-11 13-4l-9 7Z"/>').join(''),
     '<path fill="#e7a052" d="M17 31Q15 8 50 8Q83 8 83 31"/><path fill="'+s+'" d="M19 23L81 23L82 31H18Z"/><path fill="#ffd891" d="M1 32Q36 21 99 32Q97 38 83 37Q51 29 14 37Q0 37 1 32Z"/>'
   ][p.hat];
+  const form=contour(p),custom=altered(form);
+  const hairFit=custom?inkFrame(form,23,64):'';
+  const earFit=custom?inkFrame(form,48,57):'';
+  const browFit=custom?inkFrame(form,40,60,true):'';
+  const faceLine=faceShapes[p.face].line;
+  const decorated=path=>custom?'<g'+inkFrame(form,16,40)+'>'+path+'</g>':path;
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true" style="width:100%;height:100%;stroke:none;display:block;overflow:hidden" stroke-linecap="round">'+
-    '<path fill="'+h+'" d="'+back+'"/><path fill="'+c+'" d="M10 108Q12 69 50 69Q88 69 90 108Z"/>'+
+    '<path fill="'+h+'" d="'+back+'"'+hairFit+'/><path fill="'+c+'" d="M10 108Q12 69 50 69Q88 69 90 108Z"/>'+
     '<path fill="#694235" d="M22 101L26 77L32 76L30 101ZM68 76L74 77L78 101H70Z"/>'+
     '<path fill="'+s+'" d="M21 72Q25 67 50 66Q80 64 79 77L50 90Q19 84 21 72"/><circle fill="#ffda7f" cx="50" cy="88" r="4"/>'+
-    '<g fill="'+skin+'"><ellipse cx="21" cy="52" rx="6" ry="7"/><ellipse cx="79" cy="52" rx="6" ry="7"/>'+
-    '<path d="'+faceShapes[p.face].line+'"/></g>'+
-    '<path fill="'+h+'" d="M25 30Q27 14 50 14Q71 12 75 30Z"/>'+faceSVG(p)+'<path fill="'+h+'" d="'+fringe+'"/>'+hat+'</svg>';
+    '<g fill="'+skin+'"><ellipse cx="21" cy="52" rx="6" ry="7"'+earFit+'/><ellipse cx="79" cy="52" rx="6" ry="7"'+earFit+'/>'+
+    '<path d="'+(custom?inkOutline(faceLine,form):faceLine)+'"/></g>'+
+    '<path fill="'+h+'" d="M25 30Q27 14 50 14Q71 12 75 30Z"'+hairFit+'/>'+
+    (custom?'<g'+browFit+'>'+faceSVG(p)+'</g>':faceSVG(p))+
+    '<path fill="'+h+'" d="'+fringe+'"'+hairFit+'/>'+decorated(hat)+'</svg>';
 }
 
 // The head uses a single two-frame atlas: no frame-time canvas drawing/upload.
@@ -209,13 +255,9 @@ function sculpt(T,person,id,p){
       if(i)strip(base-n,n);
     }
   }
-  function attach(parent,name,x=0,y=0,z=0,face=false){
-    const geo=new T.BufferGeometry();
-    const rgbAttr=new T.Float32BufferAttribute(col,3);
-    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-    geo.setAttribute('color',rgbAttr);geo.setIndex(tri);geo.computeVertexNormals();
-    if(face)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    const normal=geo.attributes.normal;
+  const movable=[];
+  function lightVertices(geo,col,face){
+    const {normal,color:rgbAttr}=geo.attributes;
     for(let i=0;i<normal.count;i++){
       const nx=normal.getX(i),ny=normal.getY(i),nz=normal.getZ(i);
       const key=max(0,.46*nx+.78*ny-.425*nz);
@@ -225,6 +267,30 @@ function sculpt(T,person,id,p){
       rgbAttr.setXYZ(i,col[i*3]*(light+.12*warm)+rim*.085,
         (col[i*3+1]*(light+.015*warm)+rim*.065)*(amber?.94:1),
         (col[i*3+2]*(light-.03*warm)+rim*.044)*(amber?.87:1));
+    }
+    rgbAttr.needsUpdate=true;
+  }
+  function attach(parent,name,x=0,y=0,z=0,face=false){
+    const geo=new T.BufferGeometry();
+    const rgbAttr=new T.Float32BufferAttribute(col,3), xyz=new T.Float32BufferAttribute(pos,3);
+    geo.setAttribute('position',xyz);
+    geo.setAttribute('color',rgbAttr);geo.setIndex(tri);geo.computeVertexNormals();
+    if(face)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    lightVertices(geo,col,face);
+    if(face||name==='Crown'){
+      xyz.setUsage(T.DynamicDrawUsage);
+      rgbAttr.setUsage(T.DynamicDrawUsage);
+      // Reference positions and weights stay fixed from slider to slider.
+      // The same two GPU buffers receive edits; don't allocate geometry,
+      // materials or a new expression atlas for every pointer movement.
+      const base=xyz.array.slice(),weights=new Float32Array(xyz.count*3);
+      for(let i=0;i<xyz.count;i++){
+        const y=base[i*3+1],k=i*3;
+        weights[k]=.075+.095*smooth((1.441-y)/.32);
+        weights[k+1]=.102*smooth((y-.978)/.335);
+        weights[k+2]=face?.39*smooth((1.183-y)/.218):0;
+      }
+      movable.push({geo,base,weights,col,face});
     }
     const mesh=new T.Mesh(geo,face?faceMaterial:colorMaterial);
     mesh.position.set(x,y,z);mesh.name='LVYOU.'+name;parent.add(mesh);
@@ -388,12 +454,30 @@ function sculpt(T,person,id,p){
     for(const y of [-.327,-.304])egg('#e5ad6b',0,y,-.123,.073,.011,.03,0,8,4);
     legs.push(attach(person,'Boot',s*.129,.478,0));
   }
+  function setContour(look){
+    const {width,length,chin}=contour(look);
+    const custom=width||length||chin;
+    for(const {geo,base,weights,col,face} of movable){
+      const attr=geo.attributes.position,a=attr.array;
+      if(!custom)a.set(base);
+      else for(let i=0;i<a.length;i+=3){
+        a[i]=base[i]*(1+width*weights[i]+chin*weights[i+2]);
+        a[i+1]=base[i+1]+length*weights[i+1];
+      }
+      // Z and UV remain fixed; the painted expression follows the skin.
+      attr.needsUpdate=true;
+      geo.computeVertexNormals();
+      lightVertices(geo,col,face);
+      geo.computeBoundingSphere();
+    }
+  }
+  if(altered(contour(p)))setContour(p);
   function destroy(){
     for(const m of [body,face,hairMesh,ribbon,...arms,...legs])m.geometry.dispose();
     colorMaterial.dispose();if(pale){pale.dispose();faceMaterial.dispose()}
     person.clear();
   }
-  return {body,face,hairMesh,arms,legs,ribbon,pale,destroy};
+  return {body,face,hairMesh,arms,legs,ribbon,pale,setContour,destroy};
 }
 
 // Keep the original root/person anchors: collision, camera and gestures use them.
@@ -402,7 +486,7 @@ export function createFigure(T,world,id,{look=loadLook(),preview=false}={}){
   const root=new T.Group(),person=new T.Group();
   root.name='LVYOU.Traveler';person.name='LVYOU.Traveler.Person';
   world.add(root);root.add(person);
-  let kit=sculpt(T,person,id,sanitizeLook(look));
+  let current=sanitizeLook(look),kit=sculpt(T,person,id,current);
   const blob=new T.Mesh(new T.PlaneGeometry(1.19,.95),new T.ShaderMaterial({
     transparent:true,depthWrite:false,
     vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -412,8 +496,14 @@ export function createFigure(T,world,id,{look=loadLook(),preview=false}={}){
   let cycle=0,gait=0,elapsed=0,wave=-1;
   const small=id!=='base'&&id!=='song';
   function setLook(data){
-    kit.destroy();kit=sculpt(T,person,id,sanitizeLook(data));
-    pose(0,0,false);
+    const next=sanitizeLook(data);
+    if(wardrobeKeys.every(k=>current[k]===next[k])){
+      if(tuningKeys.some(k=>current[k]!==next[k]))kit.setContour(next);
+    }else{
+      kit.destroy();kit=sculpt(T,person,id,next);
+      pose(0,0,false);
+    }
+    current=next;
   }
   function refresh(e){setLook(e?.detail||loadLook())}
   function sync(e){if(e.key===key||e.key===null){volatile=null;setLook(loadLook())}}
