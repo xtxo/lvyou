@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#292a24">
 <title>清明上河图 · 汴京画游 | 网上旅游 LVYOU.APP</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="./song.css?v=market1">
+<link rel="stylesheet" href="./song.css?v=mark-audio1">
 <!-- flight:start -->
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
 <link rel="stylesheet" href="../assets/cloud-flight-v4.css?v=glide1">
 <script defer src="../assets/cloud-flight-v4.js?v=glide1"></script>
 <!-- flight:end -->
-<script defer src="./path.js?v=market1"></script>
+<script defer src="./path.js?v=mark-audio1"></script>
 <link rel="stylesheet" href="../assets/travel-passport.css?v=1">
 <script defer src="../assets/travel-passport.js?v=5"></script>
 <!-- Scene assets are fetched only after navigating to Song. -->
@@ -23,7 +23,7 @@
 <link rel="modulepreload" href="./bian.js?v=market1">
 <link rel="modulepreload" href="./river-light.js?v=market1">
 <link rel="modulepreload" href="./life.js?v=market1">
-<link rel="modulepreload" href="./sound.js?v=market1">
+<link rel="modulepreload" href="./sound.js?v=mark-audio1">
 <link rel="modulepreload" href="./lanes.js?v=market1">
 <link rel="modulepreload" href="./navigate.js?v=market1">
 <link rel="modulepreload" href="./encounter.js?v=market1">
@@ -52,11 +52,13 @@
     <i aria-hidden="true"></i><span></span><kbd>E</kbd>
   </button>
   <div id="song-heard" hidden aria-live="off"></div>
+  <span class="song-voice-credit" id="song-voice-corner" hidden aria-label="正在播放 AI 配音">AI 配音</span>
   <dialog id="song-dialogue" aria-labelledby="song-dialogue-name" class="song-window">
     <article class="song-paper">
       <div class="song-character">
         <div class="song-seal" aria-hidden="true">汴</div>
         <div><p id="song-role"></p><h2 id="song-dialogue-name"></h2></div>
+        <span class="song-voice-credit" id="song-voice-dialogue" hidden aria-label="正在播放 AI 配音">AI 配音</span>
         <button id="song-talk-close" type="button" aria-label="结束交谈"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
       <p id="song-line" aria-live="polite" aria-atomic="true"></p>

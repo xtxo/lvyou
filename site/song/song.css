@@ -229,3 +229,22 @@ body:not(.ready) :is(#stick,#overview,#song-sound,#sail,.tip),.ready #loading,.f
   @keyframes song-open{from{transform:translateY(7px);opacity:.72}to{transform:translateY(0);opacity:1}}
   @keyframes song-voice{from{opacity:.55;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
 }
+
+
+/* Spoken synthetic voices only. Opaque surfaces give the unobtrusive
+   indicator a predictable contrast above both sunlit water and night ink. */
+.song-voice-credit{display:inline-flex;align-items:center;min-height:27px;
+  padding:3px 8px;border-radius:4px;border:1px solid #f1d2ab85;
+  color:#fff4d6;background:#26352b;box-shadow:0 2px 8px #111a1760;
+  font:700 14px/1.35 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  letter-spacing:.025em;white-space:nowrap;pointer-events:none;user-select:none}
+.song-voice-credit[hidden]{display:none}
+#song-voice-corner{position:absolute;left:var(--l);bottom:var(--btm);z-index:3}
+#song-voice-dialogue{margin-left:auto;flex:none}
+#song-voice-dialogue:not([hidden])+#song-talk-close{margin-left:0}
+@media(max-width:970px),(pointer:coarse){
+  #song-voice-corner{left:auto;right:var(--r);bottom:auto;top:calc(184px + env(safe-area-inset-top))}
+}
+@media(max-height:480px){
+  #song-voice-corner{top:calc(152px + env(safe-area-inset-top))}
+}

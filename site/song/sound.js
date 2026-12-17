@@ -148,17 +148,21 @@ function makeMixer(ctx){
   };
 }
 
-export function soundscape(scene,cam,button){
+export function soundscape(scene,cam,button,{onVoiceState}={}){
   const Audio=window.AudioContext||window.webkitAudioContext;
   const silent={tick(){},dispose(){}};
   if(!Audio||!button)return silent;
   let ctx,mixer,disposed=false,away=false,armed=false,active=false,cycle=PI/2;
   let events=new WeakMap(),lastZ=0,overview=true;
-  let voiced=null,voiceAmp=null,voicePan=null,pendingVoice=null,voiceToken=0;
+  let voiced=null,voiceAmp=null,voicePan=null,pendingVoice=null,voiceToken=0,disclosed=false;
   const voiceCache=new Map();
   const canSpeak=(pending=false)=>active&&canPlay()&&ctx&&(pending?ctx.state!=='closed':ctx.state==='running');
+  function markVoice(on){
+    if(on===disclosed)return;
+    disclosed=on;onVoiceState?.(on);
+  }
   function stopVoice(){
-    voiceToken++;
+    markVoice(false);voiceToken++;
     pendingVoice?.abort();pendingVoice=null;
     if(voiced){try{voiced.stop()}catch{}voiced=null}
     voiceAmp=voicePan=null;
@@ -191,6 +195,16 @@ export function soundscape(scene,cam,button){
         if(voiceCache.size>=8)voiceCache.delete(voiceCache.keys().next().value);
         voiceCache.set(address.href,buffer);
       }
+      if(!canSpeak(true)||token!==voiceToken)return false;
+      if(!canSpeak()){
+        // An immediately replayed cached line may reach here before the
+        // trusted gesture's resume finishes. Never wait indefinitely on
+        // an unavailable device or start again after mute or navigation.
+        let timer;
+        try{
+          await Promise.race([ctx.resume(),new Promise(resolve=>{timer=setTimeout(resolve,700)})]);
+        }finally{clearTimeout(timer)}
+      }
       if(!canSpeak()||token!==voiceToken)return false;
       pendingVoice=null;
       const src=ctx.createBufferSource(),amp=ctx.createGain();
@@ -205,8 +219,12 @@ export function soundscape(scene,cam,button){
       voiced=src;
       src.onended=()=>{if(voiced===src){voiced=null;stopVoice()}};
       src.start();
+      markVoice(true);
       return true;
-    }catch{return false;}
+    }catch{
+      if(token===voiceToken)stopVoice();
+      return false;
+    }
   }
   const canPlay=()=>!disposed&&!away&&!document.hidden&&isSoundEnabled();
   function sync(){

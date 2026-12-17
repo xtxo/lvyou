@@ -8,7 +8,7 @@ export const marketPeople=[
       {id:'brew',label:'这茶怎么点？',reply:'茶末调匀，注些开水，再打出一层白沫。'},
       {id:'bridge',label:'柳桥怎么走？',reply:'沿河往东，出了市口，柳树下那座便是柳桥。'}
     ],
-    calls:[['buns','新蒸的饼！又热又香！'],['tea','热茶来喽！蒸饼出笼！']]
+    calls:[['tea','热茶来喽！蒸饼出笼！'],['buns','新蒸的饼！又热又香！']]
   },
   {
     id:'boat',name:'周船工',title:'南岸河埠',x:15.65,y:0,z:8.61,range:2.65,
@@ -32,6 +32,9 @@ export const marketPeople=[
 
 const voiceUrl=(id,clip)=>new URL('./voices/'+id+'-'+clip+'.m4a?v=2',import.meta.url).href;
 const names=new Map(marketPeople.map(n=>[n.id,n]));
+// Keep the lossless source samples intact. Level-match at playback only.
+const mimoTea=new URL('./voices/tea-call-tea-mimo.flac?v=1',import.meta.url).href;
+const mimoLevel=.5559;
 
 // Real source positions come from the scenery module, with known fallbacks
 // for 3D preparation/QA. One global voice channel, but characters are spatial.
@@ -39,12 +42,13 @@ const names=new Map(marketPeople.map(n=>[n.id,n]));
 export function runMarket(scene,cam,sound,{onCall}={}){
   if(!sound?.voice)return {tick(){},speak(){},stop(){},dispose(){}};
   const anchors=marketPeople.map(p=>[p,scene.getObjectByName('song-npc-'+p.id)?.position||p]);
-  let state={map:true},timer=0,near=null,voiceOwner=null,nextAt=0,dead=false,call=0,serial=0,poseAt=0;
+  let state={map:true},timer=0,near=null,voiceOwner=null,nextAt=0,dead=false,serial=0,poseAt=0,voiceScale=1;
+  const turns=new Map();
   const safe=s=>!dead&&!s.map&&!s.sailing&&!document.hidden;
   const volume=d=>.57/(1+(d/4.4)**2);
   const clear=()=>{if(timer)clearTimeout(timer);timer=0};
   function stop(){
-    serial++;voiceOwner=null;sound.stopVoice();clear();
+    serial++;voiceOwner=null;voiceScale=1;sound.stopVoice();clear();
   }
   function bounds(p){
     const dx=p.x-state.x,dz=p.z-state.z,d=Math.hypot(dx,dz),q=cam.quaternion;
@@ -69,13 +73,20 @@ export function runMarket(scene,cam,sound,{onCall}={}){
     if(!safe(state)||state.dialogue||!near)return;
     if(!sound.canSpeak()){nextAt=performance.now()+2250;schedule();return}
     const n=near,p=anchors.find(a=>a[0]===n)[1];
-    const [pan,dist]=bounds(p),[clip,text]=n.calls[call++%n.calls.length];
-    const gain=volume(dist);
-    const token=++serial;
-    voiceOwner=n.id;
+    const [pan,dist]=bounds(p),turn=turns.get(n.id)||0,[clip,text]=n.calls[turn%n.calls.length];
+    const oldUrl=voiceUrl(n.id,'call-'+clip),mimo=n.id==='tea'&&clip==='tea';
+    turns.set(n.id,turn+1);
+    const gain=volume(dist),token=++serial;
+    voiceOwner=n.id;voiceScale=mimo?mimoLevel:1;
     nextAt=performance.now()+15300+Math.random()*7000;
-    const started=await sound.voice(voiceUrl(n.id,'call-'+clip),{pan,gain});
-    if(started&&token===serial&&safe(state)&&!state.dialogue)onCall?.(n,text);
+    let started=await sound.voice(mimo?mimoTea:oldUrl,{pan,gain:gain*voiceScale});
+    let duration=mimo?3900:2550;
+    if(!started&&mimo&&token===serial&&safe(state)&&!state.dialogue&&sound.canSpeak()){
+      // Preserve a locally available voice for browsers that cannot decode FLAC.
+      voiceScale=1;duration=2550;
+      started=await sound.voice(oldUrl,{pan,gain});
+    }
+    if(started&&token===serial&&safe(state)&&!state.dialogue)onCall?.(n,text,duration);
     schedule();
   }
   function tick(next){
@@ -89,7 +100,7 @@ export function runMarket(scene,cam,sound,{onCall}={}){
     if(voiceOwner&&performance.now()>=poseAt){
       poseAt=performance.now()+60;
       const [pan,dist]=bounds(anchors.find(a=>a[0].id===voiceOwner)[1]);
-      sound.voicePose(pan,volume(dist));
+      sound.voicePose(pan,volume(dist)*voiceScale);
     }
     const nearest=mostAudible();
     if(nearest!==near){

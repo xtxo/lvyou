@@ -9,6 +9,12 @@
     ['汴京城门','酒旗尽处，城门初开。',-10.51]
   ];
   let current=-1,choose,active=true,sound,market,dismissNew;
+  const voiceCorner=$('#song-voice-corner'),voiceDialogue=$('#song-voice-dialogue');
+  function markVoice(on){
+    const reading=$('#song-dialogue').open;
+    voiceCorner.hidden=!(on&&!reading);
+    voiceDialogue.hidden=!(on&&reading);
+  }
   function caption(id){
     if(id===current)return;
     current=id;
@@ -22,7 +28,7 @@
   }
   function fallback(){
     if(!active)return;
-    clearTimeout(timeout);active=false;market?.dispose();sound?.dispose();dismissNew?.();
+    clearTimeout(timeout);active=false;market?.dispose();sound?.dispose();markVoice(false);dismissNew?.();
     document.body.classList.remove('ready','has-sail','afloat');document.body.classList.add('fallback');
     stage.replaceChildren();stage.setAttribute('role','img');
     const texts=['河埠临水，货从船上卸下，由挑夫送上岸。沿街茶坊酒肆，商旅在此歇脚。','木拱桥高出河面，桥下不立桥墩。漕船进桥洞前，船工要先放下桅杆。','从汴河望向城区，商铺渐密，人马穿过城门，街市从河边延伸到城内。'];
@@ -39,8 +45,8 @@
   stops.forEach((n,i)=>n.addEventListener('click',()=>choose?.(i)));
   const timeout=setTimeout(fallback,14000);
   // The optional audio layer must never be able to hold the scene hostage.
-  const soundModule=import('./sound.js?v=market1').catch(()=>null);
-  const loadPeople=import('./market.js?v=market1').catch(()=>({marketPeople:[],runMarket:()=>null}));
+  const soundModule=import('./sound.js?v=mark-audio1').catch(()=>null);
+  const loadPeople=import('./market.js?v=mark-audio1').catch(()=>({marketPeople:[],runMarket:()=>null}));
   Promise.all([import('./river.js?v=market1'),import('../assets/traveler-avatar.js?v=step1'),import('../assets/three.module.min.js'),
     import('./lanes.js?v=market1'),import('./navigate.js?v=market1'),import('./encounter.js?v=market1'),loadPeople]
   ).then(([{makeTown,height},{createStride,createFigure},T,lanes,nav,ui,people])=>{
@@ -481,11 +487,11 @@
     resize();draw(performance.now());
     soundModule.then(module=>{
       if(!active||!module)return;
-      sound=module.soundscape(scene,cam,$('#song-sound'));
-      market=people.runMarket(scene,cam,sound,{onCall(n,text){
+      sound=module.soundscape(scene,cam,$('#song-sound'),{onVoiceState:markVoice});
+      market=people.runMarket(scene,cam,sound,{onCall(n,text,duration=2550){
         if(!active||map||sailing||showTalk?.active||showChart?.active)return;
         clearCall();callout.textContent=text;callout.hidden=false;
-        heardTimer=setTimeout(clearCall,2550);
+        heardTimer=setTimeout(clearCall,duration);
       }});
       if(sound?.voice)import('../assets/scene-sound.js?v=1').then(({watchSound})=>{
         if(active)stopWatching=watchSound(on=>{$('#song-talk-again').hidden=!on;if(!on)clearCall()});

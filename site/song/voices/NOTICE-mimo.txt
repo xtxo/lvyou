@@ -1,0 +1,5 @@
+LVYOU.APP | 清明上河图 · 河埠茶摊
+片段：热茶来喽！蒸饼出笼！
+原创台词；中文 AI 配音，由 Xiaomi MiMo Studio（MiMo-V2.5-TTS，预设音色 冰糖）合成。
+本站以播放期间的清晰界面文字声明 AI 配音。本音频源自保留的 Studio 下载原文件的 0–3.9 秒片段，单声道 PCM 逐样本无损保留；原件 SHA-256：8ee547e76da98fea3b3b6230c340e2fbdf813ffc5bab7bf63013317c79c1cb2f。
+https://mimo.mi.com/docs/zh-CN/quick-start/usage-guide/audio/speech-synthesis-v2.5
