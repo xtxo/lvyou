@@ -111,10 +111,10 @@
     'world/base-landscape.js?v=trail1','world/base-landmarks.js?v=harbor4',
     'world/base-network.js?v=trail1','world/doorways.js?v=trail1',
     'world/island-play.js?v=step1','world/island.js?v=harbor1','world/scenes.js','world/tianmen.js'];
-  const era=['assets/traveler-avatar.js?v=moonwalk1','era/scene-loader.js?v=moonwalk1','era/era.css?v=sound1'];
+  const era=['assets/traveler-avatar.js?v=moonwalk1','era/scene-loader.js?v=midturn2','era/era.css?v=sound1'];
   const xiangshan=[...era,'era/xiangshan.js?v=opening3','era/xiangshan-wish.js?v=ritual1','era/xiangshan-wish.css?v=ritual1'];
-  const xian=[...era,'era/xian.js?v=moonwalk1','era/xian-ui.js?v=moonwalk1','era/xian-night.js?v=moonwalk1',
-    'era/xian-world-lantern.js?v=2','era/xian-lantern-ribbon.js?v=1','era/xian.css?v=hanging-blessing1','era/xian-climb.css?v=1','era/xian-lookout.js?v=moonwalk1','era/xian-lookout.css?v=moonwalk1'];
+  const xian=[...era,'era/xian.js?v=midturn2','era/xian-ui.js?v=midturn2','era/xian-night.js?v=midturn2',
+    'era/xian-world-lantern.js?v=2','era/xian-lantern-ribbon.js?v=1','era/xian.css?v=hanging-blessing1','era/xian-climb.css?v=1','era/xian-lookout.js?v=midturn2','era/xian-lookout.css?v=midturn2'];
   const net=navigator.connection;
   const save=matchMedia('(prefers-reduced-data: reduce)');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');

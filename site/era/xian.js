@@ -2,8 +2,8 @@
 // compressed so visitors can walk from the bank through the court to the wall.
 // Background reading: https://qjxq.xa.gov.cn/zjqj/gyqj/tsqj/5df21c5565cbd81235fc1efa.html
 import {makeCourier} from './xian-world-lantern.js?v=2';
-import {cityLookout} from './xian-lookout.js?v=moonwalk1';
-import {night} from './xian-night.js?v=moonwalk1';
+import {cityLookout} from './xian-lookout.js?v=midturn2';
+import {night} from './xian-night.js?v=midturn2';
 
 // The gate vaults and the galleries above occupy the same X/Z. Only a
 // staircase or an explicit viewpoint change can switch floors. Camera probes

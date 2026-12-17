@@ -35,12 +35,12 @@
     document.querySelector('meta[name=theme-color]').content='#33494c';
   }
   if(info.id==='xian'){
-    for(const file of ['./xian.css?v=hanging-blessing1','./xian-climb.css?v=1','./xian-lookout.css?v=moonwalk1']){
+    for(const file of ['./xian.css?v=hanging-blessing1','./xian-climb.css?v=1','./xian-lookout.css?v=midturn2']){
       const link=document.createElement('link');link.rel='stylesheet';link.href=file;document.head.append(link);
     }
     journeyVeil=document.createElement('div');journeyVeil.id='xian-climb-veil';journeyVeil.setAttribute('aria-hidden','true');
     document.querySelector('main').append(journeyVeil);
-    import('./xian-ui.js?v=moonwalk1').catch(e=>console.warn('西安灯影暂不可用',e));
+    import('./xian-ui.js?v=midturn2').catch(e=>console.warn('西安灯影暂不可用',e));
     reset.textContent='回到护城河';
     const source=document.createElement('a');
     source.href=info.source;source.target='_blank';source.rel='noopener noreferrer';
@@ -85,7 +85,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=opening3':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=moonwalk1':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=moonwalk1')]).then(([T,mod,{createTraveler}])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=opening3':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=midturn2':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=moonwalk1')]).then(([T,mod,{createTraveler}])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);

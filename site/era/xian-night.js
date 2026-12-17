@@ -458,15 +458,23 @@ export function night(T,scene,rnd){
     const rt=new T.WebGLRenderTarget(mobile?352:640,mobile?512:416,{depthBuffer:true});
     un.mirrorMap=u(rt.texture);un.reflectionVP=u(new T.Matrix4());
     const g=new T.PlaneGeometry(238,28); g.rotateX(-Math.PI/2);g.translate(0,-1.26,20);g.computeBoundingBox();
+    // Continue the moat only when looking out from above. The walkable
+    // scene keeps the original bank, waves, camera and reflection extent.
+    const upperBounds=g.boundingBox.clone(),spread=2.35;
+    upperBounds.min.x*=spread;upperBounds.max.x*=spread;
+    g.computeBoundingSphere();
+    g.boundingSphere.radius=Math.hypot(upperBounds.max.x,14);
     const surface=new T.Mesh(g,material(`
-      uniform mat4 reflectionVP;
+      uniform mat4 reflectionVP; uniform float vista;
       varying vec3 pt; varying vec4 reflectedPos;
       void main(){
-        pt=position; reflectedPos=reflectionVP*vec4(position,1.);
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        pt=position;
+        if(vista>.5)pt.x*=${spread.toFixed(2)};
+        reflectedPos=reflectionVP*vec4(pt,1.);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(pt,1.);
       }
     `,common+`
-      uniform sampler2D mirrorMap;
+      uniform sampler2D mirrorMap; uniform float vista;
       varying vec3 pt; varying vec4 reflectedPos;
       void main(){
         vec2 uv=reflectedPos.xy/reflectedPos.w*.5+.5;
@@ -485,6 +493,7 @@ export function night(T,scene,rnd){
         float gleam=ripples.r*ripples.r;
         col+=vec3(.951,.601,.278)*gleam*(.253+max(0.,m)*.73);
         col+=vec3(.18,.31,.43)*smoothstep(.44,.69,m)*(.53+fres);
+        if(vista>.5)col=mix(col,vec3(.235,.266,.394),smoothstep(116.,260.,abs(p.x)));
         gl_FragColor=vec4(col,1.);
       }
     `));
@@ -497,7 +506,7 @@ export function night(T,scene,rnd){
       // A wide, thin plane's culling sphere reaches into the barbican even
       // when all the water is behind us. Avoid a second render on the stairs.
       vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
-      if(!frustum.setFromProjectionMatrix(vp).intersectsBox(g.boundingBox))return;
+      if(!frustum.setFromProjectionMatrix(vp).intersectsBox(un.vista.value>.5?upperBounds:g.boundingBox))return;
       const t=un.now.value,delay=un.delay.value;
       if(prev.equals(camera.matrixWorld)&&t-last<.33&&Math.abs(delay-lastDelay)<.095)return;
       last=t;lastDelay=delay;prev.copy(camera.matrixWorld);

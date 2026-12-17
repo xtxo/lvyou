@@ -138,6 +138,19 @@ function district(T,scene){
         }
       }
     }
+    // Carry the outer bank under the distant water at the wide orbit ends.
+    // These silhouettes aren't present in the interactive ground scene.
+    for(let i=0;i<9;i++){
+      const x=s*(99+i*20);
+      tile(x,-.035,55,10,20.92,0x394358);
+      box(x,-1.5,34,10,1.465,.118,0x4b4655);
+      tile(x,-.026,35,10,.31,0x594952);
+      for(let j=-1;j<=1;j++){
+        const a=x+j*5.75;
+        box(a,-.035,35.39,.19,.62,.19,0x3e3445);
+        glow(a,.58,35.1,5.1,.53);
+      }
+    }
     // The inner lanes and their trees are behind the rampart, clear of
     // the stairs; do not fill in the real walkable barbican.
     for(let i=0;i<22;i++){
@@ -201,7 +214,7 @@ function district(T,scene){
     box(x,0,z,width,rnd()*11+1,width,0x3c4561);
   }
 
-  const uniforms={light:{value:0}};
+  const uniforms={light:{value:.62}};
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(position,3));
   geometry.setAttribute('tone',new T.Float32BufferAttribute(pigment,4));
@@ -253,34 +266,64 @@ function district(T,scene){
   const sparks=new T.Points(lights,fire);
   sparks.renderOrder=4;
   layers.add(sparks);scene.add(layers);
-  return {layers,brightness:uniforms.light};
+  return layers;
 }
 
-// The first couplet of Li Bai's ancient poem in Quan Tang Shi, vol. 165.
-// https://zh.wikisource.org/wiki/子夜吳歌/秋歌
+// Stay on the south side of Yongning Gate: beyond this arc, the camera
+// would expose the unbuilt outskirts rather than more of the walled city.
+const RAD=Math.PI/180,ARC=58*RAD,TILT_MIN=-20*RAD,TILT_MAX=-6*RAD;
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const mix=(a,b,t)=>a+(b-a)*t;
+const wideView=[32.4,30.8,34,-5.5,13.5,-46];
+const tallView=[14.5,29.7,44,-13.8,12.25,-50];
+
 export function cityLookout(T,scene,un){
-  let active=false,exiting=false,keepsLamps=false,city,started=0,verse=0,pan=0,toPan=0,drag=null,lastRender=0;
-  let trigger,controls,curtain,clearWalk,poem,read,view,back,tip;
+  let active=false,exiting=false,city,started=0,lastRender=0,rise=0,drag=null;
+  let az=0,tilt=0,toAz=0,toTilt=0,profile;
+  let trigger,controls,curtain,clearWalk,surface,left,right,reset,back;
   const original=un.lunarDir.value.clone(),eye=new T.Vector3();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const body=document.body;
-  function paintVerse(value){
-    verse=value;
-    if(verse===3)keepsLamps=true;
-    if(verse===1)keepsLamps=false;
-    poem.hidden=value===0;
-    controls.dataset.verse=value;
-    read.textContent=['念诗点灯','念完，点亮长街','念完，点亮万家','再念一遍'][value];
-    tip.textContent=['左右拖动看城景','读出这一句，再点灯','捣（dǎo）衣，就是用木杵捶打衣料',''][value];
-    tip.hidden=value===3;
-    view.hidden=!value;
-    if(value===0&&!keepsLamps)city.brightness.value=.08;
+  function syncControls(){
+    left.setAttribute('aria-disabled',String(profile.bearing+toAz>=ARC-.001));
+    right.setAttribute('aria-disabled',String(profile.bearing+toAz<=-ARC+.001));
+  }
+  function setAim(a,p){
+    if(!profile)return;
+    toAz=clamp(a,-ARC-profile.bearing,ARC-profile.bearing);
+    toTilt=clamp(p,TILT_MIN-profile.pitch,TILT_MAX-profile.pitch);
+    syncControls();
+  }
+  function lens(aspect){
+    if(profile?.aspect===aspect)return;
+    const narrow=ease((.94-aspect)/.39);
+    const [x,y,z,tx,ty,tz]=wideView.map((v,i)=>mix(v,tallView[i],narrow));
+    const bearing=Math.atan2(x,z+15),radius=Math.hypot(x,z+15);
+    const heading=Math.atan2(x-tx,z-tz),distance=Math.hypot(tx-x,tz-z);
+    const pitch=Math.atan2(ty-y,distance);
+    profile={aspect,narrow,bearing,radius,y,heading,pitch,distance};
+    az=clamp(az,-ARC-bearing,ARC-bearing);
+    tilt=clamp(tilt,TILT_MIN-pitch,TILT_MAX-pitch);
+    setAim(toAz,toTilt);
+  }
+  function releaseDrag(coast=false){
+    if(!drag)return;
+    const d=drag;drag=null;
+    if(surface.hasPointerCapture(d.id))surface.releasePointerCapture(d.id);
+    if(coast&&!reduce.matches&&performance.now()-d.at<85){
+      setAim(toAz+clamp(d.va*70,-.13,.13),toTilt+clamp(d.vp*52,-.036,.036));
+    }
+  }
+  function restoreSky(){
+    city.visible=false;
+    un.vista.value=0;
+    un.lunarDir.value.copy(original);
   }
   function finish(){
     if(!active)return;
-    active=exiting=false;drag=null;
+    active=exiting=false;releaseDrag();
     body.classList.remove('xi-above');
-    un.vista.value=0;un.lunarDir.value.copy(original);
-    city.layers.visible=false;
+    restoreSky();
     controls.hidden=true;
     curtain.style.opacity='0';
     if(body.classList.contains('ready')&&!document.querySelector('dialog[open]'))trigger.focus({preventScroll:true});
@@ -289,106 +332,119 @@ export function cityLookout(T,scene,un){
   function close(){
     if(!active||exiting)return;
     exiting=true;started=performance.now();
-    clearWalk();drag=null;
+    clearWalk();releaseDrag();
   }
   function mount({stops,blocked,stop}){
     clearWalk=stop;
     trigger=document.createElement('button');
     trigger.id='xian-lookout';trigger.type='button';
     trigger.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 16h18M6 16v-5h12v5M2 10q7 1 10-6 3 7 10 6m-15 2H3m14 0h4M12 4V2M4 20h16"/></svg>俯瞰西安';
-    trigger.title='俯瞰西安，念诗点灯';
+    trigger.title='从永宁门看西安夜景';
     stops.append(trigger);
     controls=document.createElement('section');
     controls.className='xi-lookout';
     controls.setAttribute('aria-label','俯瞰西安');
+    controls.setAttribute('aria-describedby','xi-orbit-guide');
     controls.hidden=true;
     controls.innerHTML=`
       <div class="xi-horizon" aria-hidden="true"></div>
       <div class="xi-overline">永宁门 · 长安月夜</div>
-      <div class="xi-aria">
-        <div class="xi-couplet" aria-live="polite" hidden>
-          <small>唐 · 李白《子夜吴歌·秋歌》节选</small>
-          <div><span>长安一片月，</span><span>万户捣衣声。</span></div>
+      <div class="xi-dock">
+        <div class="xi-guide" id="xi-orbit-guide">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12a9 5 0 0 0 17.6 1.5M21 12A9 5 0 0 0 3.4 10.5M3 6.5v4h4m14 7v-4h-4"/></svg>
+          <span class="xi-mouse">左右拖动旋转 <span aria-hidden="true">·</span> 方向键也可以</span>
+          <span class="xi-touch">手指左右滑动旋转</span>
         </div>
-        <div class="xi-guide"></div>
-        <div class="xi-tools">
+        <div class="xi-tools" role="group" aria-label="观景视角">
+          <button type="button" id="xi-turn-left" aria-label="向左旋转" title="向左旋转"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+          <button type="button" id="xi-center" aria-label="还原初始视角" title="还原初始视角"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3M4.5 7v5H9"/><circle cx="12" cy="12" r="1.3"/></svg></button>
+          <button type="button" id="xi-turn-right" aria-label="向右旋转" title="向右旋转"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
           <button type="button" id="xi-walk">回到旅人</button>
-          <button type="button" id="xi-night">只看夜景</button>
-          <button type="button" id="xi-read">念诗点灯</button>
         </div>
       </div>`;
     curtain=document.createElement('div');
     curtain.className='xi-night-cut';
     document.querySelector('main').append(controls,curtain);
-    poem=controls.querySelector('.xi-couplet');tip=controls.querySelector('.xi-guide');
-    read=controls.querySelector('#xi-read');view=controls.querySelector('#xi-night');back=controls.querySelector('#xi-walk');
-    const surface=controls.querySelector('.xi-horizon');
+    surface=controls.querySelector('.xi-horizon');
+    left=controls.querySelector('#xi-turn-left');right=controls.querySelector('#xi-turn-right');
+    reset=controls.querySelector('#xi-center');back=controls.querySelector('#xi-walk');
     const occupied=()=>document.hidden||document.querySelector('dialog[open], #lv-flight:not([hidden])');
+    const canAim=()=>active&&!exiting&&!occupied();
     trigger.addEventListener('click',()=>{
       if(active||blocked()||occupied()||!body.classList.contains('ready'))return;
       city??=district(T,scene);
       clearWalk();
       window.dispatchEvent(new Event('lvyou:xian-abort'));
-      controls.hidden=false;city.layers.visible=true;
-      started=lastRender=performance.now();toPan=pan=0;active=true;keepsLamps=false;
-      paintVerse(0);
+      controls.hidden=false;city.visible=false;
+      started=lastRender=performance.now();rise=0;active=true;profile=null;
+      az=tilt=toAz=toTilt=0;
+      left.setAttribute('aria-disabled','false');right.setAttribute('aria-disabled','false');
       body.classList.add('xi-above');
-      read.focus({preventScroll:true});
+      back.focus({preventScroll:true});
     });
-    read.addEventListener('click',()=>{
-      if(exiting||!active)return;
-      if(keepsLamps)city.brightness.value=.08;
-      paintVerse(verse===3?1:verse+1);
-      window.dispatchEvent(new CustomEvent('lvyou:xian-verse',{detail:{verse}}));
-    });
-    back.addEventListener('click',close);
-    view.addEventListener('click',()=>{paintVerse(0);read.focus({preventScroll:true});});
+    back.addEventListener('click',()=>{if(canAim())close()});
+    left.addEventListener('click',()=>{if(canAim())setAim(toAz+13*RAD,toTilt)});
+    right.addEventListener('click',()=>{if(canAim())setAim(toAz-13*RAD,toTilt)});
+    reset.addEventListener('click',()=>{if(canAim())setAim(0,0)});
     surface.addEventListener('pointerdown',e=>{
-      if(e.button!==0||drag)return;
-      drag={id:e.pointerId,x:e.clientX,pan:toPan};
+      if(!canAim()||e.button!==0||e.isPrimary===false||drag)return;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now(),va:0,vp:0};
       surface.setPointerCapture(e.pointerId);
     });
     surface.addEventListener('pointermove',e=>{
-      if(drag?.id===e.pointerId)toPan=Math.max(-1,Math.min(1,drag.pan+(drag.x-e.clientX)/Math.min(320,innerWidth*.55)));
+      if(!canAim()||drag?.id!==e.pointerId)return;
+      const now=performance.now(),dt=clamp(now-drag.at,8,80);
+      const gain=1.63/clamp(innerWidth*.65,245,500);
+      const a=toAz,p=toTilt;
+      setAim(a+(e.clientX-drag.x)*gain,p+(e.clientY-drag.y)*gain*.47);
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,at:now,va:(toAz-a)/dt,vp:(toTilt-p)/dt};
     });
     for(const event of ['pointercancel','pointerup','lostpointercapture']){
-      surface.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
+      surface.addEventListener(event,e=>{
+        if(drag?.id===e.pointerId)releaseDrag(event==='pointerup'&&canAim());
+      });
     }
     window.addEventListener('keydown',e=>{
-      if(!active||occupied()||e.altKey||e.ctrlKey||e.metaKey)return;
+      if(!canAim()||e.altKey||e.ctrlKey||e.metaKey||e.target?.closest?.('input,textarea,select,[contenteditable]'))return;
       if(e.key==='Escape')close();
-      else if(e.key==='ArrowLeft'||e.key==='ArrowRight')toPan=Math.max(-1,Math.min(1,toPan+(e.key==='ArrowRight'?1:-1)*.2));
+      else if(e.key==='ArrowLeft'||e.key==='ArrowRight')setAim(toAz+(e.key==='ArrowLeft'?1:-1)*8*RAD,toTilt);
+      else if(e.key==='ArrowUp'||e.key==='ArrowDown')setAim(toAz,toTilt+(e.key==='ArrowUp'?1:-1)*3*RAD);
+      else if(e.key==='Home')setAim(0,0);
       else return;
       e.preventDefault();e.stopPropagation();
     },true);
+    window.addEventListener('blur',()=>releaseDrag());
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseDrag()});
     window.addEventListener('pagehide',finish);
   }
   function frame(cam,dt,reduced){
     if(!active)return;
     const now=performance.now(),ms=now-started;
-    dt=Math.min(.5,Math.max(dt,(now-lastRender)/1000));
+    dt=clamp(Math.max(dt,(now-lastRender)/1000),0,.15);
     lastRender=now;
     if(exiting&&(ms>=380||reduced)){finish();return;}
-    // Dip to midnight before the crane move. This avoids a cut through an
-    // arch even if the visitor triggered the lookout inside the gate tunnel.
-    const lit=exiting?ease(ms/185):1-ease(ms/335);
-    curtain.style.opacity=String(reduced?0:exiting&&ms>=185?1-ease((ms-185)/188):lit);
+    // Fade back to the exact walking camera rather than flying through the
+    // roofs or startling someone who backed out before reaching the lookout.
     if(exiting&&ms>=185){
-      city.layers.visible=false;un.vista.value=0;un.lunarDir.value.copy(original);return;
+      curtain.style.opacity=String(1-ease((ms-185)/195));
+      restoreSky();return;
     }
-    const t=reduced||exiting?1:ease(ms/1900);
-    pan=reduced?toPan:pan+(toPan-pan)*(1-Math.exp(-10*dt));
-    const tall=cam.aspect<.92;
-    const target=[keepsLamps?1:.33,.31,.67,1][verse];
-    city.brightness.value=reduced?target:city.brightness.value+(target-city.brightness.value)*(1-Math.exp(-dt*2.4));
-    const radius=tall?32:41;
-    const px=(tall?15:31)+radius*pan;
-    const eyeHeight=(tall?43:47)-Math.abs(pan)*3;
-    const pz=tall?47:58;
-    const destX=tall?-4:-13;
-    cam.position.set(34+(px-34)*t,12.5+(eyeHeight-12.5)*t,6.8+(pz-6.8)*t);
-    eye.set(3+(destX-3)*t+pan*(tall?50:97),13+t*(tall?-1:1),-31-t*(tall?12:28));
-    un.vista.value=1;un.lunarDir.value.set(tall?-.116:-.124,tall?.101:.081,-1).normalize();
+    curtain.style.opacity=String(reduced?0:exiting?ease(ms/185):1-ease(ms/325));
+    if(!exiting){
+      city.visible=true;
+      rise=reduced?1:ease(ms/1475);
+      lens(cam.aspect);
+      const w=reduced?1:1-Math.exp(-(drag?23:13)*dt);
+      az+=(toAz-az)*w;tilt+=(toTilt-tilt)*w;
+    }
+    if(!profile)return;
+    const {bearing,radius,heading,pitch,y,distance,narrow}=profile;
+    const orbit=bearing+az,lookYaw=heading+.89*az,lookPitch=pitch+tilt;
+    const x=Math.sin(orbit)*radius,z=-15+Math.cos(orbit)*radius;
+    cam.position.set(mix(34,x,rise),mix(12.5,y,rise),mix(6.8,z,rise));
+    eye.set(mix(3,x-Math.sin(lookYaw)*distance,rise),mix(13,y+Math.tan(lookPitch)*distance,rise),mix(-31,z-Math.cos(lookYaw)*distance,rise));
+    un.vista.value=1;
+    un.lunarDir.value.set(mix(-.124,-.116,narrow),mix(.081,.101,narrow),-1).normalize();
     cam.lookAt(eye);cam.updateMatrixWorld();
   }
   return {get active(){return active;},mount,frame,finish};
