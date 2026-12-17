@@ -28,11 +28,15 @@ export function loadLook(){
   if(volatile)return {...volatile};
   try{return sanitizeLook(JSON.parse(localStorage.getItem(key)))}catch{return sanitizeLook()}
 }
-export function saveLook(data){
+// A fitting can be temporary; a file restore must persist or fail before
+// notifying the scene. Keep a distinct export so a stale model fails closed.
+export function saveLook(data){return applyLook(data,false)}
+export function restoreLook(data){return applyLook(data,true)}
+function applyLook(data,requireStorage){
   const look=sanitizeLook(data);
   let persisted=false;
   try{localStorage.setItem(key,JSON.stringify(look));volatile=null;persisted=true}
-  catch{volatile=look}
+  catch(error){if(requireStorage)throw error;volatile=look}
   if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('lvyou:avatar',{detail:{...look}}));
   return persisted;
 }

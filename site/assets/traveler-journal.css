@@ -280,3 +280,75 @@
   #lv-journal .lj-grid { gap: 8px 5px; }
   #lv-journal .lj-name { font-size:13px; }
 }
+
+/* Two perforated luggage tags. Local controls stay with the portrait, even
+   on narrow portrait phones; the review ticket never replaces the book. */
+#lv-journal .lj-backup { margin: 0 7%; }
+#lv-journal .lj-backup > div,
+#lv-journal .lj-restore > div { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#lv-journal [data-lv-export],
+#lv-journal [data-lv-import],
+#lv-journal .lj-restore button {
+  min-height: 42px;
+  flex: 1;
+  border: 1px solid #a48c5f7f;
+  border-radius: 10px;
+  background: #fff9e9ad;
+  color: #235551;
+  font-size: 14px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+#lv-journal .lj-backup svg {
+  width: 17px;
+  height: 17px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#lv-journal .lj-backup button:disabled,
+#lv-journal .lj-restore button:disabled { opacity: .5; cursor: wait; }
+#lv-journal .lj-backup p { color: #635e50; margin: 6px 0 0; font: 500 12px/1.4 system-ui,sans-serif; }
+#lv-journal .lj-backup .lj-error, #lv-journal .lj-restore-tip { color: #9b3b26; }
+#lv-journal .lj-restore {
+  box-sizing: border-box;
+  border: 1px solid #af9264;
+  border-radius: 18px;
+  width: min(370px, 100vw - 28px);
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  padding: 24px 19px 19px;
+  margin: auto;
+  background: #fff7e2;
+  color: var(--lj-text);
+  font: 500 14px/1.6 system-ui,sans-serif;
+  box-shadow: 0 10px 50px #10282455, inset 0 0 0 5px #f4e6c7;
+  text-align: center;
+  overscroll-behavior: contain;
+}
+#lv-journal .lj-restore::backdrop { background: #09252ca8; }
+#lv-journal .lj-restore h3 { font: 750 23px/1.3 var(--lj-serif); margin: 6px 0 12px; }
+#lv-journal .lj-restore p { margin: 5px 0; }
+#lv-journal .lj-restore img { display: block; margin: 0 auto 10px; width: 72px; height: 72px; border-radius: 50%; background: #ffdfaa; }
+#lj-restore-info { font-weight: 680; }
+#lj-restore-help { font-size: 13px; color: var(--lj-secondary); }
+#lv-journal .lj-restore label { min-height: 44px; display: flex; align-items: center; gap: 8px; justify-content: center; cursor:pointer; }
+#lv-journal .lj-restore input { width: 18px; height: 18px; accent-color: #20585a; }
+#lv-journal .lj-restore > div { margin-top: 14px; }
+#lv-journal .lj-restore [data-lv-confirm] { background: #20585a; border-color: #20585a; color: #fff7dc; }
+#lv-journal .lj-backup button:enabled:is(:hover,:focus-visible),
+#lv-journal .lj-restore button:enabled:is(:hover,:focus-visible) { border-color: #20585a; box-shadow: 0 2px 4px #163d3f22; }
+#lv-journal .lj-backup button:active,
+#lv-journal .lj-restore button:active { transform: translateY(1px); }
+@media (max-width:740px) {
+  #lv-journal .lj-backup { margin-top: 6px; }
+  #lv-journal .lj-backup button { min-height: 44px; font-size: 13px; }
+}
+@media (max-height:450px) {
+  #lv-journal .lj-restore { padding-block: 12px; }
+  #lv-journal .lj-restore img { width: 45px; height: 45px; margin-bottom: 3px; }
+  #lv-journal .lj-restore h3 { font-size: 18px; margin: 2px; }
+  #lv-journal .lj-restore > div { margin-top: 5px; }
+}

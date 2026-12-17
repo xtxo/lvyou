@@ -187,7 +187,18 @@ function mount() {
   const passport = element('button','passport','护照与编号 ›');
   passport.onclick = () => { dialog.close(); window.lvPassport?.open(); };
   ribbon.append(privacy, passport);
-  left.append(bio,shore,caption,tray,hint,reward);
+  const backup = element('div','backup');
+  backup.innerHTML = `
+    <div>
+      <button type="button" data-lv-export disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>导出备份</button>
+      <button type="button" data-lv-import disabled><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 16v4h16v-4"/></svg>导入备份</button>
+    </div>
+    <input type="file" data-lv-file accept=".json,application/json" hidden>
+    <p role="status">正在准备本地备份…</p>`;
+  // Don't delay the scene or the journal when backup support is offline.
+  import('./traveler-backup.js?v=pack1').then(({installBackup}) => installBackup(dialog, backup))
+    .catch(() => { backup.querySelector('p').textContent = '备份工具暂不可用，请刷新后重试。'; });
+  left.append(bio,backup,shore,caption,tray,hint,reward);
   right.append(titleRow,prompt,grid,ribbon);
   book.append(left,right);
   dialog.append(close,book);
@@ -202,7 +213,7 @@ function mount() {
     if (!dialog.open) document.body.classList.remove('lvyou-dialog-open');
   });
   window.addEventListener('lvyou:passport-updated',event=>{
-    if (dialog.open && ['visit','landmark','clear'].includes(event.detail?.kind)) refresh();
+    if (dialog.open && ['visit','landmark','clear','restore'].includes(event.detail?.kind)) refresh();
   });
   window.addEventListener('lvyou:avatar',()=>{if (dialog.open) drawPortrait();});
   window.addEventListener('storage',event=>{
@@ -288,7 +299,7 @@ function stylesheet() {
   if (!stylePromise) stylePromise = new Promise((resolve,reject)=>{
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = new URL('./traveler-journal.css?v=voyager1',import.meta.url).href;
+    link.href = new URL('./traveler-journal.css?v=pack1',import.meta.url).href;
     link.onload = resolve;
     link.onerror = () => { stylePromise = null; link.remove(); reject(new Error('旅行手札样式不可用')); };
     document.head.append(link);
