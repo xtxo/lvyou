@@ -96,6 +96,24 @@ export function createTraveler(T,world,{id=''}={}){
     // Collapse before a collision; extend with a critically short tail so a
     // post at the edge of the path cannot cause rapid zoom in/zoom out.
     boom=!Number.isFinite(boom)||boom>d?d:boom+(d-boom)*(1-exp(-sec*11));
+    if(id==='xian'&&boom>.1){
+      // The gate reserves a shoulder of camera space even beside a pillar.
+      // Use all of it: collapsing the last part of the boom to zero aligned
+      // the head and feet, and a steep look could then lose both offscreen.
+      const lens=Math.tan(cam.fov*PI/360),feet=atan(.527*lens);
+      const aim=clamp(pitch-.116,-.99,1.15);
+      const h=clamp(boom*Math.tan(clamp(feet-aim,-.3,.83)),max(.55+.15*min(1,boom),hi+.36),1.97);
+      const sizeNow=min(size,.1+.105*boom);
+      const top=atan2(floor+sizeNow*2.1-h,boom)-atan(.66*lens);
+      const bottom=atan2(floor-h,boom)+atan(.59*lens);
+      const tilt=clamp(feet-atan2(h,boom),aim-.25,aim+.09);
+      const angle=clamp(tilt,top,bottom);
+      cam.position.set(x+bx*boom,y+h,z+bz*boom);
+      look.set(cam.position.x+dx*cos(angle),cam.position.y+sin(angle),cam.position.z+dz*cos(angle));
+      cam.lookAt(look);cam.updateMatrixWorld();
+      root.scale.setScalar(sizeNow);
+      return;
+    }
     const reach=smooth((boom-.29)/1.02);
     // Let deliberate sky/ground looks naturally pan past the figure.
     const lens=Math.tan(cam.fov*PI/360),feet=atan(.527*lens);

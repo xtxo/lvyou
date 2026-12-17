@@ -2,7 +2,59 @@
 // compressed so visitors can walk from the bank through the court to the wall.
 // Background reading: https://qjxq.xa.gov.cn/zjqj/gyqj/tsqj/5df21c5565cbd81235fc1efa.html
 import {makeCourier} from './xian-world-lantern.js?v=2';
-import {night} from './xian-night.js?v=xianwarm2';
+import {cityLookout} from './xian-lookout.js?v=midturn2';
+import {night} from './xian-night.js?v=midturn2';
+
+// The gate vaults and the galleries above occupy the same X/Z. Only a
+// staircase or an explicit viewpoint change can switch floors. Camera probes
+// and the position tests performed by the stride solver are read-only.
+export function gatePaths(H=7.45){
+  const {abs,round}=Math;
+  let deck=false;
+  function selectLayer(spot){deck=spot?.altitude===H;}
+  function followLayer(x,z){
+    const a=abs(x);
+    if(a>=14.83&&a<=17.4&&z>=-25.2&&z<=-5.12)deck=z<=-24;
+  }
+  function ramp(x,z){return abs(x)>=14.35&&abs(x)<=17.9&&z< -6.4&&z> -24;}
+  function ground(x,z){
+    if(ramp(x,z))return H*(-6.4-z)/17.6;
+    // The last tread is shared with the landing, including during the
+    // guided ascent before the destination viewpoint has been committed.
+    if(abs(x)>=14.35&&abs(x)<=17.9&&z<=-24)return H;
+    return deck?H:0;
+  }
+  function permit(x,z,p){
+    const a=abs(x);
+    // The narrow side of a stair shares a rail with the elevated lane.
+    // Its projecting foot is at eye level part way up the stairs.
+    if(a>=14.83-p&&a<=17.4+Math.min(p,.35)&&z>=-25.2-p&&z<=-5.12+p)return true;
+    if(deck){
+      // Through both timber galleries, along the side walls and across
+      // the two stair landings. The open center of the court is not a floor.
+      if(a<=80.92+p&&(abs(z)<=2.32+p||abs(z+34)<=2.55+p))return true;
+      if(a>22.45+p||z< -34||z>0)return false;
+      return a>=18.99-p||(a>=14.83-p&&z<=-24.1+p);
+    }
+    if(z>=34.84-p){
+      if(z>(p?44:40.8)||a>(p?35.3:32))return false;
+      return abs(z-35.9)>=.70-p||abs(a-4.2-round((a-4.2)/14.24)*14.24)>=.69-p;
+    }
+    if(z>=4.76-p)return a<=2.46+p;
+    if(a<=1.78+p&&(abs(z)<=5+p||abs(z+34)<=5+p))return true;
+    if(z<=-38.72+p)return z>=-44.14-p&&a<=8.54+p;
+    if(z< -29.25-p||z> -4.74+p)return false;
+    if(z>=-5.78-p&&a<=17.4+p)return true;
+    if(a>13.4+p)return false;
+    const row=round((-z-8.96)/6);
+    return row<0||row>=4||abs(z+8.96+row*6)>=.82-p||
+      (abs(a-11.85)>=.82-p&&abs(a-13.34)>=.82-p);
+  }
+  // A shoulder-width reserve keeps a clear line of sight at every edge
+  // without allowing the player to step through masonry, posts or doors.
+  return {selectLayer,followLayer,ramp,ground,
+    canWalk:(x,z)=>permit(x,z,0),canCamera:(x,z)=>permit(x,z,.46)};
+}
 
 export function build(T,scene){
   const {sin,cos,PI,abs,hypot,min,max}=Math,TAU=PI*2;
@@ -166,11 +218,27 @@ export function build(T,scene){
   function tower(z,scale,levels=2){
     let y=H+.21;
     const width=8.86*scale,depth=3.16*scale;
-    box(0,H+.135,z,width*2+.3,.27,depth*2+.38,0x665342);
+    // Flush paving joins both wings over the vault. A lantern gallery,
+    // not a solid model with collision disabled, connects east and west.
+    box(0,H+.001,z,22,.062,7.62,0x4c4750,2);
+    for(const dir of sides){
+      box(0,H+.151,z+dir*(depth-.17),width*2+.3,.246,.39,0x665342);
+      box(0,H+.043,z+dir*(depth-.43),width*2,.018,.066,gold,7);
+    }
     for(let level=0;level<levels;level++){
       const g=level===levels-1;
       const w=width-1.27*level,d=depth-.48*level,h=(g?2.77:3.12)*scale;
-      box(0,y+h*.49,z,w*2-.71,h*.98,d*2-.69,dark);
+      if(level===0){
+        box(0,y+h-.08,z,2*w,.16,2*d,dark);
+        for(const x of [-w*.7,0,w*.7]){
+          box(x,y+h-.23,z,.18,.2,2*d,red,6);
+          for(const dir of sides){
+            const zz=z+dir*(d-.73);
+            bar([x,y+h-.31,zz],[x,y+h-.55,zz],.024,bronze);
+            lantern(x,y+h-.79,zz,.24,false,false);
+          }
+        }
+      }else box(0,y+h*.49,z,w*2-.71,h*.98,d*2-.69,dark);
       const bays=level===0?9:7;
       for(const dir of sides){
         const zz=z+dir*d;
@@ -204,6 +272,11 @@ export function build(T,scene){
         box(0,y+h+.15,zz+dir*.81,w*2+.72,.163,.16,bronze);
         box(0,y+h+.39,zz+dir*1.41,w*2+1.43,.16,.213,0x853f31);
         const mid=dir*(w-.146);
+        if(level===0){
+          box(mid,y+h-.28,z,.29,.48,d*2,teal);
+          box(mid,y+h-.54,z,.32,.05,d*2,gold,7);
+          continue;
+        }
         for(let i=0;i<3;i++){
           const m=z-d+d*2*i/3,b=m+d*2/3;
           quad([mid,y+.67,m,0,0],[mid,y+.67,b,1,0],[mid,y+h-.53,b,1,1],[mid,y+h-.53,m,0,1],0xea7c31,3);
@@ -211,7 +284,6 @@ export function build(T,scene){
         }
         box(mid,y+.37,z,.145,.67,d*2,red);
         box(mid,y+h-.28,z,.19,.48,d*2,teal);
-        if(!g)lantern(dir*(w+.29),y+h-1.1,z,.416,false,false);
       }
       const roofY=y+h+.59;
       roof(z,roofY,w+2.04,d+1.94,g?w-2.18:w-1.24,g?.006:d-.45,g?3.14*scale:1.11,g?.94:.75);
@@ -318,24 +390,29 @@ export function build(T,scene){
     box(s*61,H-.346,4.128,58,.086,.09,0xb56434,7);
     box(s*57,H/2,-34,50,H,8,stone,1);
     for(const z of [0,-34]){
-      box(s*48,H+.012,z,74,.04,7.62,0x4c4750,2);
-      parapet(s*48,z+3.765,73,0,46);
-      if(z<-20)parapet(s*48,z-3.765,73,0,46);
-      else{
-        parapet(s*15,-3.765,6,0,4);
-        parapet(s*54,-3.765,60,0,36);
-      }
+      box(s*46.5,H+.012,z,71,.04,7.62,0x4c4750,2);
+      const inward=z===0?-1:1;
+      parapet(s*45.3,z-inward*3.765,72.6,0,46);
+      // Leave real openings at the junctions, including the north landing.
+      if(z===0)parapet(s*13.5,-3.765,9,0,6);
+      else parapet(s*11.75,-30.235,4.5,0,3);
+      parapet(s*52.8,z+inward*3.765,57.6,0,35);
+      // The cap has a 0.277 m lip. Keep its inner face outside the camera
+      // reserve even when looking parallel to it at an extreme corner.
+      parapet(s*81.78,z,0,7.53,5);
     }
-    for(let i=0;i<9;i++){
+    for(let i=0;i<12;i++){
       const x=s*(13+i*6);
       post(x,H+.03,3.283,-s);
-      if(i!==1)post(x,H+.03,-3.28,s);
-      if(i<6)post(x,H+.03,-30.63,s);
+      if(i!==1){
+        post(x,H+.03,-3.28,s);
+        post(x,H+.03,-30.63,s);
+      }
     }
     box(s*21,H/2,-17,6,H,26.12,stone,1);
     box(s*21,H+.012,-17,6,.04,26.46,0x4c4750,2);
     parapet(s*23.74,-17,0,26,18);
-    parapet(s*18.13,-13.7,0,19.1,12);
+    parapet(s*18.18,-13.7,0,19.1,12);
     for(let i=0;i<4;i++)post(s*23.22,H+.03,-7-i*6,-s);
     const top=24,low=6.4,run=top-low,n=46;
     for(let i=0;i<n;i++){
@@ -351,7 +428,8 @@ export function build(T,scene){
     box(s*16,H/2,-27,4,H,6,stone,1);
     bar([s*14.26,1.23,-low],[s*14.26,H+1.23,-top],.065,bronze);
     bar([s*14.26,.62,-low],[s*14.26,H+.62,-top],.035,gold,7);
-    parapet(s*14.19,-27,0,6,4);
+    // Align the landing parapet with the outer edge of the top tread.
+    parapet(s*14.02,-27,0,6,4);
     for(const p of [11.85,13.34]){
       for(let j=0;j<4;j++){
         const z=-8.96-j*6;
@@ -365,6 +443,9 @@ export function build(T,scene){
   }
   // Enclosing paving, collar, walkway and ashlar banks.
   box(0,-.194,-26,179,.39,64,0x56505b,2);
+  // The second vault opens to a small paved terrace, not an empty drop.
+  parapet(0,-45,18.8,0,13,0);
+  for(const s of sides)parapet(s*9.4,-41.5,0,7,5,0);
   box(0,-.766,5.94,179,1.533,.22,step,1);
   box(0,-.24,56,178,.48,44,0x414551,2);
   box(0,-.741,34,178,1.49,.18,stone,1);
@@ -473,33 +554,7 @@ export function build(T,scene){
     {label:'城墙上',description:'城头有一盏灯，正等你唤醒它。',x:36.4,z:1.773,heading:-1.553,pitch:flat?.096:.144,altitude:H,marker:[26.,10.,1.1]}
   ];
   let near=false,since=-1,rest=false;
-  const ramp=(x,z)=>abs(x)>=14.1&&abs(x)<=18&&z< -6.4&&z> -24;
-  const upper=(x,z)=>(abs(x)>=11.72&&abs(z)<3.35)
-    || (abs(x)>=18.6&&abs(x)<=23.17&&z<0&&z>=-29.3)
-    || (abs(x)>=14.1&&abs(x)<=23.17&&z<=-24&&z>=-29.3);
-  const ground=(x,z)=>upper(x,z)?H:ramp(x,z)?H*(-6.4-z)/17.6:0;
-  const plazaPost=(x,z)=>abs(z-35.9)<.43&&abs(abs(x)-4.2-Math.round((abs(x)-4.2)/14.24)*14.24)<.41;
-  // The apron continues outside the travel boundary. The chase camera can
-  // use that empty paving without letting the traveler leave the play area.
-  const canCamera=(x,z)=>z>=34.73&&z<=44&&abs(x)<35.3?!plazaPost(x,z):canWalk(x,z);
-  function canWalk(x,z){
-    const a=abs(x);
-    if(z>40.8||z< -29.26||a>54)return false;
-    if(z>=34.73)return a<32&&!plazaPost(x,z);
-    if(z>=4.24)return a<2.76;
-    // Overlap the vault's walkable center with the court, including slow steps.
-    if(abs(z)<4.5&&a<2.04)return true;
-    if(z<3.124&&z> -3.118&&a>11.73)return true;
-    if(z<=-3.1&&a>18.73&&a<23.003)return true;
-    if(z<=-24.32&&a>14.64&&a<23)return true;
-    if(z> -4.43)return false;
-    if(a<13.57){
-      if(z< -8&&abs(a-11.85)<.547&&abs(z+8.96-Math.round((z+8.96)/6)*6)<.53)return false;
-      return true;
-    }
-    if(z> -6.1&&a<17.46)return true;
-    return a>=14.65&&a<=17.48;
-  }
+  const {ramp,ground,canCamera,canWalk,selectLayer,followLayer}=gatePaths(H);
   const clamp01=v=>min(1,max(0,v));
   const ease=v=>{const t=clamp01(v);return t*t*(3-2*t)};
   const heard=new Set();
@@ -517,7 +572,8 @@ export function build(T,scene){
   function reanchor(x,z){
     lastX=strideX=x;lastZ=strideZ=z;mileage=0;region=null;
   }
-  function arrive(_,index){
+  function arrive(spot,index){
+    selectLayer(spot);
     // A viewpoint selection is not a stride. Reset the travel anchors, not
     // the audio preference or a checkpoint already earned in this journey.
     reanchor(NaN,NaN);
@@ -527,6 +583,7 @@ export function build(T,scene){
   }
   const wood=(x,z)=>abs(x)<2.77&&z>6.05&&z<34.09;
   function pose(x,z,now=performance.now()){
+    followLayer(x,z);
     const height=ground(x,z);
     // Separate threshold to exit so a slow move across the top tread does
     // not flicker the lamp UI as the player clears the stair.
@@ -616,6 +673,6 @@ export function build(T,scene){
     un.delay.value=age;
     flying.visible=age>.4&&age<16;
   }
-  return {start,startPitch:pitch,spots,canWalk,canCamera,ground,pose,arrive,transition,tap,hover:courier.hover,update,speed:5.81};
+  return {lookout:cityLookout(T,scene,un),start,startPitch:pitch,spots,canWalk,canCamera,ground,pose,arrive,transition,tap,hover:courier.hover,update,speed:5.81};
 }
 
