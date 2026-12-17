@@ -1,8 +1,10 @@
 # LVYOU.APP 站内场景接入规范 v2
 
-[访客版规范](https://lvyou.app/scene-spec/) · [站点登记表](../site/scene-spec/registry.json) · [提交外链作品](https://lvyou.app/submit/)
+[给投稿者的 Agent](../AGENTS.md) · [站点登记表](../site/scene-spec/registry.json) · [提交外链作品](https://lvyou.app/submit/)
 
-先选接入方式。**已有网站只提交链接**，不装 SDK、不申请站内编号、不在本站运行其脚本。想让旅人真正走进新场景，则按下面的**站内 3D**规范提 PR。官网的投稿 JSON 仍为 v1，只描述作品，不代表已批准运行代码。
+先选接入方式。**已有网站只提交链接**，不装 SDK、不申请站内编号、不在本站运行其脚本。想让旅人真正走进新场景，则按下面的**站内 3D**规范提 PR。已有构想请先[提 Issue](https://github.com/xtxo/lvyou/issues/new?template=destination.yml)，描述地点、时代、玩法与素材来源，和维护者确认永久 ID 后再开发。
+
+[资料示例](../site/scene-spec/example.scene.json)和[扩展格式 v1](../site/scene-spec/scene.schema.json)供整理资料时参考，与站内接入规范分开版本。它们不是官网表单请求体。外链投稿的封面选填，建议 16:9，需确认授权；在介绍中区分实景、复原和原创想象。
 
 ## 三条铁律
 
