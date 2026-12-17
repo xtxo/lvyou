@@ -1,0 +1,13 @@
+网上旅游 LVYOU.APP · 站点宣传片素材说明
+
+场景：LVYOU.APP 首页、西安·永宁门、香山·红叶有信。
+取自网站原生 3D 场景的镜头，经浏览器录制、剪辑和转场，并非实景航拍。
+网站：https://lvyou.app/
+综合场景说明：https://github.com/xtxo/lvyou/blob/main/THIRD_PARTY.md
+
+首页地球的纹理：Solar System Scope，CC BY 4.0。
+素材：https://www.solarsystemscope.com/textures/
+许可证：https://creativecommons.org/licenses/by/4.0/
+使用方式：贴图在站点中做了实时三维渲染，并被录制、剪入本片。
+
+配乐与风声：为本站影片制作的原创合成音轨。

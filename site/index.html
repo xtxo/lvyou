@@ -421,6 +421,38 @@ footer li a{text-decoration:underline}
 .paused .scarf,.lv-fly-out .universe *,.lv-fly-out .planet-design *{animation-play-state:paused}
 @media(max-width:420px){.globe-walker{--traveler-size:clamp(33px,10vw,42px)}.globe-walker::after{content:"";position:absolute;inset:-4px}}
 @media(prefers-reduced-motion:reduce){.actions a:active,.nav-enter:active,.card:active,.pin:active span,.globe-walker:active .walker-drawing,.card:active>.icon{scale:none}.actions .primary:active{transform:none}}
+
+/* A small reel card leaves the live globe and the two travel actions alone. */
+.lv-reel{width:min(1430px,90%);margin:5px auto clamp(22px,3vw,42px)}
+.lv-reel-link{display:inline-flex;align-items:center;gap:12px;max-width:100%;min-height:58px;padding:5px 12px 5px 5px;border:1px solid #b6dbfa3b;border-radius:14px;background:linear-gradient(115deg,#192e46e0,#0f2035f0);color:#f0f5f9;transition:border-color .18s,background .18s}
+.lv-reel-link:hover,.lv-reel-link:focus-visible{border-color:#e0f5b982;background:#1d354de8}
+.lv-reel-thumb{position:relative;width:62px;aspect-ratio:4/3;flex:none;display:grid;place-items:center;border-radius:9px;overflow:hidden;background:#102138}
+.lv-reel-thumb img{width:100%;height:100%;object-fit:cover}
+.lv-reel-thumb svg{position:absolute;inset:auto;width:25px;height:25px;padding:2px;border-radius:50%;background:#071422c9;box-shadow:0 0 0 1px #ebf5ff60;fill:#f3ffd9}
+.lv-reel-copy{display:grid;gap:4px;line-height:1.25}
+.lv-reel-copy strong{white-space:nowrap;font-size:.91rem;font-weight:680;letter-spacing:.04em}
+.lv-reel-copy small{white-space:nowrap;font-size:.74rem;color:#b1c7da}
+.lv-reel-copy i{font-style:normal;color:var(--lime);margin-inline:1px}
+.lv-reel-copy time{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.lv-reel-arrow,.lv-reel-head svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lv-reel-arrow{margin-left:4px;color:#d3e9bc}
+.lv-reel-dialog{box-sizing:border-box;max-width:calc(100% - 22px);width:min(885px,calc((100svh - 105px) * 1.333333));min-width:min(235px,calc(100% - 22px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;border:1px solid #b6dafa38;border-radius:16px;background:#081522;color:#eff8ff;box-shadow:0 28px 100px #000a}
+.lv-reel-dialog:not([open]){display:none}
+.lv-reel-dialog::backdrop{background:#040812db}
+html.lv-reel-open{overflow-y:hidden}
+.lv-reel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 8px 2px 14px;min-height:48px}
+.lv-reel-head h2{font-size:clamp(.85rem,2.5vw,1rem);font-weight:650;letter-spacing:.07em}
+.lv-reel-head h2 span{color:#7591a8}
+.lv-reel-head button{min-width:44px;min-height:44px;display:grid;place-items:center;color:#d6e3f1;border-radius:9px}
+.lv-reel-head button:hover,.lv-reel-head button:focus-visible{background:#253952;outline-offset:-3px}
+.lv-reel-frame{width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:#030609}
+.lv-reel-frame video{width:100%;height:100%;object-fit:contain}
+.lv-reel-foot{display:flex;justify-content:space-between;gap:8px;min-height:33px;padding:6px 14px;color:#b6cbdc;font-size:.73rem}
+.lv-reel-foot a{margin-left:auto;text-decoration:underline;text-underline-offset:2px;color:#d9e6d0}
+.lv-reel-foot .lv-reel-credit{margin-left:0}
+@media(max-width:790px){.lv-reel{margin-top:1px;margin-bottom:19px}}
+@media(max-height:430px){.lv-reel-dialog{border-radius:11px}.lv-reel-foot{padding-block:4px;min-height:26px}}
+@media(prefers-reduced-motion:reduce){.lv-reel-link{transition:none}}
 </style>
 <style>
 /* The dawn homepage, not the separately cached image-pilot route. */
@@ -738,6 +770,16 @@ SOFTWARE.
     <div class="planet-ui"><span id="dragHint"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 20 3.8 13a1.6 1.6 0 0 1 2.4-2l2 1.8V4.5a1.6 1.6 0 0 1 3.2 0V11m0-2a1.6 1.6 0 0 1 3.2 0v2.6m0-1.5a1.6 1.6 0 0 1 3.2 0v2.5m0-1a1.6 1.6 0 0 1 3.2 0V16l-2.8 5H10z"/></svg><span class="globe-hint">点地球进入世界</span></span><button type="button" id="recenter" hidden>回到中国</button></div>
   </div>
 </section>
+<aside class="lv-reel" aria-label="站点宣传片">
+  <a class="lv-reel-link" data-no-flight href="./media/lvyou-showreel-1217.mp4">
+    <span class="lv-reel-thumb" aria-hidden="true">
+      <img src="./assets/lvyou-showreel-1217.webp" alt="" width="64" height="48" loading="lazy" decoding="async" fetchpriority="low">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.7 17.1 12 9 17.3Z"/></svg>
+    </span>
+    <span class="lv-reel-copy"><strong>观看站点宣传片</strong><small>一次穿云旅行 <i aria-hidden="true">·</i> <time datetime="PT30S">00:30</time></small></span>
+    <svg class="lv-reel-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+  </a>
+</aside>
 <section id="destinations" class="dest" aria-labelledby="stops">
   <div class="dest-top"><h2 id="stops">今天去哪里？</h2><a href="./world/?view=map" id="map-link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 6 12 12 12h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>打开全景地图</span></a></div>
   <!-- Permanent pair, in screen and keyboard order. Add all new destinations to the next grid. -->
@@ -821,6 +863,55 @@ SOFTWARE.
   <div class="community-stamp" aria-hidden="true"><svg><use href="#brandmark"/></svg><b>LVYOU.APP</b><span>ANY PLACE · ANY TIME</span></div>
 </section>
 </main>
+<dialog id="lv-reel-dialog" class="lv-reel-dialog" aria-labelledby="lv-reel-title">
+  <form class="lv-reel-head" method="dialog">
+    <h2 id="lv-reel-title">网上旅游 <span>／</span> 站点宣传片</h2>
+    <button type="submit" autofocus aria-label="关闭宣传片">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+    </button>
+  </form>
+  <div class="lv-reel-frame">
+    <video controls playsinline preload="none" aria-label="网上旅游站点宣传片"></video>
+  </div>
+  <div class="lv-reel-foot">
+    <span role="status" data-reel-status hidden>这次没能播放，请尝试直接打开。</span>
+    <a class="lv-reel-credit" data-no-flight href="./media/lvyou-showreel-credits.txt" target="_blank" rel="noopener noreferrer">素材来源</a>
+    <a data-no-flight href="./media/lvyou-showreel-1217.mp4" target="_blank" rel="noopener noreferrer">新窗口播放</a>
+  </div>
+</dialog>
+<script>
+(() => {
+  const trigger=document.querySelector('.lv-reel-link'), dialog=document.getElementById('lv-reel-dialog');
+  if(!trigger||!dialog||typeof dialog.showModal!=='function')return;
+  trigger.setAttribute('aria-haspopup','dialog');
+  trigger.setAttribute('aria-controls',dialog.id);
+  const film=dialog.querySelector('video'), status=dialog.querySelector('[data-reel-status]');
+  trigger.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return;
+    try{dialog.showModal();}catch{return;}
+    event.preventDefault();
+    document.documentElement.classList.add('lv-reel-open');
+    status.hidden=true;
+    film.src=trigger.href;
+    film.play()?.catch(()=>{if(dialog.open&&film.error)status.hidden=false;});
+  });
+  film.addEventListener('error',()=>{if(dialog.open)status.hidden=false;});
+  film.addEventListener('playing',()=>{status.hidden=true;});
+  dialog.addEventListener('click',event=>{
+    if(event.target!==dialog)return;
+    const r=dialog.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
+  });
+  dialog.addEventListener('close',()=>{
+    document.documentElement.classList.remove('lv-reel-open');
+    film.pause();
+    film.removeAttribute('src');
+    film.load();
+    if(trigger.isConnected)trigger.focus({preventScroll:true});
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&dialog.open)film.pause();});
+})();
+</script>
 <script>
 // Do not wait for deferred JS or the community feed before revealing visible covers.
 const covers=document.querySelectorAll('.dest .card');

@@ -280,3 +280,35 @@ footer li a{text-decoration:underline}
 .paused .scarf,.lv-fly-out .universe *,.lv-fly-out .planet-design *{animation-play-state:paused}
 @media(max-width:420px){.globe-walker{--traveler-size:clamp(33px,10vw,42px)}.globe-walker::after{content:"";position:absolute;inset:-4px}}
 @media(prefers-reduced-motion:reduce){.actions a:active,.nav-enter:active,.card:active,.pin:active span,.globe-walker:active .walker-drawing,.card:active>.icon{scale:none}.actions .primary:active{transform:none}}
+
+/* A small reel card leaves the live globe and the two travel actions alone. */
+.lv-reel{width:min(1430px,90%);margin:5px auto clamp(22px,3vw,42px)}
+.lv-reel-link{display:inline-flex;align-items:center;gap:12px;max-width:100%;min-height:58px;padding:5px 12px 5px 5px;border:1px solid #b6dbfa3b;border-radius:14px;background:linear-gradient(115deg,#192e46e0,#0f2035f0);color:#f0f5f9;transition:border-color .18s,background .18s}
+.lv-reel-link:hover,.lv-reel-link:focus-visible{border-color:#e0f5b982;background:#1d354de8}
+.lv-reel-thumb{position:relative;width:62px;aspect-ratio:4/3;flex:none;display:grid;place-items:center;border-radius:9px;overflow:hidden;background:#102138}
+.lv-reel-thumb img{width:100%;height:100%;object-fit:cover}
+.lv-reel-thumb svg{position:absolute;inset:auto;width:25px;height:25px;padding:2px;border-radius:50%;background:#071422c9;box-shadow:0 0 0 1px #ebf5ff60;fill:#f3ffd9}
+.lv-reel-copy{display:grid;gap:4px;line-height:1.25}
+.lv-reel-copy strong{white-space:nowrap;font-size:.91rem;font-weight:680;letter-spacing:.04em}
+.lv-reel-copy small{white-space:nowrap;font-size:.74rem;color:#b1c7da}
+.lv-reel-copy i{font-style:normal;color:var(--lime);margin-inline:1px}
+.lv-reel-copy time{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+.lv-reel-arrow,.lv-reel-head svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lv-reel-arrow{margin-left:4px;color:#d3e9bc}
+.lv-reel-dialog{box-sizing:border-box;max-width:calc(100% - 22px);width:min(885px,calc((100svh - 105px) * 1.333333));min-width:min(235px,calc(100% - 22px));max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain;margin:auto;padding:0;border:1px solid #b6dafa38;border-radius:16px;background:#081522;color:#eff8ff;box-shadow:0 28px 100px #000a}
+.lv-reel-dialog:not([open]){display:none}
+.lv-reel-dialog::backdrop{background:#040812db}
+html.lv-reel-open{overflow-y:hidden}
+.lv-reel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 8px 2px 14px;min-height:48px}
+.lv-reel-head h2{font-size:clamp(.85rem,2.5vw,1rem);font-weight:650;letter-spacing:.07em}
+.lv-reel-head h2 span{color:#7591a8}
+.lv-reel-head button{min-width:44px;min-height:44px;display:grid;place-items:center;color:#d6e3f1;border-radius:9px}
+.lv-reel-head button:hover,.lv-reel-head button:focus-visible{background:#253952;outline-offset:-3px}
+.lv-reel-frame{width:100%;aspect-ratio:4/3;display:grid;place-items:center;background:#030609}
+.lv-reel-frame video{width:100%;height:100%;object-fit:contain}
+.lv-reel-foot{display:flex;justify-content:space-between;gap:8px;min-height:33px;padding:6px 14px;color:#b6cbdc;font-size:.73rem}
+.lv-reel-foot a{margin-left:auto;text-decoration:underline;text-underline-offset:2px;color:#d9e6d0}
+.lv-reel-foot .lv-reel-credit{margin-left:0}
+@media(max-width:790px){.lv-reel{margin-top:1px;margin-bottom:19px}}
+@media(max-height:430px){.lv-reel-dialog{border-radius:11px}.lv-reel-foot{padding-block:4px;min-height:26px}}
+@media(prefers-reduced-motion:reduce){.lv-reel-link{transition:none}}
