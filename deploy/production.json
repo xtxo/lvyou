@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "733c64294ace94460dff3a90b9c207c9834e0973",
-  "pagesDeployment": "1a5b4fa2-0ad9-4a82-abf1-381d43d928e7",
-  "verification": "Exact approved preview e30773da: walking globe avatar now draws just one body; starred GitHub navigation and agent contributor guide are on the home and submission paths, and the old scene specification route points to GitHub. Local appearance, backups, navigation, audio and scene contract passed regression. Includes the draft contributor keepsake scope in documentation only. Both production aliases verified; static release only."
+  "runtimeCommit": "3a78f767d80395c7c94e4bf6d8be45ff05b7ee81",
+  "pagesDeployment": "c254670e-2474-4638-8346-7724edca9f2e",
+  "verification": "Approved preview 14d243a5 is the exact site tree. Xi’an Yongning Gate: connected upper and lower ramparts, improved close wall camera, half-height 116-degree orbit, steady warm city lights, and no poetry, chant, or associated effects. Validated 67,396 connected steps, 27,648 edge views, backwards walk, scene admission, both aliases and public read-only APIs. Existing homepage, contributor docs, audio preferences and other scenes retained; no Workers, D1 or DNS changes."
 }
