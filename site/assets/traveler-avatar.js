@@ -38,7 +38,7 @@ export function createStride(){
 
 // The body, the globe portrait and the atelier read the same local look.
 // Keep all movement and camera collision logic independent of the outfit.
-import {createFigure} from './traveler-model.js?v=voyager1';
+import {createFigure} from './traveler-model.js?v=looks3';
 export {createFigure};
 
 export function createTraveler(T,world,{id=''}={}){

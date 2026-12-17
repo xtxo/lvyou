@@ -1,6 +1,6 @@
 // Only local, displayable trip data may cross the file boundary. Never copy
 // the browser's storage wholesale: in particular, no visitor IDs or ordinals.
-import {sanitizeLook, loadLook, restoreLook, portrait} from './traveler-model.js?v=voyager1';
+import {sanitizeLook, loadLook, restoreLook, portrait} from './traveler-model.js?v=looks3';
 
 const key = 'lvyou.passport.v1';
 const lookKey = 'lvyou.avatar.v1';

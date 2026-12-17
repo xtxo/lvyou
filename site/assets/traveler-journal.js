@@ -134,7 +134,7 @@ function localOnly(snapshot) {
 let ui;
 async function drawPortrait() {
   try {
-    const {portrait} = await import('./traveler-model.js?v=voyager1');
+    const {portrait} = await import('./traveler-model.js?v=looks3');
     const img = element('img','face');
     img.alt = '';
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(portrait());
@@ -196,7 +196,7 @@ function mount() {
     <input type="file" data-lv-file accept=".json,application/json" hidden>
     <p role="status">正在准备本地备份…</p>`;
   // Don't delay the scene or the journal when backup support is offline.
-  import('./traveler-backup.js?v=pack1').then(({installBackup}) => installBackup(dialog, backup))
+  import('./traveler-backup.js?v=looks3').then(({installBackup}) => installBackup(dialog, backup))
     .catch(() => { backup.querySelector('p').textContent = '备份工具暂不可用，请刷新后重试。'; });
   left.append(bio,backup,shore,caption,tray,hint,reward);
   right.append(titleRow,prompt,grid,ribbon);
@@ -299,7 +299,7 @@ function stylesheet() {
   if (!stylePromise) stylePromise = new Promise((resolve,reject)=>{
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = new URL('./traveler-journal.css?v=pack1',import.meta.url).href;
+    link.href = new URL('./traveler-journal.css?v=looks3',import.meta.url).href;
     link.onload = resolve;
     link.onerror = () => { stylePromise = null; link.remove(); reject(new Error('旅行手札样式不可用')); };
     document.head.append(link);

@@ -47,7 +47,7 @@
   // The optional audio layer must never be able to hold the scene hostage.
   const soundModule=import('./sound.js?v=bian-quiet1').catch(()=>null);
   const loadPeople=import('./market.js?v=bian-quiet1').catch(()=>({marketPeople:[],runMarket:()=>null}));
-  Promise.all([import('./river.js?v=bian-quiet1'),import('../assets/traveler-avatar.js?v=voyager1'),import('../assets/three.module.min.js'),
+  Promise.all([import('./river.js?v=bian-quiet1'),import('../assets/traveler-avatar.js?v=looks3'),import('../assets/three.module.min.js'),
     import('./lanes.js?v=bian-quiet1'),import('./navigate.js?v=bian-quiet1'),import('./encounter.js?v=bian-quiet1'),loadPeople]
   ).then(([{makeTown,height},{createStride,createFigure},T,lanes,nav,ui,people])=>{
     if(!active)return;

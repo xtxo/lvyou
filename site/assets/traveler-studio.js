@@ -1,6 +1,6 @@
 // Lazy-loaded only when entering the dressing room. Never create another
 // scene renderer at page load. The editor owns a draft until the stamp is pressed.
-import {createFigure,loadLook,saveLook,patterns,portrait,tones,inks,fabrics,silks} from './traveler-model.js?v=voyager1';
+import {createFigure,loadLook,saveLook,patterns,portrait,faceShapes,tones,inks,fabrics,silks} from './traveler-model.js?v=looks3';
 
 const marks={
   clear:'M6 6l12 12M6 18L18 6',
@@ -19,7 +19,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+marks[k]+'
 const tabs=[['preset','旅人'],['face','面部'],['hair','发型'],['coat','穿搭']];
 const groups={
   skin:['肤色',['杏仁','瓷白','麦芽','焦糖','深棕'],tones],
-  face:['脸型',['团子','鹅蛋','方圆']],
+  face:['脸型',faceShapes.map(item=>item.name)],
   eyes:['眼睛',['星瞳','灵动','英气','月牙']],
   smile:['嘴型',['微笑','开怀','俏皮']],
   hair:['发型',['碎发','齐刘海','短发','双丸子']],
@@ -151,7 +151,7 @@ export function openStudio(){
   const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
   let tab=0,draft=loadLook(),history=[],frameId=0,disposed=false;
   const $=s=>root.querySelector(s);
-  root.innerHTML='<link rel="stylesheet" href="'+new URL('./traveler-studio.css?v=voyager1',import.meta.url).href+'">'+
+  root.innerHTML='<link rel="stylesheet" href="'+new URL('./traveler-studio.css?v=looks3',import.meta.url).href+'">'+
   '<div class="room" style="visibility:hidden"><div class="stage">'+landscape+
     '<div class="brand"><small>LVYOU.APP</small><strong>我的形象</strong></div>'+
     '<div class="plinth"></div><div class="vista"></div>'+
@@ -168,8 +168,9 @@ export function openStudio(){
   // All controls are marked up locally. No user text is ever interpolated.
   const group=k=>{
     const [name,list,swatches]=groups[k];
-    return '<div class="line '+(swatches?'palette':k==='hair'||k==='hat'?'faces':'')+'"><b>'+name+'</b><div role="group" aria-label="'+name+'">'+list.map((label,i)=>{
+    return '<div class="line '+(swatches?'palette':k==='face'?'contours':k==='hair'||k==='hat'?'faces':'')+'"><b>'+name+'</b><div role="group" aria-label="'+name+'">'+list.map((label,i)=>{
       const attr='data-pick="'+k+'" data-value="'+i+'" aria-label="'+label+'" title="'+label+'"';
+      if(k==='face')return '<button '+attr+'><svg aria-hidden="true" viewBox="13 9 74 72"><path d="'+faceShapes[i].line+'"/></svg>'+label+'</button>';
       if(swatches)return '<button '+attr+'><i style="--pigment:'+swatches[i]+'"></i></button>';
       if(k==='hat'||k==='hair'){
         const look={...draft,[k]:i};

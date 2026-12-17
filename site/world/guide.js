@@ -221,8 +221,8 @@
     if(harbor.open)harbor.close();
     pending=btn;btn.setAttribute('aria-busy','true');notice.hidden=true;
     try{
-      const open=btn===dress?(await import('../assets/traveler-studio.js?v=atelier2')).openStudio
-        :(await import('../assets/traveler-journal.js?v=pack1')).openJournal;
+      const open=btn===dress?(await import('../assets/traveler-studio.js?v=looks3')).openStudio
+        :(await import('../assets/traveler-journal.js?v=looks3')).openJournal;
       if(pending!==btn||document.hidden||$('dialog[open]')||document.documentElement.classList.contains('lv-fly-out'))return;
       scene?.pause();await open();
     }catch{
@@ -241,14 +241,14 @@
   window.addEventListener('pagehide',cancelPending);
   window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelPending();});
   dress.onclick=()=>enter(dress);book.onclick=()=>enter(book);
-  import('../assets/traveler-model.js?v=voyager1').then(({portrait})=>{
+  import('../assets/traveler-model.js?v=looks3').then(({portrait})=>{
     const refresh=()=>{dress.querySelector('i').innerHTML=portrait();};
     refresh();window.addEventListener('lvyou:avatar',refresh);
     window.addEventListener('pageshow',refresh);
     window.addEventListener('storage',e=>{if(!e.key||e.key==='lvyou.avatar.v1')refresh();});
   }).catch(()=>{}); // retain the static hat in older/no-WebGL browsers
   const incoming=getSite();
-  import('./harbor-world.js?v=voyager1').then(({createWorld})=>{
+  import('./harbor-world.js?v=looks3').then(({createWorld})=>{
     scene=createWorld({places,select,visit,initial:incoming,fallback,openTime,openLandmark,onArrive:reached,
       onReady(){document.body.classList.add('ready');status.hidden=true;}
     });

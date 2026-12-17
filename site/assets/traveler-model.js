@@ -14,7 +14,25 @@ export const patterns=[
   {name:'寻星',look:{face:2,eyes:2,smile:0,skin:2,hair:2,ink:5,hat:2,coat:2,scarf:1,space:44,size:50}},
   {name:'拂晓',look:{face:0,eyes:3,smile:2,skin:0,hair:3,ink:2,hat:3,coat:3,scarf:3,space:52,size:54}}
 ];
-const limits={face:2,eyes:3,smile:2,skin:4,hair:3,ink:5,hat:3,coat:5,scarf:5,space:100,size:100};
+// Array indices are persistent IDs (including in exported travel journals).
+// Do not reorder. jaw = chin lift, forward offset, then the lateral radii at
+// chin, jaw, cheek, zygoma and temple rings. Preserve the first three sculpts.
+export const faceShapes=[
+  {name:'团子',width:.335,line:'M21 46Q20 13 50 14Q80 13 79 46Q81 71 50 72Q19 71 21 46'},
+  {name:'鹅蛋',width:.312,line:'M23 43Q23 13 50 13Q77 13 77 43Q78 67 50 74Q22 67 23 43'},
+  {name:'方圆',width:.349,line:'M19 49Q19 13 50 13Q81 13 81 49Q85 70 65 72L35 72Q16 70 19 49'},
+  {name:'瓜子',width:.343,line:'M20 40Q19 13 50 13Q81 13 80 40Q80 55 70 62Q59 70 52 73Q50 74 48 73Q41 70 30 62Q20 55 20 40Z',
+    jaw:[-.006,.023,.052,.106,.164,.240,.302,.339,.348]},
+  {name:'梨形',width:.319,line:'M25 36Q26 14 50 14Q74 14 75 36C75 47 84 51 81 59Q78 73 50 73Q22 73 19 59C16 51 25 47 25 36Z',
+    jaw:[.005,.003,.124,.226,.308,.356,.349,.312,.302]},
+  {name:'菱形',width:.316,line:'M25 34Q29 13 50 13Q71 13 75 34L82 50Q83 53 80 56L60 72Q58 74 50 74Q42 74 40 72L20 56Q17 53 18 50Z',
+    jaw:[-.014,.022,.093,.136,.19,.27,.346,.363,.311]},
+  {name:'长方',width:.303,line:'M24 38Q24 13 50 13Q76 13 76 38V62Q76 76 64 76H36Q24 76 24 62Z',
+    jaw:[-.037,.04,.177,.251,.284,.294,.3,.303,.302]},
+  {name:'苹果',width:.353,line:'M19 42Q20 13 50 13Q80 13 81 42Q87 60 68 66Q50 71 32 66Q13 60 19 42Z',
+    jaw:[.05,-.006,.122,.209,.291,.351,.366,.355,.345]}
+];
+const limits={face:faceShapes.length-1,eyes:3,smile:2,skin:4,hair:3,ink:5,hat:3,coat:5,scarf:5,space:100,size:100};
 export function sanitizeLook(data){
   const defaults=patterns[0].look, out={};
   for(const prop in limits){
@@ -51,7 +69,6 @@ function expression(p,closed=false){
   for(const s of [-1,1]){
     const x=50+s*(12+(p.space-50)*.057),y=49,r=1+(p.size-50)*.005;
     const a=[4.15,4.7,4.7,4.8][p.eyes]*r,b=[5.6,5.4,4.1,4][p.eyes]*r;
-    for(let i=0;i<4;i++)oval(50+s*18,55,7-i,4-i*.55,deep?'#fe8872':'#fa6f58',.133);
     const end=x+s*4, start=x-s*3;
     add('M'+start+' '+(p.eyes===2?42:40)+' Q'+x+' 37 '+end+' 40','none',brown,1.65);
     if(closed||p.eyes===3){
@@ -65,9 +82,6 @@ function expression(p,closed=false){
         add('M'+(x-s*a)+' '+(y-b*.5)+' Q'+x+' '+(y-b*1.7)+' '+(x+s*a*1.22)+' '+(y-b*.54)+
             ' l'+s*1.25+' -1.4','none','#322331',1.6);
       }
-    }
-    if(p.hair===0||p.hair===2){
-      for(let i=0;i<3;i++)oval(50+s*(14+i*2.2),55+(i===1?1:0),.56,.59,brown,.55);
     }
   }
   oval(50,54,1.4,.82,deep?'#f59c77':'#e58865',.8);
@@ -106,7 +120,7 @@ export function portrait(data=loadLook()){
     '<path fill="#694235" d="M22 101L26 77L32 76L30 101ZM68 76L74 77L78 101H70Z"/>'+
     '<path fill="'+s+'" d="M21 72Q25 67 50 66Q80 64 79 77L50 90Q19 84 21 72"/><circle fill="#ffda7f" cx="50" cy="88" r="4"/>'+
     '<g fill="'+skin+'"><ellipse cx="21" cy="52" rx="6" ry="7"/><ellipse cx="79" cy="52" rx="6" ry="7"/>'+
-    '<path d="'+['M21 46Q20 13 50 14Q80 13 79 46Q81 71 50 72Q19 71 21 46','M23 43Q23 13 50 13Q77 13 77 43Q78 67 50 74Q22 67 23 43','M19 49Q19 13 50 13Q81 13 81 49Q85 70 65 72L35 72Q16 70 19 49'][p.face]+'"/></g>'+
+    '<path d="'+faceShapes[p.face].line+'"/></g>'+
     '<path fill="'+h+'" d="M25 30Q27 14 50 14Q71 12 75 30Z"/>'+faceSVG(p)+'<path fill="'+h+'" d="'+fringe+'"/>'+hat+'</svg>';
 }
 
@@ -231,6 +245,9 @@ function sculpt(T,person,id,p){
       [s*.168,.865,-.106,.033],[s*.169,.892,0,.034],[s*.164,.815,.162,.031],[s*.155,.58,.17,.026]]);
     egg(brass,s*.171,.704,-.149,.038,.017,.025,-s*.23,8,4);
   }
+  const {width:faceWidth,jaw}=faceShapes[p.face];
+  // A short chin must still meet the scarf, including in side profile.
+  if(jaw&&jaw[0]>.02)rings(mix(skin,'#693223',.38),[[.922,.103,.101],[1.049,.119,.107]],14);
   rings(shade,[[.794,.11,.159],[.844,.234,.192],[.917,.204,.184],[.969,.14,.117]],20);
   rings(scarf,[[.829,.11,.161],[.855,.227,.203],[.925,.242,.209],[.96,.207,.184],[.976,.13,.112]],20,-.1,0,0,.005);
   egg(scarf,.023,.874,-.1,.237,.073,.131,.237,18);
@@ -257,7 +274,7 @@ function sculpt(T,person,id,p){
   }
   const body=attach(person,'Jacket');
   // Head: low-poly editable cheek contour; UV is orthographic on the face, never wraps.
-  const faceWidth=[.335,.312,.349][p.face],square=p.face===2;
+  const square=p.face===2;
   const sections=[[.942,0,.02],[.954,square?.45:.28,.14],[.978,square?.71:.55,.204],
     [1.018,square?.87:.76,.252],[1.075,.925,.282],[1.137,.988,.293],[1.213,1,.299],
     [1.308,1,.301],[1.408,.963,.288],[1.49,.75,.23],[1.564,.48,.15],[1.607,0,0]];
@@ -267,9 +284,15 @@ function sculpt(T,person,id,p){
     let [y,r,d]=sections[i];
     if(p.face===1&&y<1.138)r*=.82+.18*(y-.94)/.2;
     if(p.face===1&&y<1.075)y-=.017;
+    // Fade chin movement out before the eyes; UVs remain in world units
+    // so different silhouettes never stretch the eyes, mouth or eyebrows.
+    const radius=jaw&&i>=1&&i<=7?jaw[i+1]:r*faceWidth;
+    const falloff=jaw?smooth((1.213-y)/.271):0;
+    const offset=jaw?jaw[1]*falloff:0;
+    if(jaw)y+=jaw[0]*falloff;
     const base=pos.length/3;
     for(const [a,b] of circle(sides)){
-      const x=a*r*faceWidth,z=-.047-Math.sign(b)*abs(b)**.78*d;
+      const x=a*radius,z=-.047-offset-Math.sign(b)*abs(b)**.78*d;
       vertex(x,y,z);
       uv.push(.5-x/.01145/64,b<0?.98:clamp((y-.945)/.0122/64+.125,.01,.99));
     }

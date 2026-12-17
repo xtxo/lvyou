@@ -140,3 +140,23 @@ section{min-height:0;display:flex;flex-direction:column;overflow:hidden}
 }
 @keyframes arrive{from{opacity:.5;transform:translateY(12px) scale(.98)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Two short rows let the player compare cheek and chin shapes at a glance. */
+.line.contours>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.line.contours button{gap:4px}
+.line.contours button svg{width:26px;height:26px;fill:#ffdbac;stroke:#94674b;stroke-width:3.8}
+.line.contours button[aria-pressed=true] svg{fill:#f7bb81;stroke:#125b50}
+@media(max-width:730px){
+  .line.contours button{gap:3px;font-size:12px}
+  .line.contours button svg{width:21px;height:21px}
+}
+@media(max-width:340px){
+  .line.contours button svg{width:18px;height:18px}
+}
+/* On portrait phones reserve room for both slider thumbs, not only titles. */
+@media(max-width:730px) and (orientation:portrait){
+  .room:has(.contours){grid-template-rows:clamp(164px,100% - 428px,48%) minmax(0,1fr)}
+}
+@media(max-width:730px) and (orientation:portrait) and (max-height:735px){
+  .room:has(.contours){grid-template-rows:clamp(150px,100% - 368px,42%) minmax(0,1fr)}
+}

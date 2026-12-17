@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {pack, unpack, mergeTrips, restore} from '../site/assets/traveler-backup.js';
-import {loadLook, patterns} from '../site/assets/traveler-model.js?v=voyager1';
+import {loadLook, patterns, faceShapes} from '../site/assets/traveler-model.js?v=looks3';
 
 const {stations, landmarks} = JSON.parse(await readFile(new URL('../site/scene-spec/registry.json',import.meta.url)));
 const all = ids => Object.fromEntries(ids.map(id => [id, id]));
@@ -27,6 +27,13 @@ assert.deepEqual(backup.visits, {base:old, xian:recent, song:recent, nanning:old
 assert.deepEqual(backup.keepsakes, {post:old, tide:true, echo:old});
 assert.deepEqual(backup.avatar, avatar);
 assert.doesNotMatch(JSON.stringify(backup), /ordinal|total|777|fake|invalid|seed|never copy|off|unknown/);
+// v1 face IDs are permanent. Every shape must cross browsers unchanged, and
+// out-of-range IDs must fail rather than silently changing someone's face.
+assert.deepEqual(faceShapes.slice(0,3).map(shape=>shape.name), ['团子','鹅蛋','方圆']);
+for (const face of faceShapes.keys()) {
+  const look = {...avatar, face};
+  assert.deepEqual((await read(pack(passport, look))).avatar, look);
+}
 const before = JSON.stringify(local);
 const expected = {
   version:1, off:true,
@@ -39,6 +46,7 @@ assert.equal(JSON.stringify(local),before);
 
 const invalid = [null, {}, [], {format:'unrelated'}, {...backup,version:2}, {...backup,savedAt:'bad'},
   {...backup,off:true}, {...backup,ordinal:1}, {...backup,seed:'ignored'}, {...backup,avatar:null},
+  {...backup,avatar:{...avatar,face:faceShapes.length}}, {...backup,avatar:{...avatar,face:-1}},
   {...backup,avatar:{}}, {...backup,avatar:{...avatar,coat:6}}, {...backup,avatar:{...avatar,eyes:2.4}},
   {...backup,avatar:{...avatar,size:'45'}}, {...backup,avatar:{...avatar,ink:-1}},
   {...backup,avatar:{...avatar,extra:true}}, {...backup,visits:{post:old}}, {...backup,visits:{constructor:old}},
@@ -79,4 +87,4 @@ assert.deepEqual(JSON.parse(memory.get(key)),expected);
 assert.deepEqual(loadLook(),avatar);
 assert.equal(memory.get('other'),'leave alone');
 assert.deepEqual(events,['lvyou:passport-updated','lvyou:avatar','lvyou:passport-updated']);
-console.log('Traveler backup: safe roundtrip, earliest visits, idempotent merge, untouched privacy/ordinals, cancel/keep/replace/rollback, '+(invalid.length+4)+' invalid files passed.');
+console.log('Traveler backup: '+faceShapes.length+' face IDs, safe roundtrip, earliest visits, idempotent merge, untouched privacy/ordinals, cancel/keep/replace/rollback, '+(invalid.length+4)+' invalid files passed.');
