@@ -3,49 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#244341">
+<meta name="theme-color" content="#292a24">
 <title>清明上河图 · 汴京画游 | 网上旅游 LVYOU.APP</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="./song.css">
+<link rel="stylesheet" href="./song.css?v=bian1">
 <!-- flight:start -->
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
 <link rel="stylesheet" href="../assets/cloud-flight-v4.css?v=glide1">
 <script defer src="../assets/cloud-flight-v4.js?v=glide1"></script>
 <!-- flight:end -->
-<script defer src="./path.js?v=step1"></script>
+<script defer src="./path.js?v=bian1"></script>
 <link rel="stylesheet" href="../assets/travel-passport.css?v=1">
 <script defer src="../assets/travel-passport.js?v=5"></script>
-<!-- Fetch only after navigating here, in parallel with the entry script. -->
+<!-- Scene assets are fetched only after navigating to Song. -->
 <link rel="modulepreload" href="../assets/three.module.min.js">
 <link rel="modulepreload" href="../assets/three.core.min.js">
+<link rel="modulepreload" href="../assets/traveler-avatar.js?v=step1">
+<link rel="modulepreload" href="./river.js?v=bian1">
+<link rel="modulepreload" href="./bian.js?v=bian1">
+<link rel="modulepreload" href="./river-light.js?v=bian1">
+<link rel="modulepreload" href="./life.js?v=bian1">
+<link rel="modulepreload" href="./sound.js?v=bian1">
+<link rel="modulepreload" href="../assets/scene-sound.js?v=1">
 </head>
 <body>
 <header>
   <a href="../" aria-label="返回首页 · 网上旅游 LVYOU.APP" class="brand"><img src="../assets/mark.svg" alt="" width="36" height="36"><span>网上旅游<small>LVYOU.APP</small></span></a>
-  <nav aria-label="漫游工具"><button type="button" data-lv-passport>护照</button>
-    <button id="overview" aria-pressed="true" title="切换全景和步行视角 (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8s-2 1-2 3 4 4 9 4 9-2 9-4-2-3-2-3M8 12l4 3-4 3M8 9v-3l4-3 4 3v3"/></svg><span>步行</span></button>
-    <a class="back" href="../world/?return=song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg>返回基地</a>
+  <nav aria-label="漫游工具">
+    <button id="song-sound" type="button" data-lv-audio hidden aria-label="关闭音效" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="sound-on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+    <button type="button" data-lv-passport aria-label="旅行护照" title="旅行护照"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10.5" r="4"/><path d="M8 17h8M8 10.5h8m-4-4q-3 4 0 8q3-4 0-8Z"/></svg><span>护照</span></button>
+    <button type="button" id="overview" aria-pressed="true" title="切换全景和步行视角 (M)" aria-keyshortcuts="M"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8s-2 1-2 3 4 4 9 4 9-2 9-4-2-3-2-3M8 12l4 3-4 3M8 9v-3l4-3 4 3v3"/></svg><span>步行</span></button>
+    <a class="back" href="../world/?return=song" aria-label="返回基地"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg><span>返回基地</span></a>
   </nav>
 </header>
-<main><p id="song-pass-number" data-lv-number="active" hidden></p>
+<main>
+  <p id="song-pass-number" data-lv-number="active" hidden></p>
   <div id="stage" role="group" aria-label="汴河两岸的三维画境。拖动环顾，方向键或 WASD 行走，也可选择下方的三站。"></div>
   <div class="title"><h1>清明上河图</h1><span>北宋</span></div>
   <div id="loading" role="status">展开汴京画卷…</div>
   <div id="stick" aria-hidden="true"><i></i></div>
   <section class="journey" aria-label="漫游汴京">
-    <div id="chapter" aria-live="polite" aria-atomic="true"><h2>汴河两岸</h2><p>沿着汴河，从早市走过虹桥，去城门下看看。</p></div>
+    <div id="chapter" aria-live="polite" aria-atomic="true"><h2>汴河两岸</h2><p>沿河入市，过虹桥，望城楼。</p></div>
+    <button type="button" id="sail" hidden aria-pressed="false" aria-keyshortcuts="B" title="随舟看虹桥 (B)">
+      <svg aria-hidden="true" viewBox="0 0 36 24"><path d="M2 14q10 4 32-.5l-4.5 5q-13 2.7-23 0L2 14Zm7 1Q11 4 23 11q3 1 3 4M14 9q-3 2-3.5 6m10-5q3 1 3 5M21 10V2m0 0 7 2-7 2m-15 16q10-1 15 0t13 0"/></svg><span>随舟过桥</span>
+    </button>
     <div class="route" role="group" aria-label="选一站出发">
-      <button data-stop="0" aria-pressed="false"><b>壹</b>河埠市集</button>
-      <button data-stop="1" aria-pressed="false"><b>贰</b>虹桥</button>
-      <button data-stop="2" aria-pressed="false"><b>叁</b>汴京城门</button>
+      <button type="button" data-stop="0" aria-pressed="false"><b>壹</b>河埠市集</button>
+      <button type="button" data-stop="1" aria-pressed="false"><b>贰</b>虹桥</button>
+      <button type="button" data-stop="2" aria-pressed="false"><b>叁</b>汴京城门</button>
     </div>
-    <p class="tip"><span>方向键 / WASD 行走 · 拖动环顾 · M 切换视角</span><span>左侧摇杆行走 · 拖动环顾 · 轻点选站</span></p>
+    <p class="tip"><span>方向键 / WASD 行走 · 拖动环顾 · M 切换视角</span><span>左侧摇杆行走 · 拖动环顾</span></p>
     <div class="credit">
-      <a id="museum" target="_blank" rel="noopener noreferrer" href="https://minghuaji.dpm.org.cn/paint/detail?id=592d80e225aac624977fee2e19452c1f">去故宫名画记看原画 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a id="museum" target="_blank" rel="noopener noreferrer" href="https://minghuaji.dpm.org.cn/paint/detail?id=592d80e225aac624977fee2e19452c1f">故宫名画记 · 看原画 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       <span>取意张择端画作，非史实复原或官方项目</span>
     </div>
   </section>
-  <noscript><style>#loading,#overview,.route,.tip,#stick{display:none}#stage{background:url('../assets/song-cover.webp') center/cover}</style></noscript>
+  <noscript><style>#loading,#overview,.route,.tip,#stick,button[data-lv-passport]{display:none}#stage{background:url('./guide-bridge.webp') center/cover}</style></noscript>
 </main>
 </body>
 </html>

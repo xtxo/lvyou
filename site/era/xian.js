@@ -2,7 +2,7 @@
 // compressed so visitors can walk from the bank through the court to the wall.
 // Background reading: https://qjxq.xa.gov.cn/zjqj/gyqj/tsqj/5df21c5565cbd81235fc1efa.html
 import {makeCourier} from './xian-world-lantern.js?v=2';
-import {night} from './xian-night.js?v=2';
+import {night} from './xian-night.js?v=4';
 
 export function build(T,scene){
   const {sin,cos,PI,abs,hypot,min,max}=Math,TAU=PI*2;
@@ -228,10 +228,20 @@ export function build(T,scene){
     ctx.font='bold 126px "Noto Serif CJK SC","Songti SC","SimSun",serif';
     [...'門寧永'].forEach((s,i)=>ctx.fillText(s,w*(.25+i*.25),h*.5));
   });
+  plaque.colorSpace=T.SRGBColorSpace;
+  plaque.anisotropy=8;
+  // The gold writing is a small, oblique in-world decal. Keep trilinear
+  // filtering for motion, but favor a slightly finer mip on this plaque only.
+  const plaqueMaterial=new T.MeshBasicMaterial({map:plaque,toneMapped:false});
+  plaqueMaterial.onBeforeCompile=shader=>{
+    const chunk=T.ShaderChunk.map_fragment;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+      chunk.replace('texture2D( map, vMapUv )','texture2D( map, vMapUv, -0.55 )'));
+  };
   function nameboard(z,y,w){
     box(0,y,z,w+.146,w/4+.19,.114,0x946235);
-    const g=new T.PlaneGeometry(w,w/4),m=new T.Mesh(g,new T.MeshBasicMaterial({map:plaque,toneMapped:false}));
-    plaque.colorSpace=T.SRGBColorSpace;m.position.set(0,y,z+.058);scene.add(m);
+    const g=new T.PlaneGeometry(w,w/4),m=new T.Mesh(g,plaqueMaterial);
+    m.position.set(0,y,z+.058);scene.add(m);
   }
   function arch(z){
     const R=2.6,L=2.71,D=4;
