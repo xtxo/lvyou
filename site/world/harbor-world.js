@@ -1,6 +1,6 @@
 import * as T from '../assets/three.module.min.js';
 import {buildPostSign,bellChime} from './island-play.js?v=step1';
-import {createFigure} from '../assets/traveler-avatar.js?v=looks4';
+import {createFigure} from '../assets/traveler-avatar.js?v=looks5';
 import {moonGate,batch} from './island.js?v=harbor1';
 import {city,ruins} from './scenes.js';
 import {createTianmen} from './tianmen.js';

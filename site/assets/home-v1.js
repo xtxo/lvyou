@@ -102,16 +102,16 @@
   if(!window.fetch||!window.AbortController||!/^https?:$/.test(location.protocol))return;
   const globe=document.getElementById('globe');
   const shared=['assets/three.module.min.js','assets/three.core.min.js',
-    'assets/traveler-avatar.js?v=looks4','assets/traveler-model.js?v=looks4',
+    'assets/traveler-avatar.js?v=looks5','assets/traveler-model.js?v=looks5',
     'assets/traveler-nav.css?v=looks4','assets/travel-passport.css?v=1',
-    'assets/travel-passport.js?v=voyager1','assets/scene-sound.js?v=1'];
+    'assets/travel-passport.js?v=voyager2','assets/scene-sound.js?v=1'];
   const clouds=[1,2,3].map(i=>'assets/cumulus-'+i+'-v4.webp');
-  const base=['world/guide.js?v=looks4','world/harbor-world.js?v=looks4',
+  const base=['world/guide.js?v=looks5','world/harbor-world.js?v=looks5',
     'world/world.css?v=xian-night1','world/harbor.css?v=step1',
     'world/base-landscape.js?v=trail1','world/base-landmarks.js?v=harbor4',
     'world/base-network.js?v=trail1','world/doorways.js?v=trail1',
     'world/island-play.js?v=step1','world/island.js?v=harbor1','world/scenes.js','world/tianmen.js'];
-  const era=['era/scene-loader.js?v=looks4','era/era.css?v=sound1'];
+  const era=['era/scene-loader.js?v=looks5','era/era.css?v=sound1'];
   const xiangshan=[...era,'era/xiangshan.js?v=opening3','era/xiangshan-wish.js?v=ritual1','era/xiangshan-wish.css?v=ritual1'];
   const xian=[...era,'era/xian.js?v=xianwarm2','era/xian-ui.js?v=sound1','era/xian-night.js?v=xianwarm2',
     'era/xian-world-lantern.js?v=2','era/xian-lantern-ribbon.js?v=1','era/xian.css?v=hanging-blessing1','era/xian-climb.css?v=1'];
@@ -203,15 +203,18 @@
   async function refresh(){
     try{
       if(!personalized&&!localStorage.getItem(avatarKey))return;
-      const {loadLook,portrait,fabrics,silks,tones}=await import('./traveler-model.js?v=looks4');
+      const {loadLook,walkerHead,fabrics,silks,tones}=await import('./traveler-model.js?v=looks5');
       const look=loadLook(),sprite=mask.parentNode;
       for(const [token,value] of [['coat',fabrics[look.coat]],['skin',tones[look.skin]],['silk',silks[look.scarf]]])
         sprite.style.setProperty('--'+token,value);
-      // Only preset vectors and clamped colour indexes enter the nested SVG.
-      const face=new DOMParser().parseFromString(portrait(look),'image/svg+xml').documentElement;
+      // This is a head slot in a walking rig, not a full photo frame.
+      // Keep its original transform and let the rig alone draw clothes.
+      const face=new DOMParser().parseFromString(walkerHead(look),'image/svg+xml').documentElement;
       if(face.localName!=='svg')return;
-      face.style.width='100px';face.style.height='100px';face.style.stroke='none';
-      mask.replaceChildren(document.importNode(face,true));personalized=true;
+      mask.setAttribute('stroke','none');
+      mask.setAttribute('stroke-linecap','round');
+      mask.replaceChildren(...Array.from(face.children,node=>document.importNode(node,true)));
+      personalized=true;
     }catch{/* Storage or a weak connection must not interrupt globe navigation. */}
   }
   addEventListener('pageshow',()=>requestAnimationFrame(()=>requestAnimationFrame(refresh)));

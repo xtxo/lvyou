@@ -36,6 +36,15 @@
     h1{margin:20px 0;font-size:clamp(48px,5.15vw,80px);font-weight:800;line-height:1.17;letter-spacing:-.04em}
     h1 i{color:var(--acid);font-style:normal}
     .lead{color:#b5c2d6;font-size:clamp(15px,1.17vw,18px);line-height:1.85;max-width:23em}
+    .agent-tools{margin-top:13px;display:flex;gap:0 15px;align-items:center;flex-wrap:wrap;font-size:14px}
+    .agent-tools a,.agent-tools button{display:inline-flex;align-items:center;gap:6px;min-height:42px;color:#e6f1ff}
+    .agent-tools a:hover,.agent-tools button:hover{color:var(--acid)}
+    .agent-tools svg{width:16px;height:16px}
+    .agent-tools button{background:none;padding:0;color:#b7c9df}
+    .agent-tools button::before{content:"";height:14px;border-left:1px solid #b2ccf44d;margin-right:9px}
+    .agent-tools label{width:100%;color:#e3edff;font-size:13px}
+    .agent-tools textarea{margin-top:6px;min-height:135px;width:100%;resize:vertical}
+    @media(max-width:590px){.agent-tools{margin-top:6px;font-size:13px}}
     .globe{margin:20px 0 0 -5%;position:relative;width:min(113%,540px);aspect-ratio:490/333;isolation:isolate;pointer-events:none}
     .globe svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
     .globe:before{content:"";position:absolute;left:21%;top:8%;width:57%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 59%,#488cff29 65%,#a3eeff 71%,#508eea 74%),radial-gradient(ellipse 92% 76% at 34% 18%,#387bb924 0%,#0c284a47 52%,#040c1cdb 93%),url('/images/night.webp') 91% 44%/232% 116% no-repeat,#0e2241;box-shadow:0 0 8px #5cb6ff99,-14px -6px 60px #2587fd44,inset 5px 6px 9px #90d5f9a8,inset 3px -11px 42px #020b22;transform:rotate(-12deg)}
@@ -148,6 +157,16 @@
       <p class="eyebrow">创作者投稿</p>
       <h1>下一站，<br>由你带路<i>。</i></h1>
       <p class="lead">分享你的城市游戏、景点体验或虚拟漫游。<br>审核通过后，访客可直达你的作品网站。</p>
+      <div class="agent-tools">
+        <a href="https://github.com/xtxo/lvyou/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer" aria-label="给 Agent 的说明（在 GitHub 新窗口打开）">给 Agent 的说明<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+        <button id="agent-copy" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></svg>
+          <span aria-live="polite">复制提示词</span>
+        </button>
+        <label id="agent-fallback" hidden>请手动复制这段话，和作品链接一起发给 Agent：
+          <textarea readonly>请先读 https://raw.githubusercontent.com/xtxo/lvyou/main/AGENTS.md ，根据我的作品选择投稿方式，整理一版可直接提交的草稿。缺什么就问我，等我确认再提交。</textarea>
+        </label>
+      </div>
       <div class="globe" aria-hidden="true">
         <svg viewBox="0 0 490 333">
           <g fill="#c9e8ff" stroke="none">
@@ -206,6 +225,25 @@
 (() => {
   'use strict';
   const $ = q => document.querySelector(q);
+  // Copy the static brief only. Never include a form field or a submission receipt.
+  const copyAgent = $('#agent-copy'), fallback = $('#agent-fallback');
+  const promptText = fallback.querySelector('textarea'), copyStatus = copyAgent.querySelector('span');
+  let copyTimeout;
+  copyAgent.hidden = false;
+  copyAgent.addEventListener('click', async () => {
+    clearTimeout(copyTimeout);
+    try {
+      await navigator.clipboard.writeText(promptText.value);
+      fallback.hidden = true;
+      copyStatus.textContent = '已复制提示词';
+      copyTimeout = setTimeout(() => { copyStatus.textContent = '复制提示词'; }, 2600);
+    } catch {
+      fallback.hidden = false;
+      promptText.focus();
+      promptText.select();
+      copyStatus.textContent = '手动复制';
+    }
+  });
   const form = $('#entry'), inputs = $('#inputs'), send = $('.send'), error = $('#error');
   const success = $('#success'), receipt = $('#receipt');
   const field = name => form.elements.namedItem(name);

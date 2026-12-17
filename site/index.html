@@ -122,7 +122,7 @@
 </script>
 <!-- The native portal is usable before any script; don't queue cloud effects ahead of the globe. -->
 <script defer src="./assets/home-globe-v1.js?v=homeimages1"></script>
-<script defer src="./assets/home-v1.js?v=looks4"></script>
+<script defer src="./assets/home-v1.js?v=looks5"></script>
 <script defer src="./assets/time-stops.js?v=trail1"></script>
 <script defer src="./assets/cloud-flight-v4.js?v=glide1"></script>
 <script>
@@ -183,6 +183,15 @@ p,h1,h2,h3{margin:0}
 .mast nav,.mast nav a{display:flex;align-items:center;white-space:nowrap}
 .mast nav{gap:clamp(16px,2.3vw,38px);color:#e8f2ff;font-size:.91rem}
 .mast nav a{min-height:40px;gap:7px}
+.mast .nav-github{justify-content:center;font:600 .97em/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:-.02em}
+.nav-github svg,.join-agent svg:first-child{width:19px;height:19px;fill:var(--white);flex:none}
+@media(max-width:540px){
+  .mast .nav-github{width:40px}
+  .mast .nav-github span{display:none}
+  .mast .nav-github svg{width:21px;height:21px}
+}
+@media(max-width:380px){.mast nav[aria-label]{column-gap:6px}.mast .nav-github{width:36px}}
+@media(max-width:319px){.mast nav .nav-github{display:none}}
 .mast small{font:600 .7rem ui-monospace,monospace;color:var(--lime)}
 .nav-enter{padding:0 16px;border:1px solid var(--line);border-radius:99px;background:#07112280}
 .nav-enter .icon{color:var(--lime)}
@@ -369,7 +378,17 @@ footer li a{text-decoration:underline}
 .community h2{font:750 clamp(1.9rem,4.5vw,3.65rem)/1.15 'Noto Serif CJK SC','Songti SC','SimSun',serif;color:#f4efff}
 .community-copy>p:not(.era-kicker){margin-top:13px;line-height:1.7;color:#d4e1ed;text-wrap:pretty;max-width:44em}
 .community-links{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:19px}
-.community-links .primary{font-size:.9rem;min-height:44px;padding:0 14px}
+.community-links a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:.9rem;min-height:44px;border-radius:99px}
+.community-links .primary{padding:0 16px}
+.join-agent{padding:0 13px;color:#e5edf8;border:1px solid var(--line)}
+.join-agent .icon{width:14px;height:14px;color:#adc1d8}
+.join-agent:hover,.join-agent:focus-visible{color:var(--lime);border-color:var(--lime)}
+@media(max-width:390px){
+  .community-links{gap:8px}
+  .community-links a{font-size:.82rem;gap:5px;padding-inline:10px}
+  .join-agent svg:first-child{width:16px;height:16px}
+}
+@media(max-width:345px){.community-links a{width:100%}}
 .community-stamp{align-self:center;justify-self:center;aspect-ratio:1;display:grid;align-content:center;justify-items:center;width:min(90%,230px);border-radius:50%;border:1px dashed #dbe89963;color:var(--lime);rotate:-10deg}
 .community-stamp svg{width:46%;height:auto;aspect-ratio:1}.community-stamp b{letter-spacing:.2em;font-size:1em}.community-stamp span{letter-spacing:.13em;font-size:.59em;padding-top:4px}
 @media(max-width:620px){.mast .nav-dest{display:none}.community{grid-template-columns:1fr}.community-stamp{display:none}}
@@ -625,6 +644,30 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
       <path d="M11 32a16 16 0 0 1 24-21M39.5 19.5A16 16 0 0 1 16 38.2M10.6 20C-4 35.5 5 42 29 24"/>
     </g><path d="m44.5 4-9.7 21-3.4-8.4-10-3.1z" fill="currentColor"/>
   </symbol>
+  <!-- GitHub mark · https://github.com/primer/octicons
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+  -->
+  <symbol id="github-mark" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
   <symbol id="map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></symbol>
   <symbol id="time" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 1.3 7M12 7v5l4 2"/></symbol>
@@ -632,7 +675,9 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
 <div class="universe" aria-hidden="true"><canvas id="sky"></canvas><i class="meteor"></i></div>
 <header class="mast">
   <a class="brand" href="./" aria-label="网上旅游 LVYOU.APP 首页"><svg aria-hidden="true"><use href="#brandmark"/></svg><span><b>网上旅游</b><em>LVYOU.APP</em></span></a>
-  <nav aria-label="导航"><a class="nav-join" href="./submit/">提交作品</a><a class="nav-dest" href="#destinations">景点一览 <small>07</small></a><a class="nav-enter" href="./world/?view=map"><svg class="icon" aria-hidden="true"><use href="#map"/></svg>全景地图</a></nav>
+  <nav aria-label="导航">
+    <a class="nav-github" href="https://github.com/xtxo/lvyou" target="_blank" rel="noopener noreferrer" aria-label="GitHub：网上旅游项目（新窗口）" title="GitHub · 网上旅游"><svg aria-hidden="true"><use href="#github-mark"/></svg><span>GitHub</span></a>
+    <a class="nav-join" href="./submit/">提交作品</a><a class="nav-dest" href="#destinations">景点一览 <small>07</small></a><a class="nav-enter" href="./world/?view=map"><svg class="icon" aria-hidden="true"><use href="#map"/></svg>全景地图</a></nav>
 </header>
 <main>
 <section class="hero" aria-labelledby="title">
@@ -665,6 +710,7 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
             <g class="leg near"><path d="M23 50h10v19h-9z" fill="#387785"/><path d="M23 66q6 1 9-1l5 3q2 3-2 4H24q-3-1-1-6" fill="#63463e"/><path d="M22 71h14l-1 2H23z" fill="#e4c18d"/></g>
             <g class="arm far"><path d="M39 40q6-2 7 3l5 10-7 4-6-10z" fill="var(--coat,#ea673a)"/><circle cx="49" cy="55" r="4" fill="var(--skin,#ffcf9d)"/></g>
             <path d="M21 40q11-8 21 2l3 15q-10 5-25 0z" fill="var(--coat,#ea673a)"/>
+            <path class="walker-neck" d="M30.5 34h6l1 8h-8z" fill="var(--skin,#ffcf9d)"/>
             <rect x="13" y="41" width="13" height="15" rx="4" fill="#386d64"/><path d="M13 45h10" stroke="#f7d394" stroke-width="3"/>
             <path class="scarf" fill="var(--silk,#1d8883)" d="M35 38C24 38 19 42 13 39L3 35l3 5-5 3c12 3 17-1 26 1l7 1z"/>
             <g class="arm near"><path d="M22 41q6-1 7 4l-6 10-7-2z" fill="var(--coat,#ea673a)"/><circle cx="20" cy="55" r="4" fill="var(--skin,#ffcf9d)"/></g>
@@ -767,7 +813,10 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
     <h2 id="join-title">下一站，由你来造。</h2>
     <p>网上旅游，可以去任何地方，也可以去任何时候。真实的城市、记忆里的街巷、书中的庭院，或还没人见过的未来，都可以在这里有一站。</p>
     <p>眼下这几个场景只是抛砖引玉。如果你做了能走进去逛的城市、游戏、展馆或想象世界，欢迎把它带来。作品经人工审核后收录，不会自动发布。</p>
-    <div class="community-links"><a href="./submit/" class="primary">提交作品 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+    <div class="community-links">
+      <a href="./submit/" class="primary">提交作品 <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+      <a class="join-agent" href="https://github.com/xtxo/lvyou/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer" aria-label="给 Agent 的说明（在 GitHub 新窗口打开）"><svg aria-hidden="true"><use href="#github-mark"/></svg>给 Agent 的说明<svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7"/></svg></a>
+    </div>
   </div>
   <div class="community-stamp" aria-hidden="true"><svg><use href="#brandmark"/></svg><b>LVYOU.APP</b><span>ANY PLACE · ANY TIME</span></div>
 </section>
