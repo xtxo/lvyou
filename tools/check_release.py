@@ -99,6 +99,9 @@ def main():
     files = [x.decode()[len(BASE):] for x in git("ls-tree", "-rz", "--name-only", ref, "site").split(b"\0") if x]
     # For v2 releases check the actual candidate before contacting either
     # production domain. Do not apply a newer contract retrospectively to v1.
+    legacy = "673190ffbc03e6c80c77f88f65fff8a50c0e2a47"
+    if "scene-spec/registry.json" not in files and ref != legacy:
+        sys.exit("STOP: missing scene contract registry in runtime commit")
     if "scene-spec/registry.json" in files:
         if git("diff", "--name-only", ref, "--", "site", "services").strip():
             sys.exit("STOP: working tree differs from recorded runtime")

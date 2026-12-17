@@ -170,6 +170,26 @@ def shell(read, folder):
     brand = page.one('data-lv-brand', 'a', header)
     need('网上旅游' in brand['text'] and any(n['tag'] == 'img' and any(p is brand for p in n['parents'])
          and local(folder, n['a'].get('src')) == '/assets/mark.svg' for n in page.nodes), 'missing official mark or 网上旅游')
+    need(any(n['tag'] == 'small' and n['text'].strip() == 'LVYOU.APP'
+             and any(p is brand for p in n['parents']) for n in page.nodes),
+         folder + ': missing visible LVYOU.APP wordmark')
+    # The slot itself starts hidden until a number is issued. An off-screen
+    # template, modal, inert block or the world external portal's slot is
+    # not a substitute for the actual HUD of a hosted scene.
+    def active_slot(n):
+        a, parents = n['a'], n['parents']
+        if n['tag'] != 'p' or a.get('data-lv-number') != 'active' or not parents:
+            return False
+        if any(p['off'] for p in parents) or 'inert' in a or a.get('aria-hidden') == 'true':
+            return False
+        if 'style' in a:
+            return False
+        parent = parents[-1]
+        if folder == 'song':
+            return parent['tag'] == 'main' and a.get('id') == 'song-pass-number'
+        return parent['a'].get('id') == ('arrival' if folder == 'world' else 'tag')
+
+    need(sum(active_slot(n) for n in page.all_nodes) == 1, folder + ': missing or misplaced active passport slot')
     for attr, label, path in [('data-lv-home', '首页', '/'), ('data-lv-base', '基地', '/world/')]:
         if folder == 'world' and label == '基地':
             mark = page.one(attr, 'span')
@@ -270,6 +290,11 @@ def self_test(read):
     song, era, world = ['site/' + f + '/index.html' for f in ('song', 'era', 'world')]
     cases = [
         (song, 'data-lv-brand', 'data-removed-brand', 'data-lv-brand'),
+        (song, '<small>LVYOU.APP</small>', '', 'wordmark'),
+        (song, 'data-lv-number="active"', '', 'active passport slot'),
+        (world, 'data-lv-number="active"', 'data-lv-number="other"', 'active passport slot'),
+        (era, '<p data-lv-number="active" hidden></p>',
+              '<template><p data-lv-number="active" hidden></p></template>', 'active passport slot'),
         (era, 'assets/mark.svg" alt=', 'assets/other.svg" alt=', 'official mark'),
         (song, 'data-lv-base', 'data-missing', 'data-lv-base'),
         (era, 'data-lv-home', 'hidden data-lv-home', 'data-lv-home'),
