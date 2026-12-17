@@ -1,0 +1,52 @@
+/* Keep both exits, the sound switch and the passport in their usual place. */
+body[data-era=xian] #xian-lookout{display:inline-flex;justify-content:center;align-items:center;gap:5px;background:linear-gradient(125deg,#50301f,#2b2030);border-color:#ffc475b8;color:#ffe0a4}
+#xian-lookout svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.lv-xian-climb #xian-lookout{visibility:hidden}
+body.xi-above :is(#hud,#stick,#markers,.xi-lights,.xi-spark,.xi-receipt,#xian-claim,#tag){display:none!important}
+.xi-lookout{position:absolute;z-index:2;inset:0;color:var(--xi-paper);font-family:var(--xi-song);pointer-events:none}
+.xi-horizon{position:absolute;inset:0;cursor:grab;pointer-events:auto;touch-action:none;background:linear-gradient(to top,#060e1dcf,transparent 27%)}
+.xi-horizon:active{cursor:grabbing}
+.xi-overline{position:absolute;left:max(var(--pad),env(safe-area-inset-left));top:calc(80px + env(safe-area-inset-top));font-size:14px;letter-spacing:.24em;text-shadow:0 1px 6px #10131c}
+.xi-overline:before{display:inline-block;content:'';width:18px;height:1px;background:#e6b377;margin:0 10px .33em 0}
+.xi-night-cut{position:fixed;inset:0;z-index:1;opacity:0;pointer-events:none;background:#091427}
+.xi-aria{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));width:100%;text-align:center;color:#fff3ce;pointer-events:none}
+.xi-couplet{padding:18px 0 8px;text-align:center;background:radial-gradient(ellipse at 50% 65%,#0b142bdb 0%,#0a142968 35%,transparent 71%);text-shadow:0 2px 5px #0e0c19,0 0 10px #0a1021}
+.xi-couplet small{display:block;font:500 13px/1.55 var(--xi-song);letter-spacing:.13em}
+.xi-couplet div{font:600 clamp(22px,3.3vw,42px)/1.64 var(--xi-song);letter-spacing:.15em}
+.xi-couplet span{display:inline-block}
+.xi-lookout[data-verse="1"] .xi-couplet span+span{display:none}
+.xi-lookout[data-verse="2"] .xi-couplet span:first-child{color:#cfb697;font-size:.78em}
+.xi-guide{margin:0 0 10px;font:500 14px/1.6 system-ui,"PingFang SC",sans-serif;color:#fff4dd;text-shadow:0 1px 3px #040711,0 1px 6px #000}
+.xi-tools{display:flex;justify-content:center;gap:9px;align-items:center}
+.xi-tools button{pointer-events:auto;min-height:46px;min-width:84px;border-radius:99px;padding:0 17px;font-size:.96rem;font-weight:630;color:#ffe7bd;background:#111b2bd9;border:1px solid #ffdda876;letter-spacing:.035em;touch-action:manipulation}
+.xi-tools #xi-read{background:#fed593;color:#352416;border-color:#ffe0ad}
+.xi-tools button:active{transform:scale(.966)}
+@media(max-width:560px){
+  .xi-aria{bottom:calc(17px + env(safe-area-inset-bottom))}
+  #xian-lookout svg{display:none}
+  .xi-tools{gap:6px}
+  .xi-tools button{padding:0 11px;min-width:0;font-size:13px}
+  .xi-guide{font-size:13px}
+  .xi-overline{top:calc(76px + env(safe-area-inset-top));font-size:12px;letter-spacing:.12em}
+  .xi-couplet span{display:block}
+  .xi-couplet div{font-size:26px}
+}
+@media(max-width:370px){
+  body[data-era=xian] #stops button{padding:4px}
+  body[data-era=xian] #stops small{margin-right:3px}
+  .xi-tools button{font-size:12px;padding:0 7px}
+}
+@media(max-height:510px){
+  .xi-aria{bottom:calc(6px + env(safe-area-inset-bottom))}
+  .xi-couplet{padding-block:5px}
+  .xi-couplet span{display:inline-block}
+  .xi-couplet div{font-size:20px;letter-spacing:.06em;line-height:1.44}
+  .xi-couplet small,.xi-guide{font-size:12px;margin-bottom:3px}
+  .xi-overline{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  .xi-lookout[data-verse="1"] .xi-couplet span:first-child,
+  .xi-lookout[data-verse="2"] .xi-couplet span+span{animation:xi-silver .72s ease both}
+  .xi-lookout[data-verse="3"] .xi-couplet span{animation:xi-silver .68s ease both}
+  @keyframes xi-silver{0%{opacity:.15;transform:translateY(4px)}100%{opacity:1;transform:translateY(0)}}
+}

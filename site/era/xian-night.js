@@ -119,7 +119,7 @@ export function night(T,scene,rnd){
       }
     }
   });
-  const un={now:u(0),delay:u(-1),salt:u(noise),bricks:u(stone),warmMasonry:u(warmMasonry),city:u(city),reflected:u(0)};
+  const un={vista:u(0),now:u(0),delay:u(-1),salt:u(noise),bricks:u(stone),warmMasonry:u(warmMasonry),city:u(city),reflected:u(0)};
   function material(v,f,other={}){
     return new T.ShaderMaterial({uniforms:un,vertexShader:v,fragmentShader:f,toneMapped:false,...other});
   }
@@ -131,7 +131,7 @@ export function night(T,scene,rnd){
     varying vec3 viewRay;
     void main(){viewRay=position; gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+position,1.);}
   `,`
-    varying vec3 viewRay; uniform sampler2D salt,city; uniform vec3 lunarDir; uniform float now,delay;
+    varying vec3 viewRay; uniform sampler2D salt,city; uniform vec3 lunarDir; uniform float now,delay,vista;
     float n(vec2 p){return texture2D(salt,p/256.).g;}
     float cloud(vec2 p){return .56*n(p)+.24*n(p*2.03)+.13*n(p*4.17)+.07*n(p*9.1);}
     void main(){
@@ -158,7 +158,18 @@ export function night(T,scene,rnd){
       col=mix(col,veil+.23*glow,alpha*.48);
       col+=vec3(.048,.074,.098)*edge*alpha*(.29+glow);
       col=mix(col,disc,1.-smoothstep(.033,.035,dist));
-      if(d.y<.25){
+      if(vista>.5){
+        // The panorama sees below the horizon. Soften the distant skyline
+        // into atmosphere instead of stretching its bottom texel downward.
+        float horizon=exp(-12.*abs(d.y+.01));
+        vec3 dusk=mix(vec3(.28,.35,.52),vec3(.88,.53,.347),horizon);
+        vec3 cityMask=texture2D(city,vec2(.5+a/6.283185,clamp(.69+d.y*7.,.015,.985))).rgb;
+        vec3 distantView=mix(vec3(.51,.386,.424),vec3(.236,.255,.377),cityMask.r);
+        distantView+=vec3(.52,.29,.108)*cityMask.g+vec3(.18,.37,.49)*cityMask.b;
+        col=mix(col,dusk,.65*(1.-smoothstep(.02,.095,d.y)));
+        col=mix(col,distantView,smoothstep(.01,.22,cityMask.r)*(1.-smoothstep(.017,.05,d.y)));
+        col=mix(col,vec3(.235,.266,.394),1.-smoothstep(-.121,-.046,d.y));
+      }else if(d.y<.25){
         vec3 cityMask=texture2D(city,vec2(.5+a/6.283185,max(.006,.164+d.y*3.32))).rgb;
         vec3 distant=mix(vec3(.39,.342,.431),vec3(.106,.154,.263),cityMask.r);
         distant+=vec3(.89,.49,.163)*cityMask.g+vec3(.36,.735,.85)*cityMask.b;

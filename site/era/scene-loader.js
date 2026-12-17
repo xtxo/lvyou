@@ -35,12 +35,12 @@
     document.querySelector('meta[name=theme-color]').content='#33494c';
   }
   if(info.id==='xian'){
-    for(const file of ['./xian.css?v=hanging-blessing1','./xian-climb.css?v=1']){
+    for(const file of ['./xian.css?v=hanging-blessing1','./xian-climb.css?v=1','./xian-lookout.css?v=moonwalk1']){
       const link=document.createElement('link');link.rel='stylesheet';link.href=file;document.head.append(link);
     }
     journeyVeil=document.createElement('div');journeyVeil.id='xian-climb-veil';journeyVeil.setAttribute('aria-hidden','true');
     document.querySelector('main').append(journeyVeil);
-    import('./xian-ui.js?v=sound1').catch(e=>console.warn('西安灯影暂不可用',e));
+    import('./xian-ui.js?v=moonwalk1').catch(e=>console.warn('西安灯影暂不可用',e));
     reset.textContent='回到护城河';
     const source=document.createElement('a');
     source.href=info.source;source.target='_blank';source.rel='noopener noreferrer';
@@ -50,7 +50,7 @@
   }
   function fallback(){
     if(!active)return;
-    active=false;clearTimeout(timer);cancelAnimationFrame(raf);renderer?.dispose();
+    active=false;data?.lookout?.finish();clearTimeout(timer);cancelAnimationFrame(raf);renderer?.dispose();
     stage.replaceChildren();stage.style.backgroundImage='url("'+info.cover+'")';
     stage.setAttribute('role','img');stage.setAttribute('aria-label',info.label+'的三维场景截图');
     status.hidden=true;$('#scene-fallback').hidden=false;document.body.classList.remove('ready');document.body.classList.add('fallback');
@@ -85,7 +85,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=opening3':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=xianwarm2':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=looks5')]).then(([T,mod,{createTraveler}])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=opening3':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=moonwalk1':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=moonwalk1')]).then(([T,mod,{createTraveler}])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
@@ -179,6 +179,7 @@
       b.append(n,document.createTextNode(s.label));b.onclick=()=>select(s,i);stops.append(b);menu.push(b);
       const pin=document.createElement('button');pin.type='button';pin.hidden=true;pin.className='scene-pin';pin.textContent=s.label;pin.onclick=()=>select(s,i);markers.append(pin);pins.push(pin);
     });
+    data.lookout?.mount({stops,blocked:()=>!!ride,stop:clearWalk});
     reset.onclick=()=>{
       ride=null;endRide();data.arrive?.(null,-1);
       if(info.id==='eiffel')window.dispatchEvent(new CustomEvent('lvyou:eiffel-stop',{detail:{index:-1}}));
@@ -251,7 +252,7 @@
     const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
     const has=(...v)=>v.some(k=>keys.has(k))?1:0;
     addEventListener('keydown',e=>{
-      if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select'))return;
+      if(data.lookout?.active||e.altKey||e.metaKey||e.ctrlKey||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select'))return;
       if(ride){if(e.code==='Escape'&&!document.querySelector('#lv-flight'))endRide();if(movement.includes(e.code))e.preventDefault();return;}
       if(movement.includes(e.code)){e.preventDefault();keys.add(e.code)}
       if(e.code==='Escape'&&!document.querySelector('#lv-flight'))detail.hidden=true;
@@ -261,7 +262,7 @@
     document.addEventListener('visibilitychange',()=>{previous=0;if(document.hidden)clearWalk()});
     addEventListener('resize',resize);
     function walk(dt){
-      if(ride)return;
+      if(ride||data.lookout?.active)return;
       const forward=has('KeyW','ArrowUp')-has('KeyS','ArrowDown')-joy.y;
       const right=has('KeyD','ArrowRight')-has('KeyA','ArrowLeft')+joy.x;
       const next=traveler.walk({x,z,yaw,forward,right,dt,speed:data.speed||3.8,canWalk:data.canWalk});
@@ -302,6 +303,7 @@
       try{
         walk(dt);camera();
         traveler.frame(cam,{x,z,y:data.ground(x,z),yaw,pitch,dt,reduced:reduce.matches,ride:!!ride,canWalk:data.canCamera||data.canWalk,ground:data.ground});
+        if(data.lookout?.active)data.lookout.frame(cam,dt,reduce.matches);
         if(!ride)data.pose?.(x,z);data.update?.(elapsed,dt,reduce.matches,cam);r.render(world,cam);labels();refreshHover(t);
         if(info.id==='spring'&&window.lvSpringCapture){
           const cb=window.lvSpringCapture;window.lvSpringCapture=null;

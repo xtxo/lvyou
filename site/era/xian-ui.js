@@ -157,6 +157,7 @@ function grit(t,hz,peak,tail) {
 }
 const patterns = {
   on:[[438,.19,.11,0],[681,.11,.18,.052]],
+  moon:[[587,.1,.62,0],[881,.044,.74,.05]],
   select:[[423,.17,.075,0,346],[581,.09,.115,.045]],
   bridge:[[201,.25,.087,0,155],[428,.16,.19,.065],[573,.095,.21,.117]],
   court:[[381,.24,.16,0],[512,.12,.22,.091]],
@@ -198,6 +199,19 @@ sound.addEventListener('click',e=>{
   if(on&&unlock())play('on',undefined,0,true);
 });
 
+// Two soft wooden beats answer the second line. Never starts a microphone.
+window.addEventListener('lvyou:xian-verse',e=>{
+  if(muted||document.hidden||!ac||!bus||ac.state!=='running')return;
+  if(e.detail?.verse!==3){play('moon');return;}
+  try{
+    for(const lag of [.075,.49,1.39,1.82]){
+      const t=ac.currentTime+lag;
+      grit(t,625,.098,.111);
+      tone(t,166,.14,.219,89);
+      tone(t,325,.047,.16,270);
+    }
+  }catch{releaseAudio();}
+});
 const landmarks = {bridge:'踏上吊桥',court:'抵达瓮城',climb:'沿阶登城',rampart:'登上城墙'};
 let receiptTimer, lastArrival=-Infinity;
 function clearReceipt() { clearTimeout(receiptTimer); receipt.hidden=true; }
