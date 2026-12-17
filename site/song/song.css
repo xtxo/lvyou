@@ -149,3 +149,83 @@ body:not(.ready) :is(#stick,#overview,#song-sound,#sail,.tip),.ready #loading,.f
 .afloat main:after{height:min(23%,144px)}
 .afloat #sail{background:rgba(34,38,33,.73)}
 .afloat .title{opacity:.83}
+
+
+#song-chart-open{position:absolute;right:var(--r);top:calc(103px + env(safe-area-inset-top));z-index:3;min-width:56px;min-height:44px;
+  padding:0 12px;border:1px solid #f7d6a473;border-radius:5px;background:#292d24cf;color:var(--gold);
+  font:600 15px var(--serif);box-shadow:0 4px 18px #15191652;backdrop-filter:blur(5px)}
+#song-chart-open svg{width:16px;height:16px}
+#song-chart-open[hidden],#song-encounter[hidden],#song-heard[hidden],#song-talk-again[hidden],
+.afloat :is(#song-chart-open,#song-encounter,#song-heard),.song-talking :is(#song-encounter,#song-heard){display:none}
+#song-encounter{position:absolute;left:var(--tag-x,50%);top:var(--tag-y,44%);transform:translate(-50%,-100%);z-index:3;
+  min-height:44px;padding:0 11px;border:1px solid #efcf94a6;border-radius:7px;background:#2b3026f2;color:#ffedc4;
+  text-shadow:0 1px 2px #2b2515;font:700 15px var(--serif);white-space:nowrap;box-shadow:0 5px 20px #2a201551}
+#song-encounter::after{content:"";position:absolute;top:100%;left:calc(50% - 5px);border:5px solid transparent;border-top-color:#efce94}
+#song-encounter i{flex:none;width:6px;height:6px;border:1px solid #ffdfaa;background:#ce9d50;transform:rotate(45deg)}
+#song-encounter kbd{border:1px solid #ffe1a481;border-radius:3px;padding:1px 4px;font:600 11px ui-monospace,monospace}
+#song-encounter kbd[hidden]{display:none}
+#song-heard{position:absolute;z-index:2;top:clamp(85px,17vh,164px);left:50%;transform:translateX(-50%);max-width:min(66vw,410px);
+  padding:7px 12px;text-align:center;text-wrap:balance;font:600 15px var(--serif);color:#fff1cc;
+  background:#242921b6;border-bottom:1px solid #efd09573;pointer-events:none;text-shadow:0 1px 2px #211c19}
+.song-window{border:0;padding:0;background:transparent;color:#33281a;max-width:calc(100vw - 24px);overflow:visible}
+.song-window::backdrop{background:#1116104a}
+#song-dialogue{inset:auto 0 calc(28px + env(safe-area-inset-bottom));width:min(610px,calc(100vw - 26px));max-height:calc(100dvh - 65px)}
+.song-paper{max-height:inherit;overflow:auto;background:radial-gradient(ellipse at 0 0,#f5e8c7,#e9d3a5 90%);
+  border:1px solid #be9a61;border-radius:7px;box-shadow:inset 0 0 0 4px #fef4d8a6,inset 0 0 32px #895a1726,0 14px 56px #161811ae;
+  padding:16px 19px;font-family:var(--serif);line-height:1.5}
+.song-character{display:flex;gap:11px;align-items:center;text-align:left}
+.song-character p{font-size:13px;color:#755731;font-weight:700;letter-spacing:.13em}
+.song-character h2{font-size:25px;line-height:1.15;font-weight:800;letter-spacing:.11em}
+.song-seal{flex:none;width:37px;height:40px;display:grid;place-content:center;border-radius:3px;background:#993d29;color:#fff3d2;
+  font-weight:700;font-size:23px;box-shadow:inset 0 0 0 3px #edc29396;transform:rotate(-4deg)}
+.song-character button{margin-left:auto;width:46px;height:44px;border-radius:5px;min-width:44px;color:#493623}
+.song-character button:hover,#song-talk-again:hover{background:#6c482223}
+#song-line{margin:13px 2px 11px;font-size:clamp(17px,2.3vw,22px);font-weight:700;min-height:1.5em;text-wrap:pretty;line-height:1.68}
+#song-choices,#song-chart-list{display:flex;flex-wrap:wrap;gap:6px}
+#song-choices button,#song-chart-list button{min-height:44px;color:#493019;justify-content:flex-start;
+  border:1px solid #af895b9c;border-radius:4px;padding:0 9px;background:#fff6d866;font-size:15px;font-weight:650}
+#song-choices button b,#song-chart-list button b{font:700 11px/1 ui-monospace,monospace;color:#866033}
+#song-choices button:hover,#song-choices button[aria-pressed=true],#song-chart-list button:hover{background:#8e4b2a21;border-color:#ad743c}
+#song-talk-again{color:#6a4a26;min-height:44px;padding:0 8px;font-size:13px}
+#song-talk-again svg{width:15px;height:15px}
+#song-chart{width:min(514px,calc(100vw - 24px));max-height:calc(100dvh - 28px)}
+#song-chart .song-paper{padding-bottom:15px}
+#song-chart-paper{position:relative;margin-top:9px;aspect-ratio:470/360;background:#f1dfb6;
+  overflow:hidden;border:1px solid #bf9e69;box-shadow:inset 0 0 20px #8052183d;border-radius:5px}
+#song-chart-paper>svg{width:100%;height:100%;stroke-width:1.7;position:absolute;inset:0;overflow:hidden}
+.chart-gridfill{stroke:none}
+#song-chart-grid path{stroke:#b495622b;stroke-width:1.4}
+.chart-water{fill:#9eb1a1;stroke:#697966;opacity:.84}
+.chart-current,.chart-city,.chart-n{stroke:#715e45;opacity:.38}
+.chart-current{stroke:#f5edd0}
+#song-chart-paper text{font:700 16px var(--serif);fill:#604730;stroke:none;opacity:.84}
+#song-chart-traces path{stroke:#8c532f;stroke-width:2.5;stroke-dasharray:1.4 5.1;stroke-linecap:round}
+.chart-player{fill:#e66e3b;stroke:#fcf2cf;stroke-width:2.2}
+.chart-pin{position:absolute;transform:translate(-50%,-50%);width:35px;height:35px;border-radius:50%;color:#fff0c9;
+  background:#8d422c;border:2px solid #f6e3b7;font:750 15px system-ui,sans-serif;box-shadow:0 1px 5px #66402180}
+.chart-pin.seen{background:#475b47}
+#song-chart-list{margin-top:9px;display:grid;grid-template-columns:repeat(3,1fr)}
+#song-chart-list button.seen b{color:#375b48}
+@media(max-width:550px){
+  #song-chart-open{top:calc(94px + env(safe-area-inset-top));min-width:44px;padding:0 8px;min-height:44px;font-size:14px}
+  #song-heard{font-size:13px;top:139px}
+  .song-paper{padding:12px 13px}
+  #song-line{margin-top:9px}
+  .song-character h2{font-size:22px}
+  #song-choices button,#song-chart-list button{font-size:14px}
+  #song-chart-paper .chart-pin{width:34px;height:34px;font-size:13px}
+}
+@media(max-height:550px){
+  #song-dialogue{inset:auto 0 9px;max-height:calc(100dvh - 32px)}
+  #song-line{font-size:18px;margin:6px 0}
+  #song-chart-paper{max-height:calc(100dvh - 177px);min-height:116px;max-width:calc((100dvh - 177px)*1.305);margin:6px auto 0}
+  .song-paper{padding:10px 12px}
+  .song-character h2{font-size:20px}
+}
+@media(pointer:coarse){#song-encounter kbd{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  #song-dialogue[open] .song-paper,#song-chart[open] .song-paper{animation:song-open .19s ease-out both}
+  .fresh{animation:song-voice .26s ease-out both}
+  @keyframes song-open{from{transform:translateY(7px);opacity:.72}to{transform:translateY(0);opacity:1}}
+  @keyframes song-voice{from{opacity:.55;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+}

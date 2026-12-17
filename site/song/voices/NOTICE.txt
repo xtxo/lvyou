@@ -1,0 +1,6 @@
+LVYOU.APP · 清明上河图 · 街市人物语音
+对白和叫卖词为本体验原创写作。人物和情节为虚构，语音为现代普通话，不是对北宋市井口音的复原。未引用影视或游戏录音。
+
+Original dialogue and calls written for LVYOU.APP. Synthetic Mandarin performances rendered offline with Hexgrad's Kokoro-82M-v1.1-zh (Apache License, Version 2.0), using the sherpa-onnx distribution. No model weights are served by this site.
+https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh
+https://www.apache.org/licenses/LICENSE-2.0

@@ -10,6 +10,8 @@ function makeMixer(ctx){
   const rate=14400, tau=2*PI, master=ctx.createGain();
   master.gain.value=0;
   master.connect(ctx.destination);
+  const ambient=ctx.createGain();
+  ambient.connect(master);
   let seed=12637;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
   const pick=(lo,hi)=>lo+(hi-lo)*random();
@@ -98,8 +100,8 @@ function makeMixer(ctx){
     source.connect(gain);
     if(ctx.createStereoPanner){
       const p=ctx.createStereoPanner();
-      p.pan.value=pan;gain.connect(p);p.connect(master);
-    }else gain.connect(master);
+      p.pan.value=pan;gain.connect(p);p.connect(loop?ambient:master);
+    }else gain.connect(loop?ambient:master);
     if(!loop){live.add(source);source.onended=()=>live.delete(source)}
     source.start(0,offset);
     return gain.gain;
@@ -108,6 +110,7 @@ function makeMixer(ctx){
   const street=[play(market,0,-.49,1,true),play(market,0,.49,1.062,true,4.45)];
   let last=-10,next=4.76,footSide=1,prior=-1;
   return {
+    master,ambient,
     setActive(on){
       const now=ctx.currentTime;
       master.gain.cancelScheduledValues(now);
@@ -151,6 +154,60 @@ export function soundscape(scene,cam,button){
   if(!Audio||!button)return silent;
   let ctx,mixer,disposed=false,away=false,armed=false,active=false,cycle=PI/2;
   let events=new WeakMap(),lastZ=0,overview=true;
+  let voiced=null,voiceAmp=null,voicePan=null,pendingVoice=null,voiceToken=0;
+  const voiceCache=new Map();
+  const canSpeak=(pending=false)=>active&&canPlay()&&ctx&&(pending?ctx.state!=='closed':ctx.state==='running');
+  function stopVoice(){
+    voiceToken++;
+    pendingVoice?.abort();pendingVoice=null;
+    if(voiced){try{voiced.stop()}catch{}voiced=null}
+    voiceAmp=voicePan=null;
+    if(mixer&&ctx.state!=='closed'){
+      const p=mixer.ambient.gain,t=ctx.currentTime;
+      p.cancelScheduledValues(t);p.setTargetAtTime(1,t,.13);
+    }
+  }
+  function voicePose(pan,gain){
+    if(!canSpeak()||!voiced)return;
+    const t=ctx.currentTime;
+    voiceAmp?.setTargetAtTime(unit(gain),t,.095);
+    voicePan?.setTargetAtTime(min(1,max(-1,pan)),t,.095);
+  }
+  async function voice(url,{pan=0,gain=.5}={}){
+    if(!active||!canPlay()||!ctx||ctx.state==='closed')return false;
+    const address=new URL(url,location.href);
+    if(address.origin!==location.origin||!address.pathname.startsWith(new URL('./voices/',import.meta.url).pathname))return false;
+    stopVoice();const token=voiceToken;
+    try{
+      let buffer=voiceCache.get(address.href);
+      if(!buffer){
+        const req=new AbortController();pendingVoice=req;
+        const response=await fetch(address,{signal:req.signal,credentials:'omit'});
+        if(!response.ok||token!==voiceToken)return false;
+        const bytes=await response.arrayBuffer();
+        if(token!==voiceToken)return false;
+        buffer=await ctx.decodeAudioData(bytes);
+        if(token!==voiceToken)return false;
+        if(voiceCache.size>=8)voiceCache.delete(voiceCache.keys().next().value);
+        voiceCache.set(address.href,buffer);
+      }
+      if(!canSpeak()||token!==voiceToken)return false;
+      pendingVoice=null;
+      const src=ctx.createBufferSource(),amp=ctx.createGain();
+      src.buffer=buffer;voiceAmp=amp.gain;voiceAmp.value=unit(gain);
+      src.connect(amp);
+      if(ctx.createStereoPanner){
+        const stereo=ctx.createStereoPanner();
+        voicePan=stereo.pan;voicePan.value=min(1,max(-1,pan));amp.connect(stereo);stereo.connect(mixer.master);
+      }else amp.connect(mixer.master);
+      const p=mixer.ambient.gain,t=ctx.currentTime;
+      p.cancelScheduledValues(t);p.setTargetAtTime(.45,t,.083);
+      voiced=src;
+      src.onended=()=>{if(voiced===src){voiced=null;stopVoice()}};
+      src.start();
+      return true;
+    }catch{return false;}
+  }
   const canPlay=()=>!disposed&&!away&&!document.hidden&&isSoundEnabled();
   function sync(){
     if(!ctx||disposed)return;
@@ -160,7 +217,7 @@ export function soundscape(scene,cam,button){
       // Reduced-motion scenes can sleep indefinitely between input frames.
       // Never require another frame or a movement to hear an unlocked scene.
       if(on)mixer.mix(lastZ,overview);
-      else events=new WeakMap();
+      else {events=new WeakMap();stopVoice()}
       mixer.setActive(on);
     }
     if(on&&ctx.state!=='running')ctx.resume().catch(()=>{});
@@ -188,7 +245,7 @@ export function soundscape(scene,cam,button){
   function show(){away=false;sync()}
   function dispose(){
     if(disposed)return;
-    off();hide();disposed=true;
+    off();hide();stopVoice();voiceCache.clear();disposed=true;
     button.hidden=true;button.removeEventListener('click',toggle);
     document.removeEventListener('visibilitychange',sync);
     window.removeEventListener('pagehide',hide);
@@ -230,5 +287,5 @@ export function soundscape(scene,cam,button){
       }
     }
   }
-  return {tick,dispose};
+  return {tick,dispose,voice,stopVoice,voicePose,canSpeak};
 }

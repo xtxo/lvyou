@@ -6,24 +6,27 @@
 <meta name="theme-color" content="#292a24">
 <title>清明上河图 · 汴京画游 | 网上旅游 LVYOU.APP</title>
 <link rel="icon" href="../assets/mark.svg">
-<link rel="stylesheet" href="./song.css?v=bian2">
+<link rel="stylesheet" href="./song.css?v=market1">
 <!-- flight:start -->
 <script>(()=>{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&new URLSearchParams(location.search).get("flight")==="cloud"){document.documentElement.classList.add("lv-incoming");setTimeout(()=>document.documentElement.classList.remove("lv-incoming"),2500)}})();</script>
 <link rel="stylesheet" href="../assets/cloud-flight-v4.css?v=glide1">
 <script defer src="../assets/cloud-flight-v4.js?v=glide1"></script>
 <!-- flight:end -->
-<script defer src="./path.js?v=bian2"></script>
+<script defer src="./path.js?v=market1"></script>
 <link rel="stylesheet" href="../assets/travel-passport.css?v=1">
 <script defer src="../assets/travel-passport.js?v=5"></script>
 <!-- Scene assets are fetched only after navigating to Song. -->
 <link rel="modulepreload" href="../assets/three.module.min.js">
 <link rel="modulepreload" href="../assets/three.core.min.js">
 <link rel="modulepreload" href="../assets/traveler-avatar.js?v=step1">
-<link rel="modulepreload" href="./river.js?v=bian2">
-<link rel="modulepreload" href="./bian.js?v=bian2">
-<link rel="modulepreload" href="./river-light.js?v=bian2">
-<link rel="modulepreload" href="./life.js?v=bian2">
-<link rel="modulepreload" href="./sound.js?v=bian2">
+<link rel="modulepreload" href="./river.js?v=market1">
+<link rel="modulepreload" href="./bian.js?v=market1">
+<link rel="modulepreload" href="./river-light.js?v=market1">
+<link rel="modulepreload" href="./life.js?v=market1">
+<link rel="modulepreload" href="./sound.js?v=market1">
+<link rel="modulepreload" href="./lanes.js?v=market1">
+<link rel="modulepreload" href="./navigate.js?v=market1">
+<link rel="modulepreload" href="./encounter.js?v=market1">
 <link rel="modulepreload" href="../assets/scene-sound.js?v=1">
 </head>
 <body>
@@ -38,10 +41,55 @@
 </header>
 <main>
   <p id="song-pass-number" data-lv-number="active" hidden></p>
-  <div id="stage" role="group" aria-label="汴河两岸的三维画境。拖动环顾，方向键或 WASD 行走，也可选择下方的三站。"></div>
+  <div id="stage" role="group" aria-label="汴河两岸的三维画境。拖动环顾，方向键或 WASD 行走，按 E 与身边人物交谈，也可打开舆图选择去处。"></div>
   <div class="title"><h1>清明上河图</h1><span>北宋</span></div>
   <div id="loading" role="status">展开汴京画卷…</div>
   <div id="stick" aria-hidden="true"><i></i></div>
+  <button type="button" id="song-chart-open" aria-label="打开汴京舆图" aria-keyshortcuts="G" aria-haspopup="dialog" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6Zm6-2v14m6-12v14"/></svg><span>舆图</span>
+  </button>
+  <button id="song-encounter" type="button" aria-keyshortcuts="E" aria-haspopup="dialog" hidden>
+    <i aria-hidden="true"></i><span></span><kbd>E</kbd>
+  </button>
+  <div id="song-heard" hidden aria-live="off"></div>
+  <dialog id="song-dialogue" aria-labelledby="song-dialogue-name" class="song-window">
+    <article class="song-paper">
+      <div class="song-character">
+        <div class="song-seal" aria-hidden="true">汴</div>
+        <div><p id="song-role"></p><h2 id="song-dialogue-name"></h2></div>
+        <button id="song-talk-close" type="button" aria-label="结束交谈"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <p id="song-line" aria-live="polite" aria-atomic="true"></p>
+      <div id="song-choices" role="group" aria-label="你想问什么"></div>
+      <button id="song-talk-again" type="button" aria-label="重听这句话" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm12-1q4 4 0 8m3-11q7 7 0 14"/></svg>重听</button>
+    </article>
+  </dialog>
+  <dialog id="song-chart" aria-labelledby="song-chart-heading" class="song-window">
+    <article class="song-paper">
+      <div class="song-character">
+        <div class="song-seal" aria-hidden="true">图</div>
+        <div><p>汴河两岸</p><h2 id="song-chart-heading">汴京舆图</h2></div>
+        <button id="song-chart-close" type="button" aria-label="合上舆图"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div id="song-chart-paper">
+        <svg viewBox="0 0 470 360" aria-hidden="true">
+          <defs>
+            <pattern id="song-chart-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32"/></pattern>
+          </defs>
+          <rect class="chart-gridfill" width="470" height="360" fill="url(#song-chart-grid)"/>
+          <path class="chart-water" d="M-12 204C79 197 112 187 167 192S310 216 488 198L487 264C319 277 212 246 161 247S31 269-10 255Z"/>
+          <path class="chart-current" d="M8 236c55 0 101-17 159-15m115 2c48 7 96 11 172 1M244 235c27 2 66 8 109 8"/>
+          <path class="chart-city" d="M28 96h45m66 0h110m-189-25v51m83-55v56m-54-28v-23h40v23"/>
+          <g id="song-chart-traces"></g>
+          <text x="153" y="84">城内</text><text x="213" y="238">汴 河</text>
+          <path class="chart-n" d="M424 53v38m-8-23 8-15 8 15m-16 16h16"/>
+          <text class="chart-n-label" x="416" y="43">北</text>
+          <circle class="chart-player" id="song-chart-dot" cx="0" cy="0" r="6" opacity="0"/>
+        </svg>
+      </div>
+      <div id="song-chart-list" role="group" aria-label="舆图上可去的地方"></div>
+    </article>
+  </dialog>
   <section class="journey" aria-label="漫游汴京">
     <div id="chapter" aria-live="polite" aria-atomic="true"><h2>汴河两岸</h2><p>沿河入市，过虹桥，望城楼。</p></div>
     <button type="button" id="sail" hidden aria-pressed="false" aria-keyshortcuts="B" title="随舟看虹桥 (B)">
@@ -52,7 +100,7 @@
       <button type="button" data-stop="1" aria-pressed="false"><b>贰</b>虹桥</button>
       <button type="button" data-stop="2" aria-pressed="false"><b>叁</b>汴京城门</button>
     </div>
-    <p class="tip"><span>方向键 / WASD 行走 · 拖动环顾 · M 切换视角</span><span>左侧摇杆行走 · 拖动环顾</span></p>
+    <p class="tip"><span>WASD 行走 · E 交谈 · G 舆图 · M 视角</span><span>左侧摇杆行走 · 拖动环顾</span></p>
     <div class="credit">
       <a id="museum" target="_blank" rel="noopener noreferrer" href="https://minghuaji.dpm.org.cn/paint/detail?id=592d80e225aac624977fee2e19452c1f">故宫名画记 · 看原画 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
       <span>取意张择端画作，非史实复原或官方项目</span>

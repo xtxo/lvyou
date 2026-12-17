@@ -1,4 +1,5 @@
 import * as T from '../assets/three.module.min.js';
+import {WILLOW_X,WILLOW_LANDING,willowHeight} from './lanes.js?v=market1';
 
 // 汴河春晓 | Light is scattered by the silt, not a clear blue sea. This rig
 // approximates warm bounce from the quays with a hemisphere + low fill. The
@@ -105,6 +106,19 @@ function wash(scene,cam,renderer,wakes,small,boats) {
       box(0x763d25,side*3.01,y+.35,z,.11,.89,.12);
     }
   }
+  // The east crossing shares the original mirror target. Geometry is still
+  // one instanced draw; the dark wet timber and delicate rail read at a
+  // distance without a costly second full-scene reflection.
+  const span=2*WILLOW_LANDING/16;
+  for(let j=0;j<16;j++){
+    const z=(j+.5)*span-WILLOW_LANDING,y=willowHeight(z);
+    const tilt=Math.atan((willowHeight(z+span*.48)-willowHeight(z-span*.48))/(span*.96));
+    box(0x62432e,WILLOW_X,y-.38,z,3.06,.66,span+.07,-tilt);
+    for(const side of [-1,1]){
+      box(0x79593c,WILLOW_X+side*1.49,y+.72,z,.115,.12,span+.05,-tilt);
+      if(j%2===0)box(0x69472d,WILLOW_X+side*1.49,y+.36,z,.137,.72,.15);
+    }
+  }
   for(const side of [-1,1]){
     box(0x685143,0,-.66,side*7.64,93,1.36,.74);
     box(0xb7a17e,0,-.04,side*7.46,93,.18,.51);
@@ -123,7 +137,7 @@ function wash(scene,cam,renderer,wakes,small,boats) {
     const a=m.instanceMatrix.array;
     for(let i=0,j=0;i<m.count&&n<N-36;i++,j+=16){
       const x=a[j+12],y=a[j+13],z=a[j+14];
-      if(y<.22||Math.abs(z)>16||Math.abs(x)>35)continue;
+      if(y<.22||Math.abs(z)>16||Math.abs(x)>44)continue;
       const w=Math.hypot(a[j],a[j+1],a[j+2]),d=Math.hypot(a[j+8],a[j+9],a[j+10]);
       const h=Math.hypot(a[j+4],a[j+5],a[j+6]);
       if(w*d*h<.15||Math.max(w,h,d)>12||Math.abs(z)<7.3&&h<.28)continue;

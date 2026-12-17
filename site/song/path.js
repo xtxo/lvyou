@@ -8,11 +8,11 @@
     ['虹桥','桥上看行人，桥下听桨声。',.13],
     ['汴京城门','酒旗尽处，城门初开。',-10.51]
   ];
-  let current=-1,choose,active=true,sound;
+  let current=-1,choose,active=true,sound,market,dismissNew;
   function caption(id){
     if(id===current)return;
     current=id;
-    const row=chapters[id]||['汴河两岸','沿河入市，过虹桥，望城楼。'];
+    const row=chapters[id]||['汴河两岸','沿河走到柳桥，再从城门进汴京。'];
     $('#chapter h2').textContent=row[0];$('#chapter p').textContent=row[1];
     stops.forEach((n,i)=>n.setAttribute('aria-pressed',String(id===i)));
     overview.setAttribute('aria-pressed',String(id===-1));
@@ -22,7 +22,7 @@
   }
   function fallback(){
     if(!active)return;
-    clearTimeout(timeout);active=false;sound?.dispose();
+    clearTimeout(timeout);active=false;market?.dispose();sound?.dispose();dismissNew?.();
     document.body.classList.remove('ready','has-sail','afloat');document.body.classList.add('fallback');
     stage.replaceChildren();stage.setAttribute('role','img');
     const texts=['河埠临水，货从船上卸下，由挑夫送上岸。沿街茶坊酒肆，商旅在此歇脚。','木拱桥高出河面，桥下不立桥墩。漕船进桥洞前，船工要先放下桅杆。','从汴河望向城区，商铺渐密，人马穿过城门，街市从河边延伸到城内。'];
@@ -39,8 +39,11 @@
   stops.forEach((n,i)=>n.addEventListener('click',()=>choose?.(i)));
   const timeout=setTimeout(fallback,14000);
   // The optional audio layer must never be able to hold the scene hostage.
-  const soundModule=import('./sound.js?v=bian2').catch(()=>null);
-  Promise.all([import('./river.js?v=bian2'),import('../assets/traveler-avatar.js?v=step1'),import('../assets/three.module.min.js')]).then(([{makeTown,height},{createStride,createFigure},T])=>{
+  const soundModule=import('./sound.js?v=market1').catch(()=>null);
+  const loadPeople=import('./market.js?v=market1').catch(()=>({marketPeople:[],runMarket:()=>null}));
+  Promise.all([import('./river.js?v=market1'),import('../assets/traveler-avatar.js?v=step1'),import('../assets/three.module.min.js'),
+    import('./lanes.js?v=market1'),import('./navigate.js?v=market1'),import('./encounter.js?v=market1'),loadPeople]
+  ).then(([{makeTown,height},{createStride,createFigure},T,lanes,nav,ui,people])=>{
     if(!active)return;
     const scene=new T.Scene(),cam=new T.PerspectiveCamera(49,1,.066,202);
     // Save the multisample framebuffer on small-memory/low-core devices. This
@@ -58,13 +61,45 @@
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tickTown=makeTown(scene,cam,r),actor=createFigure(T,scene,'song'),pos=actor.root.position;
     pos.set(0,0,chapters[0][2]);
+    const stations=chapters.map(([label,caption,z],i)=>({id:['market','bridge','gate'][i],label,caption,x:0,z,heading:0}));
+    const extraBase=stations.length;
+    for(const s of lanes.stations){stations.push(s);chapters.push([s.label,s.caption,s.z])}
     const keys=new Set(),joy=new T.Vector2(),stride=createStride(),{clamp,smoothstep:smooth,lerp}=T.MathUtils;
     const focus=new T.Vector3(),target=focus.clone(),eye=focus.clone(),pick=focus.clone();
     let width=0,heightPx=0,yaw=0,angle=0,tilt=0,map=true,dirty=true,drag=null,stickId=null,dest=null;
     let last=0,elapsed=0,quality=1,samples=0,slow=0,coast=false;
     let passage=null,sailing=null,offset=1.29,hello=null;
-    const canWalk=(x,z)=>x>=-1.278&&x<=1.278&&z>=-19.3&&z<=18.76;
-    const stopFor=z=>z>6.6?0:z< -6.6?2:1;
+    const canWalk=(x,z)=>lanes.oldAxis(x,z)||lanes.walkE(x,z);
+    const ground=(x,z)=>lanes.groundE(x,z)??(Math.abs(x)<3.17?height(z):0);
+    const stopFor=(x,z)=>x>lanes.WILLOW_X-2.8&&Math.abs(z)<lanes.WILLOW_LANDING+.6?extraBase+1:
+      x>5.15?extraBase:z< -24.75?extraBase+2:z>6.6?0:z< -6.6?2:1;
+    const footpath=nav.walker(canWalk,{left:-6.08,right:42.92,near:-34.02,far:19.44},lanes.joints);
+    const chartLinks=lanes.joints;
+    const callout=$('#song-heard');let heardTimer=0,showTalk,showChart,stopWatching;
+    function clearCall(){
+      clearTimeout(heardTimer);heardTimer=0;callout.hidden=true;
+    }
+    function audioState(){
+      market?.tick({x:pos.x,z:pos.z,map,sailing:!!sailing,dialogue:!!showTalk?.active||!!showChart?.active||!!$('dialog[open]')});
+    }
+    const cast=people.marketPeople.map(n=>{
+      const at=scene.getObjectByName('song-npc-'+n.id)?.position;
+      return at?{...n,x:at.x,y:at.y,z:at.z}:n;
+    });
+    showTalk=ui.panel({T,cam,stage,people:cast,position:()=>pos,ground,
+      onEnter(){reset();dest=null;clearCall();document.body.classList.add('song-talking');dirty=true},
+      onExit(){document.body.classList.remove('song-talking');dirty=true;audioState()},
+      emit(id,line){audioState();market?.speak(id,line)},stop(){market?.stop()},
+      isBlocked:()=>map||!!sailing||!!dest||!!passage||!!showChart?.active
+    });
+    showChart=ui.chart({stations,links:chartLinks,position:()=>pos,walking:()=>!map&&!sailing,
+      onSelect:i=>choose(i),
+      onEnter(){reset();dest=null;clearCall();market?.stop();dirty=true},
+      onExit(){dirty=true;audioState()}
+    });
+    dismissNew=()=>{clearCall();stopWatching?.();showTalk.close();showChart.close();$('#song-encounter').hidden=true;$('#song-chart-open').hidden=true};
+    $('#song-chart-open').hidden=false;
+    showTalk.showKeys(!matchMedia('(pointer:coarse)').matches);
     const boats=scene.userData.songBoats?.filter(g=>g.userData.hero)||[];
     const audioPoint={x:0,z:0};
     const setSailButton=()=>{
@@ -98,8 +133,7 @@
       // water. From the opposite bank, cut instead of flying through buildings.
       passage=null;
       if(boat){
-        if(dest&&!map)pos.set(0,height(dest.end),dest.end);
-        reset();dest=null;
+        reset();dest=null;clearCall();market?.stop();
         const incoming=-boat.position.x*boat.userData.songWake.dir;
         const phase=boat===boats[1]?2.9/.94:0;
         if(reduce||incoming<7.33||incoming>13.5)offset=phase-elapsed;
@@ -135,15 +169,25 @@
       if(!active)return;
       if(sailing){setBoat(null);if(map)return}
       transition();reset();dest=null;map=!map;angle=0;tilt=0;yaw=0;dirty=true;
-      caption(map?-1:stopFor(pos.z));
+      caption(map?-1:stopFor(pos.x,pos.z));
+      if(!map)showChart.mark(stopFor(pos.x,pos.z));
+      clearCall();audioState();
     }
     overview.onclick=switchMode;
     choose=id=>{
+      const at=stations[id];
+      if(!at||!canWalk(at.x,at.z))return;
       if(map||sailing)transition();
-      reset();map=false;angle=0;tilt=0;yaw=0;dirty=true;caption(id);
-      const end=chapters[id][2];
-      if(reduce||Math.abs(end-pos.z)+Math.abs(pos.x)<.03){pos.set(0,height(end),end);dest=null;actor.person.rotation.y=0;return}
-      dest={from:pos.clone(),end,age:0,total:.76+Math.abs(end-pos.z)*.052};
+      reset();map=false;angle=0;tilt=0;dirty=true;clearCall();caption(id);
+      const finish=()=>{
+        pos.set(at.x,ground(at.x,at.z),at.z);dest=null;
+        yaw=at.heading||0;actor.person.rotation.y=yaw;showChart.mark(id);
+      };
+      if(reduce||Math.hypot(at.x-pos.x,at.z-pos.z)<.08){finish();return}
+      const run=nav.travel(footpath.find(pos,at));
+      if(!run||run.length<.03){caption(stopFor(pos.x,pos.z));return}
+      dest={...run,finish};
+      if(passage)yaw=nav.sampleTravel(dest,.2).yaw;
     };
     function greet(){
       if(!reduce&&!map&&!dest&&!sailing&&!coast&&!passage&&!hello){
@@ -158,13 +202,15 @@
         else if(e.code==='KeyM'||(e.code==='Escape'&&!map))switchMode();
         else if(e.code==='KeyB')board();
         else if(e.code==='KeyQ')greet();
+        else if(e.code==='KeyG'&&!sailing){e.preventDefault();showChart.show()}
+        else if(e.code==='KeyE'){e.preventDefault();showTalk.open(showTalk.nearby())}
       }
       if(accepted.includes(e.code)){e.preventDefault();keys.add(e.code);dirty=true}
     });
     addEventListener('keyup',e=>keys.delete(e.code));
     addEventListener('blur',reset);
     document.addEventListener('visibilitychange',()=>{reset();last=0;dirty=true});
-    $('[data-lv-passport]').addEventListener('click',reset);
+    $('[data-lv-passport]').addEventListener('click',()=>{reset();clearCall();market?.stop();dirty=true;setTimeout(audioState,0)});
     addEventListener('resize',resize);
     stage.onpointerdown=e=>{
       if(drag||!active||e.button!==0)return;
@@ -193,6 +239,8 @@
       if(e.pointerId!==drag?.id)return;
       const tap=drag.travel<6&&e.type==='pointerup';drag=null;
       if(!tap||passage||sailing)return;
+      const npc=!map&&showTalk.nearby();
+      if(npc&&near(e,new T.Vector3(npc.x,npc.y??ground(npc.x,npc.z),npc.z),1.15,.8)){showTalk.open(npc);return}
       if(!map&&near(e,pos,.92,.7))greet();
       else if(map){
         const boat=boats.find(b=>Math.abs(b.position.x)>3.7&&near(e,b.position,.77,1.6));
@@ -214,6 +262,7 @@
       if(stickId!==e.pointerId)return;stickId=null;joy.set(0,0);knob.style.transform='';
     };
     function control(dt,wall){
+      if(showTalk.active||showChart.active){coast=false;return}
       const pressed=(a,b)=>+(keys.has(a)||keys.has(b));
       const x=pressed('KeyD','ArrowRight')-pressed('KeyA','ArrowLeft')+joy.x;
       const z=pressed('KeyS','ArrowDown')-pressed('KeyW','ArrowUp')+joy.y;
@@ -231,16 +280,18 @@
           const turn=Math.atan2(-next.dx,-next.dz)-actor.person.rotation.y;
           actor.person.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*(reduce?1:1-Math.exp(-dt*24));
         }
-        pos.set(next.x,height(next.z),next.z);
-        caption(stopFor(pos.z));dirty=true;
+        pos.set(next.x,ground(next.x,next.z),next.z);
+        const where=stopFor(pos.x,pos.z);caption(where);showChart.mark(where);dirty=true;
       }else if(dest){
-        dest.age+=Math.min(.32,wall);
-        const f=Math.min(1,dest.age/dest.total),ease=f*f*(3-2*f);
-        const zz=lerp(dest.from.z,dest.end,ease);
-        pos.set(dest.from.x*(1-ease),height(zz),zz);
-        actor.person.rotation.y=dest.end>dest.from.z?Math.PI:0;
+        const step=5.54*Math.min(.22,wall);
+        const mark=nav.sampleTravel(dest,Math.min(dest.length,dest.at+step));
+        dest.at=Math.min(dest.length,dest.at+step);
+        pos.set(mark.x,ground(mark.x,mark.z),mark.z);
+        actor.person.rotation.y=mark.yaw;
+        const q=mark.yaw-yaw;
+        yaw+=Math.atan2(Math.sin(q),Math.cos(q))*(1-Math.exp(-4.6*Math.max(dt,.03)));
         dirty=true;
-        if(f===1){dest=null;actor.person.rotation.y=0}
+        if(dest.at>=dest.length-.0002)dest.finish();
       }else if(hello){
         hello.t+=dt;
         const turn=yaw+Math.PI-hello.start;
@@ -251,7 +302,7 @@
     // Keep the traveller's toes clear of the HUD, without shaving off the
     // gate's eaves. The bank curve controls pitch as well as boom length.
     const parasols=[[-2.868,-2.576],[2.868,2.486],[-2.868,4.836]];
-    function walkingView(){
+    function familiarView(){
       const c=Math.cos(yaw),s=Math.sin(yaw);
       const market=(1-smooth(cam.aspect,.46,.8))*smooth(c,.64,.96)*
         smooth(pos.z,7.6,11.51)*(1-smooth(pos.z,13.1,16.8));
@@ -304,6 +355,48 @@
       eye.set(pos.x+s*short,pos.y+high,z);
       target.set(pos.x-s*lead,pos.y+focusHeight,pos.z-c*lead);
       return fov;
+    }
+    function walkingView(){
+      const edge=Math.max(smooth(Math.abs(pos.x),1.16,2.22),smooth(-pos.z,18.7,21.15));
+      if(edge<.001)return familiarView();
+      let oldFov,oldEye,oldTarget,oldScale;
+      if(edge<.999){
+        oldFov=familiarView();oldEye=eye.clone();oldTarget=target.clone();oldScale=actor.root.scale.x;
+      }
+      const s=Math.sin(yaw),c=Math.cos(yaw);
+      const wide=cam.aspect<.8?4.95:4.67;
+      let boom=wide;
+      // From the crown of the willow bridge the open water is safe for the
+      // camera boom. Pull back over the railing for a proper downstream vista.
+      const riverReveal=(1-smooth(Math.abs(pos.x-lanes.WILLOW_X),.47,.93))*
+        (1-smooth(Math.abs(pos.z),4.3,6.05))*smooth(Math.abs(s),.49,.93);
+      const street=pos.z< -19.8&&pos.z> -25.66;
+      // Stay inside the lane at wheel/market height. Closing to the shoulder
+      // instead of intersecting shop fronts also keeps the traveller in view.
+      for(let t=.83;t<boom;t+=.23){
+        const x=pos.x+s*t,z=pos.z+c*t;
+        if(!canWalk(x,z)){boom=Math.max(.98,t-.21);break}
+      }
+      boom=lerp(boom,wide,riverReveal);
+      const close=1-smooth(boom,1.16,3.47);
+      const scale=1-.436*close;
+      const z=pos.z+c*boom,x=pos.x+s*boom;
+      let high=(street?2.24:2.83)+tilt*(street?.44:1.33)-close*.87+riverReveal*.48;
+      const lip=ground(x,z)-pos.y;
+      for(let i=1;i<=7;i++){
+        const u=i/7,y=ground(lerp(pos.x,x,u),lerp(pos.z,z,u));
+        high=Math.max(high,(y+.29-pos.y-.57*(1-u))/u);
+      }
+      high=Math.max(1.22,high,lip+.24);
+      const lead=lerp(1.35,.19,close),fov=lerp(cam.aspect<.8?65:61.5,78,close);
+      const aimY=lerp(1.34,.89*scale,close);
+      const feet=Math.atan2(high,boom)-Math.atan((heightPx<600?.355:.479)*Math.tan(fov*Math.PI/360));
+      const hat=Math.atan2(high-1.75*scale,boom)+Math.atan(.705*Math.tan(fov*Math.PI/360));
+      const p=Math.min(hat,Math.max(feet,Math.atan2(high-aimY,boom+lead)));
+      eye.set(x,pos.y+high,z);target.set(pos.x-s*lead,pos.y+high-(boom+lead)*Math.tan(p),pos.z-c*lead);
+      if(oldEye&&oldTarget){eye.lerp(oldEye,1-edge);target.lerp(oldTarget,1-edge)}
+      actor.root.scale.setScalar(oldScale===undefined?scale:lerp(oldScale,scale,edge));
+      return oldFov===undefined?fov:lerp(oldFov,fov,edge);
     }
     function mapView(){
       const narrow=cam.aspect<.8;
@@ -373,10 +466,12 @@
         for(let i=0;i<steps;i++)control(sec/steps,sec/steps);
       }else control(dt,wall);
       const distance=Math.hypot(pos.x-oldX,pos.z-oldZ);
-      actor.pose(distance,dt,reduce,(height(pos.z+.04)-height(pos.z-.04))/.08);
+      actor.pose(distance,dt,reduce,(ground(pos.x,pos.z+.04)-ground(pos.x,pos.z-.04))/.08);
       frameDelta=Math.min(.22,wall);
       tickTown(elapsed,elapsed+offset,beforeWater);
       sound?.tick(pos,distance,dt,map,sailing?audioPoint:null);
+      audioState();
+      showTalk.update();
       r.render(scene,cam);dirty=false;
       if(!document.body.classList.contains('ready')){
         clearTimeout(timeout);document.body.classList.add('ready');
@@ -385,7 +480,17 @@
     }
     resize();draw(performance.now());
     soundModule.then(module=>{
-      if(active&&module)sound=module.soundscape(scene,cam,$('#song-sound'));
+      if(!active||!module)return;
+      sound=module.soundscape(scene,cam,$('#song-sound'));
+      market=people.runMarket(scene,cam,sound,{onCall(n,text){
+        if(!active||map||sailing||showTalk?.active||showChart?.active)return;
+        clearCall();callout.textContent=text;callout.hidden=false;
+        heardTimer=setTimeout(clearCall,2550);
+      }});
+      if(sound?.voice)import('../assets/scene-sound.js?v=1').then(({watchSound})=>{
+        if(active)stopWatching=watchSound(on=>{$('#song-talk-again').hidden=!on;if(!on)clearCall()});
+      }).catch(()=>{});
+      audioState();
     }).catch(()=>{$('#song-sound').hidden=true});
   }).catch(fallback);
 })();

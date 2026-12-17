@@ -1,7 +1,7 @@
 import * as T from '../assets/three.module.min.js';
-import { buildBian } from './bian.js?v=bian2';
-import { installRiverLight } from './river-light.js?v=bian2';
-import { riverLife, person } from './life.js?v=bian2';
+import { buildBian } from './bian.js?v=market1';
+import { installRiverLight } from './river-light.js?v=market1';
+import { riverLife, person } from './life.js?v=market1';
 
 const V=(...a)=>new T.Vector3(...a),up=V(0,1,0);
 const box=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(1,1);

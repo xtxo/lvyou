@@ -1,4 +1,5 @@
 import * as T from '../assets/three.module.min.js';
+import {WILLOW_X,WILLOW_LANDING,willowHeight} from './lanes.js?v=market1';
 
 // A free interpretation of Zhang Zeduan's Bian riverfront, not a reconstruction.
 // References: dpm.org.cn/collection/paint/228226.html, /study_detail/100185.html.
@@ -809,7 +810,7 @@ export function buildBian({scene,height,landZ,k,sign,person,lantern}){
     for(let row=0;row<5;row++){
       const z=side*(8.039+row*.827);
       let x=4.567;
-      for(let j=0;x<36;j++){
+      for(let j=0;x<(s>0?41.886:36);j++){
         const w=1.683+.421*sin(4.931*j+row*1.521);
         const c=['#a99276','#b19b7d','#c2ac89','#b39f83','#a99380'][(j*3+row)%5];
         face(M.stone,c,(x+w*.5)*s,-.0321+.001*sin(j),z,w-.019,.812,1,0,-PI/2);
@@ -818,7 +819,7 @@ export function buildBian({scene,height,landZ,k,sign,person,lantern}){
     }
     // Packed goods and their bindings at two depths. Beyond the landing the
     // bales stand clear of both the porters and the moving vessel.
-    for(const [x,z,b] of [[5.591,7.968,.012],[14.791,9.319,-.033]]){
+    for(const [x,z,b] of [[5.591,7.968,.012],[14.791,s>0?12.18:9.319,-.033]]){
       transform(x*s,b,z*side,s*.171,()=>{
         contact(0,0,0,.806,.479);
         for(const t of [-1,1]){
@@ -833,6 +834,212 @@ export function buildBian({scene,height,landZ,k,sign,person,lantern}){
           B(chestnut,.106,.599,.019,.567,.374,.051);
         }
       });
+    }
+  }
+  // Named anchors are local transforms shared by spatial voices and in-world
+  // conversations. The mesh and the collision footprint use the same origin.
+  function meet(id,x,z,heading,color,hat,role){
+    const anchor=new T.Object3D();
+    anchor.name='song-npc-'+id;anchor.position.set(x,0,z);scene.add(anchor);
+    person(k,x,0,z,heading,color,1.016,hat,role);
+    contact(x,0,z,.49,.46);
+  }
+  function roadside(){
+    // A low counter, not a wall: a traveler can go behind or in front of it.
+    transform(3.561,0,12.91,-PI*.5,()=>{
+      board('#7e563d',0,.693,-.016,.865,.102,.569);
+      for(const x of [-.339,.339])for(const z of [-.227,.227]){
+        B(umber,x,.342,z,.076,.682,.073);
+      }
+      crock(-.238,.748,0,.115,'#756e4d');
+      crock(.039,.748,.018,.139,'#495f51',false);
+      crock(.243,.752,.132,.079,'#c0a268',false);
+      steam.push(new T.Vector3(.036,.979,.017).applyMatrix4(k.frame));
+      B(chestnut,-.69,1.45,-.356,.076,2.9,.082);
+      B(umber,-.671,2.827,-.08,.085,.1,.816);
+      banner(-.68,2.146,.235,'煎茶','#dfc090',PI*.43,1.047);
+    });
+    meet('tea',2.44,11.18,-1.48,'#708783',2,'talk');
+  }
+  function reeds(x,z,y,v){
+    transform(x,y,z,v,()=>{
+      for(let i=0;i<9;i++){
+        const p=i*2.39,a=(.04+i*.016),dx=sin(p)*a,dz=cos(p)*a;
+        const h=.33+.28*(.5+.5*sin(i*3.431));
+        rod(i%3?'#919055':'#a9a074',[dx,0,dz],[dx+.15*cos(p),h,dz+.149*sin(p)],.023,true);
+        if(i%3===0)rod('#877651',[dx+.15*cos(p),h,dz+.149*sin(p)],[dx+.16*cos(p),h+.11,dz+.155*sin(p)],.039,true);
+      }
+    });
+  }
+  function footbridge(){
+    // Broad shallow crown, foot planks laid across the span and timber bents
+    // rising out of water. A distinct, quieter landmark than the main arch.
+    const N=52,d=2*WILLOW_LANDING/N,q=WILLOW_X,w=1.562;
+    for(let j=0;j<N;j++){
+      const z=-WILLOW_LANDING+j*d,a=willowHeight(z),b=willowHeight(z+d);
+      const dz=z+d*.5,m=(a+b)*.5,pitch=-Math.atan2(b-a,d);
+      board(j%4===0?'#b59c76':'#a68762',q,m-.075,dz,w*2,.148,Math.hypot(b-a,d)-.004,0,pitch);
+      if(j%4)continue;
+      const e=z+d*4,h=willowHeight(e),edge=Math.max(0,h),rail=w-.047;
+      for(const s of [-1,1]){
+        const x=q+s*rail;
+        B('#674e37',x,a+.339,z,.104,1.088,.108);
+        B('#a18150',x,a+.915,z,.135,.125,.127);
+        for(const f of [.48,.862]){
+          rod(f>.5?'#795e47':'#80654c',[x,a+f,z],[x,edge+f,e],f>.5?.099:.06,true);
+        }
+        rod('#71553b',[q+s*1.283,a-.174,z],[q+s*1.283,edge-.174,e],.225,true);
+      }
+      board('#715138',q,a-.192,z,3.539,.182,.17);
+    }
+    for(const z of [-6.28,-3.14,3.14,6.28])for(const s of [-1,1]){
+      const x=q+s*1.246,a=willowHeight(z);
+      const bot=-1.77;
+      board('#5d5042',x,(a-.18+bot)*.5,z,.362,a-.18-bot,.39);
+      rod('#776046',[x,a-.902,z],[q-s*.071,a-.367,z],.186,true);
+      C(ochre,x,-1.037,z,.198,.134,.211);
+    }
+    for(const s of [-1,1]){
+      const z=s*(WILLOW_LANDING+.424);
+      for(const b of [-1,1]){
+        B(stone,q+b*1.757,.188,z,.304,.376,.358);
+        B(chestnut,q+b*1.757,.981,z,.128,1.662,.124);
+        put(hip,M.tiles,'#767974',q+b*1.757,1.834,z,.385,.251,.37,0,0,s>0?PI:0);
+        lantern(k,q+b*1.757,1.503,z,.147);
+      }
+      board('#ac9770',q,.008,z,3.146,.018,.885);
+      reeds(q-2.212,s*7.28,-.87,-s*.613);
+      reeds(q+2.176,s*7.193,-.932,s*.329);
+    }
+    transform(q+1.757,0,WILLOW_LANDING+.424,PI*.177,()=>{
+      C(chestnut,0,1.311,0,.077,2.622,.077);
+      B(umber,-.215,2.609,0,.582,.092,.086);
+      banner(-.281,2.019,.046,'柳橋','#dfc090',.423,1.147);
+    });
+  }
+  function slips(x,z,s){
+    transform(x,0,z,s>0?PI:0,()=>{
+      // Small mooring slip along the long route. Timber rests partly below
+      // waterline rather than hovering, with knots, oar rack and fish baskets.
+      const l=1.992;
+      for(let j=0;j<13;j++)board(j%3?'#88694b':'#a07f57',-l+.332*j,-.318,.806,.329,.116,1.618);
+      for(const a of [-l,0,l])for(const q of [.105,1.446]){
+        C('#644935',a,-.639,q,.119,1.79,.119);
+        C('#a17f4e',a,.171,q,.134,.073,.134);
+        rod('#977d5a',[a,.33,q],[a-.171,-.72,q],.037);
+      }
+      board('#866441',0,-.407,1.414,4.432,.23,.186);
+      for(let j=0;j<3;j++)C('#a98a57',j*.44-.29,-.129,.644,.185,.318,.177);
+      rod('#ab875f',[-2.02,.178,-.141],[-.824,.373,-.19],.052,true);
+      rod('#b5966b',[-1.65,.113,-.136],[-.483,.351,-.181],.047,true);
+    });
+  }
+  function riverRooms(){
+    roadside();
+    footbridge();
+    meet('boat',15.65,8.61,-.37,'#87754d',1,'rest');
+    slips(16.35,7.72,1);
+    slips(26.58,-7.73,-1);
+    for(const s of [-1,1]){
+      // Only visible shelf landscape; quay remains a continuous free street.
+      const yaw=s>0?PI:0;
+      for(const [x,z,v,hang] of [[11.09,12.631,.882,true],[29.431,13.129,.91,true],[41.98,10.137,1.19,true]])willow(x,s*z,v,hang,true);
+      for(const [x,wide,floor] of [[30.51,4.271,1],[36.16,4.012,2],[41.764,4.468,1]]) {
+        house(x,s*(floor===2?15.89:15.2),wide,3.192,floor,yaw,x===36.16?(s>0?'旅店':'茶坊'):'',x===36.16?2:0);
+      }
+      storehouse(s>0?22.523:24.399,s*14.738,yaw,s>0?'#af9766':'#697f7e');
+      for(const [x,z] of [[9.59,7.84],[20.82,7.89],[34.15,7.83]]){
+        transform(x,0,s*z,0,()=>{
+          B(stone,0,.115,0,.45,.229,.415);
+          C(umber,0,1.162,0,.06,2.28,.06);
+          B(umber,0,2.248,s*.251,.083,.078,.554);
+          lantern(k,0,1.937,s*.483,.147);
+        });
+      }
+      for(const x of [13.917,28.861]){
+        transform(x,0,s*11.974,yaw,()=>{
+          B(umber,0,1.281,0,.08,2.561,.082);
+          B(chestnut,.155,2.49,0,.444,.088,.089);
+          banner(.324,1.944,0,x>27?'柳橋':'河埠','#dfc090',PI*.32,.934);
+        });
+      }
+      // Narrow bundles mark the edge at ground level, without path collisions.
+      for(const [x,a] of [[18.13,12.24],[27.39,12.17],[36.952,12.148]]){
+        for(const sign of [-1,1]){
+          box(M.cloth,sign===s?'#b6a07e':'#b88458',x+sign*.272,.169,s*a,.502,.344,.352);
+          B(umber,x+sign*.272,.348,s*a,.041,.018,.363);
+        }
+      }
+    }
+  }
+  function citySide(){
+    // Stone under the gate continues into a quiet courtyard with a timber
+    // stage. Light catches the sailcloth as soon as the visitor passes through.
+    B('#655641',-.08,-.079,-28.86,10.876,.127,14.85);
+    for(let j=0;j<15;j++){
+      let x=-5.41-.61*(j%2);
+      while(x<5.35){
+        const w=1.197+rnd()*.597;
+        face(M.stone,pick(['#ac9478','#b5a38a','#c4ac8b','#cab497']),x+w*.5,-.004+rnd()*.002,-22.26-j*.892,w-.014,.881,1,0,-PI/2);
+        x+=w;
+      }
+    }
+    for(const s of [-1,1]){
+      // Two shops form a passage from the narrow gate to the wider court.
+      house(s*8.38,-27.114,3.728,3.996,1,-s*PI/2,s<0?'書鋪':'茶坊',2);
+      house(s*8.611,-33.12,4.54,3.768,s<0?2:1,-s*PI/2,'',1);
+      willow(s*6.527,-30.17,s<0?1.19:.97,s>0);
+      for(let i=0;i<3;i++){
+        const z=-26.371-i*3.316;
+        B(stone,s*5.312,.137,z,.556,.298,.442);
+        C(umber,s*5.312,1.811,z,.073,3.38,.075);
+        B(chestnut,s*5.123,3.452,z,.534,.142,.126);
+        lantern(k,s*4.898,3.109,z,.178);
+      }
+    }
+    transform(0,0,-34.28,0,()=>{
+      // The stage face, steps, tea vessels and overhead lanterns are 3D props.
+      brick('#9f8d6e',0,.118,-.745,8.074,.324,3.241);
+      board('#8c6245',0,.334,-.681,7.982,.195,3.257);
+      board('#a57f5b',0,.19,1.152,2.966,.113,.441);
+      board('#a48a68',0,.077,1.314,2.976,.155,.447);
+      box(M.lime,'#b39573',0,1.842,-2.137,7.69,3.393,.259);
+      for(const t of [-1,1]){
+        for(const z of [-2.008,.763]){
+          B(chestnut,t*3.701,1.972,z,.242,3.503,.238);
+          B('#887760',t*3.701,.459,z,.39,.138,.368);
+        }
+        B(umber,t*3.741,2.9,-.587,.271,.295,3.233);
+        put(curtain,M.cloth,t>0?'#945637':'#72877c',t*2.716,2.14,-1.987,1.881,1.817,1);
+        lantern(k,t*2.773,2.707,.889,.223);
+        rod(chestnut,[t*3.601,2.535,.811],[t*2.846,3.38,.812],.181,true);
+      }
+      B(umber,0,3.328,.796,7.81,.238,.234);
+      roof(3.6,4.673,2.321,1.225,'#7b8170');
+      banner(0,2.51,.885,'說書','#884b34',0,1.066);
+      face(M.shade,'#c1a374',0,1.769,-1.995,3.871,1.814,1);
+      board(chestnut,.871,.836,-.883,1.788,.136,.637);
+      for(const x of [.221,1.526])board(umber,x,.633,-.895,.102,.503,.546);
+      B('#593c28',.86,.931,-.71,.314,.076,.137);
+      crock(.472,.919,-.851,.099,'#596d58',false);
+    });
+    meet('story',1.14,-32.05,.313,'#84636a',2,'talk');
+    for(const [x,z,heading,w] of [[-3.12,-30.71,PI/2,1.64],[-3.12,-29.698,PI/2,1.427],[3.419,-30.8,0,1.303]]){
+      transform(x,0,z,heading,()=>{
+        board('#96704e',0,.375,0,w,.104,.388);
+        for(const x of [-w*.35,w*.35])B(umber,x,.181,0,.094,.376,.328);
+        contact(0,.001,0,w*.53,.324);
+      });
+    }
+    visitor(-3.423,0,-31.441,.914,0,.936,'talk');
+    visitor(3.332,0,-31.044,-.68,1,.91,'talk');
+    for(const b of [-1,1]){
+      // Planters frame, rather than close, the two small listening terraces.
+      const x=b*5.421,z=-31.842;
+      B(stone,x,.17,z-1.179,.652,.342,.621);
+      for(let i=0;i<5;i++)S(i%3?'#777e53':'#919265',x+.169*cos(i*2.3),.3+.115*sin(i*1.4),z-1.213+.22*sin(i*2.3),.139,.194,.142);
+      crock(x,.006,z,.31,b>0?'#6b6860':'#9e744d');
+      crock(x,.006,z+1.034,.282,b>0?'#79614c':'#988063',false);
     }
   }
   function bank(side){
@@ -866,36 +1073,36 @@ export function buildBian({scene,height,landZ,k,sign,person,lantern}){
     for(const s of [-1,1]){
       const city=side<0,angle=city?0:PI;
       quay(side,s);
-      house(s*6.65,side*12.767,4.68,3.394,city||s<0?2:1,angle,
+      house(s*6.65,side*(s>0?15.38:12.767),4.68,3.394,city||s<0?2:1,angle,
         city?(s<0?'客舍':'酒'):(s<0?'茶':'食店'),2);
-      house(s*6.638,side*18.531,5.16,3.864,s<0?1:2,-s*PI/2,
+      house(s*6.638,side*(s>0?20.443:18.531),5.16,3.864,s<0?1:2,s>0?angle:-s*PI/2,
         s<0?'茶坊':'腳店',2);
       const left=s<0;
-      stall(s*3.884,side*9.086,-s*PI/2,city?(left?1:4):(left?2:0),
+      stall(s*3.884,side*(left?9.086:8.797),-s*PI/2,city?(left?1:4):(left?2:0),
         city?(left?'#be995f':'#597571'):(left?'#557979':'#c7a469'),left?'':city?'炊餅':'鮮果');
-      stall(s*3.895,side*14.014,-s*PI/2,city?(left?2:3):(left?4:3),
+      stall(s*3.895,side*(left?14.014:14.852),-s*PI/2,city?(left?2:3):(left?4:3),
         city?(left?'#a15c3c':'#536777'):(left?'#be6942':'#486663'),left?(city?'瓷器':'蒸餅'):'綢緞');
       for(const [dx,dz,a,h] of [[2.633,8.474,1.57,2],[2.373,11.59,-.41,3],[2.899,13.874,1.351,0],[2.451,16.242,.421,1],[3.154,19.162,1.549,2]]){
-        visitor((dx+rnd()*.128)*s,.006,side*(dz+rnd()*.303),s*a,h);
+        visitor((dx+rnd()*.128)*s,.006,side*(dz+(s>0&&dz===11.59?1.244:0)+rnd()*.303),s*a,h);
       }
       for(let j=0;j<4;j++){
-        const x=s*(6.041+3.627*j+rnd()),z=side*(8.21+rnd()*.509);
+        const x=s*(6.041+3.627*j+rnd()),r=rnd(),z=side*(s>0?7.837+r*.02:8.21+r*.509);
         if(s!==side||abs(x)>9.12)visitor(x,-.038,z,rnd()*TAU,j%3,.886);
       }
       for(let j=0;j<4;j++){
-        const x=s*(12.169+j*5.81),z=side*(12.394+rnd()*1.472);
-        house(x,z,4.49+rnd()*.628,3.745,j%2?2:1,angle,'',j<2?1:0);
+        const x=s*(12.169+j*5.81),z=side*((s>0?15.67:12.394)+rnd()*1.472);
+        if(s<0||j<3)house(x,z,4.49+rnd()*.628,3.745,j%2?2:1,angle,'',j<2?1:0);
         house(x+s*2.41,z+side*4.892,4.967,3.837,j===1?2:1,angle);
       }
-      willow(s*(city?9.286:10.078),side*(city?9.713:9.421),s<0?.947:city?.968:.659,city||s<0);
-      willow(s*16.988,side*10.701,.799,false,true);
-      willow(s*23.414,side*9.157,1.456,true,true);
+      willow(s*(city?9.286:10.078),side*(city?9.713+(s>0?5.09:0):9.421+(s>0?4.25:0)),s<0?.947:city?.968:.659,city||s<0);
+      willow(s*16.988,side*(s>0?14.621:10.701),.799,false,true);
+      willow(s*23.414,side*(s>0?13.56:9.157),s<0?1.456:.788,true,true);
       willow(s*11.491,side*19.515,1.168,false,true);
-      for(let j=0;j<6;j++)house(s*(4.632+j*6.13),side*(29+rnd()*5),4.859,4.115,j%3+1,angle);
+      for(let j=city?1:0;j<6;j++)house(s*(4.632+j*6.13),side*(29+rnd()*5),4.859,4.115,j%3+1,angle);
       if(s<0)storehouse(s*(city?19.52:23.885),side*9.157,angle,city?'#ab6b48':'#8b957c');
       // Shoreline silhouettes continue well beyond the turn of the playable river.
       for(let j=0;j<10;j++){
-        const x=s*(35.68+j*5.41),z=side*(10.191+rnd()*2.052);
+        const x=s*((s>0?48.2:35.68)+j*5.41),z=side*(10.191+rnd()*2.052);
         const h=2.17+rnd()*2.61;
         B('#ab896a',x,h*.5,z,5.02,h,3.996);
         if(j<6){
@@ -913,6 +1120,7 @@ export function buildBian({scene,height,landZ,k,sign,person,lantern}){
   // A distant trestle footbridge interrupts the straight canal perspective. Its
   // open centre keeps a glimpse of the water and a bend beyond the last houses.
   for(const end of [-1,1]){
+    if(end>0)continue;
     B('#9d8867',end*75,-.94,0,14.7,1.641,26.741);
     house(end*71.29,2.481,7.435,5.04,2,-end*PI/2+.337,'',0);
     willow(end*64.9,-6.851,1.415,false,true);
@@ -933,18 +1141,19 @@ export function buildBian({scene,height,landZ,k,sign,person,lantern}){
       }
     });
   }
+  riverRooms();citySide();
   pagoda(-22.301,-29.418,7);pagoda(22.516,-26.812,4);pagoda(14.41,38.141,6);
   for(const s of [-1,1]){
     const z=38*s,yaw=s<0?0:PI;
     house(.55,z,6.821,4.862,2,yaw,'',1);
     house(-5.75,z+1.8*s,4.376,4.221,1,yaw);
     willow(3.086,s*33.769,.887,false,true);
-    for(let j=-1;j<=1;j++){
+    for(let j=-1;s>0&&j<=1;j++){
       const x=j*1.366;
       visitor(x,.015,s*(31+(j%3)*.925),1.82+j,j+1,.943);
     }
-    cart(-.023,29.28*s,s*.334);
-    cart(s*7.278,8.608*s,s*.093);
+    cart(s>0?-.023:-7.351,29.28*s,s*.334);
+    cart(s>0?7.278:-7.461,s>0?12.491:-8.608,s*.093);
   }
   paintSigns();bake();k.finish();
 
