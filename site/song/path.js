@@ -47,7 +47,7 @@
   // The optional audio layer must never be able to hold the scene hostage.
   const soundModule=import('./sound.js?v=bian-quiet1').catch(()=>null);
   const loadPeople=import('./market.js?v=bian-quiet1').catch(()=>({marketPeople:[],runMarket:()=>null}));
-  Promise.all([import('./river.js?v=bian-quiet1'),import('../assets/traveler-avatar.js?v=step1'),import('../assets/three.module.min.js'),
+  Promise.all([import('./river.js?v=bian-quiet1'),import('../assets/traveler-avatar.js?v=voyager1'),import('../assets/three.module.min.js'),
     import('./lanes.js?v=bian-quiet1'),import('./navigate.js?v=bian-quiet1'),import('./encounter.js?v=bian-quiet1'),loadPeople]
   ).then(([{makeTown,height},{createStride,createFigure},T,lanes,nav,ui,people])=>{
     if(!active)return;
@@ -215,6 +215,8 @@
     });
     addEventListener('keyup',e=>keys.delete(e.code));
     addEventListener('blur',reset);
+    // The same traveller can have been dressed in another tab or on the page we came back from.
+    for(const ev of ['lvyou:avatar','storage','pageshow'])window.addEventListener(ev,()=>{dirty=true;});
     document.addEventListener('visibilitychange',()=>{reset();last=0;dirty=true});
     $('[data-lv-passport]').addEventListener('click',()=>{reset();clearCall();market?.stop();dirty=true;setTimeout(audioState,0)});
     addEventListener('resize',resize);

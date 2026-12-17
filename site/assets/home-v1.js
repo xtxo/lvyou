@@ -102,15 +102,16 @@
   if(!window.fetch||!window.AbortController||!/^https?:$/.test(location.protocol))return;
   const globe=document.getElementById('globe');
   const shared=['assets/three.module.min.js','assets/three.core.min.js',
-    'assets/traveler-avatar.js?v=step1','assets/travel-passport.css?v=1',
-    'assets/travel-passport.js?v=5','assets/scene-sound.js?v=1'];
+    'assets/traveler-avatar.js?v=voyager1','assets/traveler-model.js?v=voyager1',
+    'assets/traveler-nav.css?v=voyager1','assets/travel-passport.css?v=1',
+    'assets/travel-passport.js?v=voyager1','assets/scene-sound.js?v=1'];
   const clouds=[1,2,3].map(i=>'assets/cumulus-'+i+'-v4.webp');
-  const base=['world/guide.js?v=step1','world/harbor-world.js?v=step1',
+  const base=['world/guide.js?v=voyager1','world/harbor-world.js?v=voyager1',
     'world/world.css?v=xian-night1','world/harbor.css?v=step1',
     'world/base-landscape.js?v=trail1','world/base-landmarks.js?v=harbor4',
     'world/base-network.js?v=trail1','world/doorways.js?v=trail1',
     'world/island-play.js?v=step1','world/island.js?v=harbor1','world/scenes.js','world/tianmen.js'];
-  const era=['era/scene-loader.js?v=xianwarm2','era/era.css?v=sound1'];
+  const era=['era/scene-loader.js?v=voyager1','era/era.css?v=sound1'];
   const xiangshan=[...era,'era/xiangshan.js?v=opening3','era/xiangshan-wish.js?v=ritual1','era/xiangshan-wish.css?v=ritual1'];
   const xian=[...era,'era/xian.js?v=xianwarm2','era/xian-ui.js?v=sound1','era/xian-night.js?v=xianwarm2',
     'era/xian-world-lantern.js?v=2','era/xian-lantern-ribbon.js?v=1','era/xian.css?v=hanging-blessing1','era/xian-climb.css?v=1'];
@@ -189,4 +190,30 @@
       started=true; schedule(900);
     }));
   },{once:true});
+})();
+
+// Keep the walking globe sprite cheap. First visits use inline vector art;
+// a returning traveller gets their own face after the globe's first paint.
+// No Three.js, editor, remote images or visit event on this path.
+(() => {
+  const mask=document.querySelector('.walker-portrait');
+  if(!mask)return;
+  const avatarKey='lvyou.avatar.v1';
+  let personalized=false;
+  async function refresh(){
+    try{
+      if(!personalized&&!localStorage.getItem(avatarKey))return;
+      const {loadLook,portrait,fabrics,silks,tones}=await import('./traveler-model.js?v=voyager1');
+      const look=loadLook(),sprite=mask.parentNode;
+      for(const [token,value] of [['coat',fabrics[look.coat]],['skin',tones[look.skin]],['silk',silks[look.scarf]]])
+        sprite.style.setProperty('--'+token,value);
+      // Only preset vectors and clamped colour indexes enter the nested SVG.
+      const face=new DOMParser().parseFromString(portrait(look),'image/svg+xml').documentElement;
+      if(face.localName!=='svg')return;
+      face.style.width='100px';face.style.height='100px';face.style.stroke='none';
+      mask.replaceChildren(document.importNode(face,true));personalized=true;
+    }catch{/* Storage or a weak connection must not interrupt globe navigation. */}
+  }
+  addEventListener('pageshow',()=>requestAnimationFrame(()=>requestAnimationFrame(refresh)));
+  addEventListener('storage',e=>{if(!e.key||e.key===avatarKey)refresh()});
 })();

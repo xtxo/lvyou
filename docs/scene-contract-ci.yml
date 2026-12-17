@@ -1,0 +1,24 @@
+# Opt-in example for .github/workflows/scene-contract.yml.
+# Enable after the checker lands on the protected base. Never auto-deploy.
+name: LVYOU scene contract
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  scene-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          submodules: false
+      - name: Inspect the proposed tree with the base revision's checker, not PR scripts
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          git show "$BASE:tools/check_scene_contract.py" > "$RUNNER_TEMP/contract.py"
+          git show "$BASE:site/scene-spec/registry.json" > "$RUNNER_TEMP/stable.json"
+          python3 -IB "$RUNNER_TEMP/contract.py" --root "$GITHUB_WORKSPACE" --stable "$RUNNER_TEMP/stable.json" --self-test

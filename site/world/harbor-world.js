@@ -1,6 +1,6 @@
 import * as T from '../assets/three.module.min.js';
 import {buildPostSign,bellChime} from './island-play.js?v=step1';
-import {createFigure} from '../assets/traveler-avatar.js?v=step1';
+import {createFigure} from '../assets/traveler-avatar.js?v=voyager1';
 import {moonGate,batch} from './island.js?v=harbor1';
 import {city,ruins} from './scenes.js';
 import {createTianmen} from './tianmen.js';
@@ -234,7 +234,7 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   }
   const keys=new Set(),joystick=new T.Vector2();
   const tall=()=>width/height<.77;
-  const modal=()=>story.open||timeDialog.open||$('#lv-passport')?.open;
+  const modal=()=>story.open||timeDialog.open||document.body.classList.contains('lvyou-dialog-open')||!!$('#lv-passport[open],#lv-journal[open],#lv-atelier[open]');
   const pause=()=>{crossing.clear();keys.clear();joystick.set(0,0);stickId=null;drag=null;knob.style.transform='';};
   const views=()=>{pathUI();if(!queue.length)trace.count=0;};
   const atFork=()=>!wide&&!peek&&!planned&&pos.distanceTo(hub)<8.1;
@@ -593,10 +593,14 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   window.addEventListener('blur',pause);
   window.addEventListener('resize',refreshSize);
   window.addEventListener('lvyou:passport-updated',updateKeepsakes);
-  window.addEventListener('storage',e=>{if(e.key==='lvyou.passport.v1')updateKeepsakes();});
+  window.addEventListener('storage',e=>{if(!e.key||e.key==='lvyou.passport.v1')updateKeepsakes();});
   stamp?.addEventListener('close',()=>{if(!stamp.open)clearPeek(false);});
   for(const d of [story,timeDialog,stamp])d?.addEventListener('close',()=>{pause();dirty=true;});
-  document.addEventListener('close',e=>{if(e.target.id==='lv-passport'){pause();dirty=true;}},true);
+  document.addEventListener('close',e=>{
+    if(e.target.matches?.('#lv-passport,#lv-journal,#lv-atelier')){pause();dirty=true;}
+  },true);
+  window.addEventListener('lvyou:avatar',()=>{dirty=true;greet();});
+  window.addEventListener('storage',e=>{if(!e.key||e.key==='lvyou.avatar.v1')dirty=true;});
   motion.addEventListener('change',()=>{dirty=true;});
   function resumeWalk(){
     departing=false;pause();crossing.clear();dirty=true;
@@ -653,5 +657,5 @@ export function createWorld({places,select,visit,initial,fallback,openTime,openL
   enterAt(initial||(returned==='time'?'time':returned==='song'?'song':null));
   if(url.searchParams.get('view')==='map')showMap();
   requestAnimationFrame(frame);
-  return {jump:enterAt,overview:showMap,follow,inspectKeepsakes,play,panScope,hasKeepsakes:typeof landmarks.setKeepsakes==='function'};
+  return {pause,jump:enterAt,overview:showMap,follow,inspectKeepsakes,play,panScope,hasKeepsakes:typeof landmarks.setKeepsakes==='function'};
 }

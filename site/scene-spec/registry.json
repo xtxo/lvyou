@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "stations": [
+    {"id":"base", "kind":"base", "entry":"/world/"},
+    {"id":"song", "kind":"scene", "entry":"/song/"},
+    {"id":"xiangshan", "kind":"era", "entry":"/era/?site=xiangshan", "file":"xiangshan.js"},
+    {"id":"xian", "kind":"era", "entry":"/era/?site=xian", "file":"xian.js"},
+    {"id":"eiffel", "kind":"era", "entry":"/era/?site=eiffel", "file":"eiffel.js"},
+    {"id":"tianmen", "kind":"era", "entry":"/era/?site=tianmen", "file":"tianmen.js"},
+    {"id":"garden", "kind":"era", "entry":"/era/?site=garden", "file":"garden.js"},
+    {"id":"spring", "kind":"era", "entry":"/era/?site=spring", "file":"spring-real-world.js"},
+    {"id":"future", "kind":"era", "entry":"/era/?site=future", "file":"future.js"},
+    {"id":"nanning", "kind":"portal", "entry":"/world/?site=nanning", "external":"https://nanningol.com/"},
+    {"id":"yuanmingyuan", "kind":"portal", "entry":"/world/?site=yuanmingyuan", "external":"https://www.yuanmingyuanpark.cn/ts/szzlg/"}
+  ],
+  "landmarks": ["post", "tide", "echo"]
+}

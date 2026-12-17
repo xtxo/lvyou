@@ -97,6 +97,14 @@ def main():
     if git("diff", "--name-only", ref, "HEAD", "--", "site", "services").strip():
         sys.exit("STOP: HEAD runtime files differ from the recorded production commit")
     files = [x.decode()[len(BASE):] for x in git("ls-tree", "-rz", "--name-only", ref, "site").split(b"\0") if x]
+    # For v2 releases check the actual candidate before contacting either
+    # production domain. Do not apply a newer contract retrospectively to v1.
+    if "scene-spec/registry.json" in files:
+        if git("diff", "--name-only", ref, "--", "site", "services").strip():
+            sys.exit("STOP: working tree differs from recorded runtime")
+        checker = ROOT / "tools/check_scene_contract.py"
+        if subprocess.run([sys.executable, "-IB", str(checker), "--self-test"], cwd=ROOT).returncode:
+            sys.exit("STOP: scene contract failed")
     selected = set(files) - CONTROL if args.all else QUICK
     if not selected or not selected.issubset(set(files)):
         sys.exit("STOP: missing expected source files")

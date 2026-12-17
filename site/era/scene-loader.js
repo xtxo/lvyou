@@ -85,7 +85,7 @@
     }
   };
   $('#dismiss').onclick=()=>{detail.hidden=true};
-  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=opening3':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=xianwarm2':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=step1')]).then(([T,mod,{createTraveler}])=>{
+  Promise.all([import('../assets/three.module.min.js'),import('./'+info.file+(info.id==='xiangshan'?'?v=opening3':info.id==='eiffel'?'?v=traveler1':info.id==='spring'?'?v=traveler1':info.id==='xian'?'?v=xianwarm2':info.id==='tianmen'?'?v=sound1':'')),import('../assets/traveler-avatar.js?v=voyager1')]).then(([T,mod,{createTraveler}])=>{
     if(!active)return;
     const r=renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
     const world=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.045,420);
@@ -231,6 +231,7 @@
       });
     }
     addEventListener('lvyou:wish-open',clearWalk);
+    $('[data-lv-passport]')?.addEventListener('click',clearWalk);
     for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>{
       // Touch starts on the canvas, then the stage explicitly takes capture.
       // The canvas's bubbled loss is unrelated to losing capture on the stage.
@@ -250,7 +251,7 @@
     const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
     const has=(...v)=>v.some(k=>keys.has(k))?1:0;
     addEventListener('keydown',e=>{
-      if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('#wish-dialog[open]')||e.target?.closest?.('input,textarea,select'))return;
+      if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('dialog[open]')||e.target?.closest?.('input,textarea,select'))return;
       if(ride){if(e.code==='Escape'&&!document.querySelector('#lv-flight'))endRide();if(movement.includes(e.code))e.preventDefault();return;}
       if(movement.includes(e.code)){e.preventDefault();keys.add(e.code)}
       if(e.code==='Escape'&&!document.querySelector('#lv-flight'))detail.hidden=true;

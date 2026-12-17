@@ -1,0 +1,120 @@
+/* The active scene owns its palette; every doorway keeps the same compass.
+   Keep controls at the edges and preserve the middle for taps / camera drags. */
+header.lv-route{
+  --lv-gold:var(--gold,var(--accent,#ffdd9f)); --lv-control:var(--smoke,var(--glass));
+  --lv-gap:clamp(5px,.65vw,10px);
+  gap:12px;padding-inline:max(var(--pad),env(safe-area-inset-left)) max(var(--pad),env(safe-area-inset-right));
+  align-items:center;
+}
+.lv-route [data-lv-brand]{flex:none;white-space:nowrap;min-height:44px}
+.lv-route [data-lv-brand] img{filter:drop-shadow(0 1px 5px #0d232257)}
+.lv-route nav{flex:none;display:flex;align-items:center;gap:var(--lv-gap);border:0;box-shadow:none;background:none;padding:0;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none}
+.lv-route .lv-tools{display:flex;gap:inherit;align-items:center;order:-1}
+.lv-route nav :is(a,button){
+  position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  padding:0 14px;gap:6px;min-width:44px;height:44px;min-height:44px;
+  color:inherit;font-size:13px;font-weight:630;line-height:1.1;letter-spacing:.02em;
+  border-radius:25px;background:var(--lv-control);border:1px solid #f3e4ba54;
+  white-space:nowrap;box-shadow:0 3px 13px #09181a28,inset 0 1px 0 #ffffff0d;
+  pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.lv-route nav :is(a,button) svg{
+  display:block;width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;
+}
+.lv-route nav :is(a,button)>span{display:block;font-size:inherit;line-height:inherit;color:inherit}
+.lv-route nav a[data-lv-home]{background:var(--lv-gold);color:#253837;border-color:#fff1c992}
+.lv-route nav a[data-lv-base]{color:var(--lv-gold)}
+.lv-route nav #overview[aria-pressed=true],.lv-route nav [aria-pressed=true]:not([data-lv-audio]){background:var(--lv-gold);color:#293a39}
+.lv-route #song-sound,.lv-route #reset{padding-inline:0;width:44px}
+.lv-route #lv-dress{
+  padding:0 13px 0 4px;gap:7px;background:linear-gradient(106deg,#163945,#18515a);
+  border-color:#ffe7a998;color:#fff1cc;
+}
+#lv-dress i{
+  display:grid;place-items:center;width:34px;height:34px;background:linear-gradient(148deg,#ffe5a7,#ad794b);
+  overflow:hidden;border-radius:50%;color:#503a32;box-shadow:0 0 0 1px #f5d49e;
+}
+.lv-route #lv-dress i>svg{width:100%;height:100%;stroke:none}
+.lv-route #lv-dress i>svg[viewBox="0 0 24 24"]{width:24px;height:24px;stroke:currentColor}
+.lv-route #passport-button{padding-inline:13px;gap:6px}
+.lv-route #passport-button svg{color:var(--lv-gold)}
+.lv-route [aria-busy=true]{opacity:.76;cursor:progress}
+.lv-route [aria-busy=true]:after{
+  content:'';position:absolute;bottom:3px;left:24%;width:52%;height:2px;border-radius:1px;background:#fff0af;
+}
+.lv-notice{position:fixed;z-index:8;left:50%;top:33%;transform:translateX(-50%);padding:9px 16px;background:#112f36ec;font-size:13px;border-radius:24px;white-space:nowrap;pointer-events:none}
+body.fallback .lv-route :is(#map,#reset,#dock-menu){display:none}
+body.fallback header.lv-route nav :is(#passport-button,#lv-dress){display:inline-flex}
+#arrival #base-label [data-lv-base]{display:inline-block}
+.lv-route nav [hidden]{display:none!important}
+@media (hover:hover){
+  .lv-route nav :is(button,a):hover{filter:brightness(1.19)}
+  .lv-route nav [data-lv-home]:hover{filter:brightness(1.04)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .lv-route nav :is(button,a){transition:filter .15s,transform .17s cubic-bezier(.2,1.55,.4,1)}
+  .lv-route nav :is(button,a):active{transform:scale(.94);transition-duration:65ms}
+  .lv-route [aria-busy=true]:after{animation:lv-pending .7s ease-in-out infinite alternate}
+  @keyframes lv-pending{from{opacity:.4;transform:scaleX(.2)}to{opacity:1;transform:scaleX(1)}}
+}
+@media (max-width:780px) {
+  body header.lv-route{--lv-gap:5px;padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));gap:6px}
+  .lv-route [data-lv-brand]{gap:6px;font-size:15px}
+  .lv-route [data-lv-brand] img{width:30px;height:30px}
+  .lv-route [data-lv-brand] small{font-size:9px;letter-spacing:.12em}
+  .lv-route nav :is(a,button){padding-inline:11px;gap:5px;font-size:12px}
+  .lv-route nav :is(#dock-menu,#map,#overview,[data-random],[data-lv-passport],#spring-audio){width:44px;min-width:44px;padding-inline:0}
+  .lv-route nav :is(#dock-menu,#map,[data-random],[data-lv-passport],#spring-audio)>span{display:none}
+  .lv-route nav :is(#dock-menu,#map,[data-random],[data-lv-passport],#spring-audio)>svg{display:block}
+  .lv-route nav #overview>svg{display:none}
+  .lv-route nav #overview>span{display:block}
+}
+@media (max-width:590px) {
+  body header.lv-route[data-lv-route]{padding-top:calc(10px + env(safe-area-inset-top));align-items:flex-start}
+  .lv-route[data-lv-route=world] nav{position:relative;flex-wrap:wrap;justify-content:flex-end;max-width:250px}
+  .lv-route nav .lv-tools{flex-basis:100%;justify-content:flex-end;order:3}
+  .lv-route .lv-tools button:is(#reset,#dock-menu,#map){width:44px;min-width:44px;height:44px}
+  .lv-route #lv-dress{padding-right:9px;gap:5px}
+  .lv-route #passport-button{padding-inline:9px;width:auto;min-width:50px;gap:4px}
+  body.fallback .lv-route .lv-tools{display:none}
+  .lv-route[data-lv-route=world]{padding-bottom:10px}
+  #arrival{max-width:calc(100vw - 174px)}
+  #arrival #base-label{font-size:20px;gap:5px}
+  #arrival #base-label [data-lv-base]{display:inline-block;letter-spacing:.02em;font-size:10px}
+  #arrival [data-lv-number]{font-size:10px}
+  body .lv-route nav a:is([data-lv-home],[data-lv-base]){font-size:12px;padding:0 10px}
+}
+@media(max-width:490px) {
+  body .lv-route nav a:is([data-lv-home],[data-lv-base]) svg{display:none}
+  body .lv-route nav a:is([data-lv-home],[data-lv-base]){min-width:54px;padding-inline:8px}
+  body header.lv-route[data-lv-route]{padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right));gap:4px}
+  .lv-route[data-lv-route=world] nav{max-width:210px}
+  .lv-route nav :is(#map,#dock-menu,#reset){backdrop-filter:none;-webkit-backdrop-filter:none}
+  body .lv-route [data-lv-brand]{gap:4px;font-size:13px;letter-spacing:.045em}
+  body .lv-route [data-lv-brand] img{width:27px;height:27px}
+  body header.lv-route [data-lv-brand] span small{display:block;font-size:8px;letter-spacing:.1em;margin-top:3px}
+}
+@media(max-width:379px) {
+  body header.lv-route[data-lv-route]{--lv-gap:3px;gap:3px}
+  body header.lv-route[data-lv-route] nav{gap:3px}
+  body header.lv-route[data-lv-route] nav a:is([data-lv-home],[data-lv-base]){min-width:48px;padding:0 5px;font-size:12px;letter-spacing:0}
+  body header.lv-route[data-lv-route] nav :is([data-lv-passport],[data-random],#overview,#song-sound,#spring-audio){width:40px;min-width:40px;padding:0}
+  body header.lv-route[data-lv-route] a[data-lv-brand]{font-size:12px;gap:3px;letter-spacing:0}
+  body header.lv-route[data-lv-route] [data-lv-brand] img{width:23px;height:23px}
+  body header.lv-route[data-lv-route] [data-lv-brand] small{letter-spacing:.05em}
+  #arrival #base-label{font-size:18px}
+}
+@media (max-width:339px) {
+  body header.lv-route[data-lv-route=song] nav :is([data-lv-passport],#overview,#song-sound){width:37px;min-width:37px}
+  body header.lv-route[data-lv-route=song]{padding-inline:max(5px,env(safe-area-inset-left)) max(5px,env(safe-area-inset-right))}
+}
+@media (max-height:510px) {
+  body header.lv-route[data-lv-route]{padding-top:calc(6px + env(safe-area-inset-top))}
+}
+
+/* The holiday scene can wrap four destinations to two lines on a small
+   handset. Keep the movement pad from intercepting the first stop. */
+@media(max-width:380px) and (pointer:coarse) {
+  body[data-era=spring] #stick {bottom:calc(145px + env(safe-area-inset-bottom))}
+}
+body.fallback:has(.lv-route[data-lv-route=world]) #stage{background-position:center 16%;background-size:auto max(148%,95vw)}

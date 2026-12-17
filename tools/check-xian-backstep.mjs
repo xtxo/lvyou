@@ -5,7 +5,10 @@ import { readFile } from 'node:fs/promises';
 const asModule=async path=>'data:text/javascript;base64,'+(await readFile(new URL(path,import.meta.url))).toString('base64');
 const core=await asModule('../site/assets/three.core.min.js');
 const T=await import(core);
-const {createTraveler}=await import(await asModule('../site/assets/traveler-avatar.js'));
+const model=await asModule('../site/assets/traveler-model.js');
+const source=(await readFile(new URL('../site/assets/traveler-avatar.js',import.meta.url),'utf8'))
+ .replace(/\.\/traveler-model\.js\?v=[a-zA-Z0-9.-]+/,model);
+const {createTraveler}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const yaw=Math.PI+.46;
 const post=(x,z)=>Math.abs(z-35.9)<.43&&Math.abs(Math.abs(x)-4.2-Math.round((Math.abs(x)-4.2)/14.24)*14.24)<.41;
 const canWalk=(x,z)=>z<=40.8&&z>=34.73&&Math.abs(x)<32&&!post(x,z);

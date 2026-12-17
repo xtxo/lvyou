@@ -195,22 +195,25 @@
     if(!ui)return;
     const {summary,land,rows,toggle,keepsake}=ui;
     const places=Object.keys(labels).map(id=>({id,entry:data.places[id]}));
-    const touched=places.filter(v=>v.entry?.at).length;
+    // A portal visit is not a visit to the external provider's world.
+    const isPortal=v=>v.id==='nanning'||v.id==='yuanmingyuan';
+    const portals=places.filter(isPortal),stops=places.filter(v=>!isPortal(v));
+    const count=rows=>rows.filter(v=>v.entry?.at).length+' / '+rows.length;
     const stamped=Object.keys(landmarkLabels).filter(x=>data.landmarks[x]).length;
     keepsake.hidden=stamped!==3;
-    summary.textContent='到过 '+touched+' / '+places.length+' 站 · 驿港 '+stamped+' / 3 枚印章';
+    summary.textContent='到过 '+count(stops)+' 站 · 外站入口 '+count(portals)+' · 驿港 '+stamped+' / 3 章';
     land.replaceChildren(...Object.entries(landmarkLabels).map(([id,name],i)=>{
       const item=node('span',data.landmarks[id]?'lv-pass-stamp collected':'lv-pass-stamp');
       item.append(node('b',null,['邮','潮','望'][i]),node('small',null,name));
       if(data.landmarks[id])item.setAttribute('aria-label',name+'，已盖章');
       return item;
     }));
-    rows.replaceChildren(...places.sort((a,b)=>(b.entry?.at||'').localeCompare(a.entry?.at||'')).map(renderRecord));
+    rows.replaceChildren(...places.sort((a,b)=>String(b.entry?.at||'').localeCompare(String(a.entry?.at||''))).map(renderRecord));
     const globalOptOut=navigator.globalPrivacyControl===true||[navigator.doNotTrack,window.doNotTrack].includes('1');
     toggle.disabled=globalOptOut;toggle.checked=!data.off&&!globalOptOut;
   }
   function open(){mount();if(!ui.dlg.open)ui.dlg.showModal();refresh();totals();}
-  window.addEventListener('storage',e=>{if(e.key===stateKey){memo=safe(read());refresh();}});
+  window.addEventListener('storage',e=>{if(!e.key||e.key===stateKey){memo=safe(read());refresh();}});
   document.addEventListener('click',e=>{const a=e.target.closest?.('[data-lv-passport]');if(a){e.preventDefault();open();}});
   window.lvPassport=Object.freeze({arrive,focus,discover,open,totals,labels,landmarkLabels,state:()=>structuredClone(sync())});
   // Non-base internal scene entries are recorded only after meaningful content is available.

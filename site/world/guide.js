@@ -207,8 +207,48 @@
   map.onclick=()=>scene?.overview();
   map.disabled=$('#reset').disabled=true;
   buttons.forEach(b=>b.disabled=true);
+  // Only fetch the editor or journal after an explicit gesture, never as
+  // part of the homepage or world render. No hidden scenes or visit pings.
+  const dress=$('[data-lv-studio]'),book=$('[data-lv-journal]'),notice=$('#lv-notice');
+  let pending=null,noticeTimer=0;
+  function announce(message){
+    clearTimeout(noticeTimer);notice.textContent=message;notice.hidden=false;
+    noticeTimer=setTimeout(()=>notice.hidden=true,2900);
+  }
+  async function enter(btn){
+    if(pending||$('dialog[open]:not(#harbor-detail)'))return;
+    toggleDock(false);
+    if(harbor.open)harbor.close();
+    pending=btn;btn.setAttribute('aria-busy','true');notice.hidden=true;
+    try{
+      const open=btn===dress?(await import('../assets/traveler-studio.js?v=voyager1')).openStudio
+        :(await import('../assets/traveler-journal.js?v=voyager1')).openJournal;
+      if(pending!==btn||document.hidden||$('dialog[open]')||document.documentElement.classList.contains('lv-fly-out'))return;
+      scene?.pause();await open();
+    }catch{
+      if(pending===btn&&!$('dialog[open]')){
+        if(btn===book&&window.lvPassport)window.lvPassport.open();
+        else announce('试衣间暂未打开，请稍后再试');
+      }
+    }finally{
+      if(pending===btn){btn.removeAttribute('aria-busy');pending=null;}
+    }
+  }
+  function cancelPending(){
+    if(!pending)return;
+    pending.removeAttribute('aria-busy');pending=null;
+  }
+  window.addEventListener('pagehide',cancelPending);
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelPending();});
+  dress.onclick=()=>enter(dress);book.onclick=()=>enter(book);
+  import('../assets/traveler-model.js?v=voyager1').then(({portrait})=>{
+    const refresh=()=>{dress.querySelector('i').innerHTML=portrait();};
+    refresh();window.addEventListener('lvyou:avatar',refresh);
+    window.addEventListener('pageshow',refresh);
+    window.addEventListener('storage',e=>{if(!e.key||e.key==='lvyou.avatar.v1')refresh();});
+  }).catch(()=>{}); // retain the static hat in older/no-WebGL browsers
   const incoming=getSite();
-  import('./harbor-world.js?v=step1').then(({createWorld})=>{
+  import('./harbor-world.js?v=voyager1').then(({createWorld})=>{
     scene=createWorld({places,select,visit,initial:incoming,fallback,openTime,openLandmark,onArrive:reached,
       onReady(){document.body.classList.add('ready');status.hidden=true;}
     });
