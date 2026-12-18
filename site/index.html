@@ -401,13 +401,19 @@ footer li a{text-decoration:underline}
 .destination-search input{width:min(100%,337px);flex:0 1 337px;min-width:134px}
 .destination-search input::placeholder{color:#acbdd0}
 .destination-search p{margin:0}
-.destination-entry{min-width:0;scroll-margin-top:16px}
+.destination-entry{position:relative;min-width:0;scroll-margin-top:16px}
 .westlake-card{background:#294451}
+.westlake-card .card-copy{padding-bottom:49px}
+.westlake-card:hover,.westlake-card:focus-visible{transform:none}
+.westlake-card:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .nearby-covers #westlake-card .westlake-card img{display:block}
-.destination-author{display:flex;min-height:40px;align-items:center;gap:6px;overflow-wrap:anywhere;color:#cbdced;font-size:.76rem;line-height:1.3;text-decoration:none}
+.destination-author{position:absolute;z-index:2;left:min(1.32vw,20px);bottom:1px;display:flex;align-items:center;gap:6px;min-height:44px;max-width:calc(100% - min(2.64vw,40px));width:fit-content;color:#edf5ff;font-size:.74rem;line-height:1.3;text-decoration:none;border-radius:8px}
+.destination-author>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.destination-author:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
 .destination-author:hover,.destination-author:focus-visible,.community-recommendation:hover{color:var(--lime);text-decoration:underline}
 .community-recommendation{display:inline-block;margin-bottom:8px;color:#cbdced;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:540px){.destination-search input{flex-basis:200px}.destination-author{font-size:.69rem}}
+@media(max-width:790px){.destination-author{left:12px;max-width:calc(100% - 24px)}}
+@media(max-width:540px){.destination-search input{flex-basis:200px}.destination-author{left:11px;max-width:calc(100% - 20px);font-size:.65rem;gap:5px}.westlake-card .card-copy{padding-bottom:45px}.destination-author .editorial-mark{width:19px;height:19px;flex-basis:19px}}
 .editorial-mark{position:relative;overflow:hidden;display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;border-radius:50%;background:#dce5c8;color:#172618!important;text-decoration:none}
 .editorial-mark::after{content:'';position:absolute;inset:0;background:center/cover no-repeat url('./assets/evanpunk2077-avatar.webp')}
 @media(max-width:760px){
@@ -757,7 +763,7 @@ SOFTWARE.
 </section>
 <section id="destinations" class="dest" aria-labelledby="stops">
   <div class="dest-top"><h2 id="stops">今天去哪里？</h2><a href="./world/?view=map" id="map-link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 6 12 12 12h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>打开全景地图</span></a></div>
-  <div class="destination-search" id="destination-search" hidden><label for="destination-query">找景点</label><input id="destination-query" type="search" maxlength="60" placeholder="搜城市或景点，比如杭州、西湖" autocomplete="off"><button type="button" id="destination-clear" hidden>清除</button><p id="destination-results" role="status" aria-live="polite"></p></div>
+  <div class="destination-search" id="destination-search" hidden><label for="destination-query">找景点</label><input id="destination-query" type="search" maxlength="60" placeholder="搜城市或景点" autocomplete="off"><button type="button" id="destination-clear" hidden>清除</button><p id="destination-results" role="status" aria-live="polite"></p></div>
   <!-- Permanent pair, in screen and keyboard order. Add all new destinations to the next grid. -->
   <div class="cards pinned-stops">
     <a href="./era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-city="北京" data-spot="香山" data-category="景点" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.7">
