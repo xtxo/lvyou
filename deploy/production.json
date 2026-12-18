@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "36b82044275c9ff1f944a8e4dca87836f8ef71f4",
-  "pagesDeployment": "bf95d41a-648d-4531-92e7-d64842979542",
-  "verification": "Exact independently accepted preview 173df382 promoted. The homepage editorial link for 西湖初雪 · 杭州 identifies the original author and uses a same-origin WebP avatar with a text fallback. Both live custom domains passed homepage, avatar-byte and read-only works API checks. No records, Workers, DNS, or other site files changed."
+  "runtimeCommit": "3cbf5a0aa2eab4f923f415ec2105e3796ba5a1ae",
+  "pagesDeployment": "0048f7f6-a7ba-42eb-a43a-7ab3d9eeb7dc",
+  "verification": "Exact independent preview 80f9ea6a promoted. West Lake is the first card under the pinned Xiangshan and Xi’an pair; editable locale metadata and search operate without D1. Author and original links remain independent and avatar remains same-origin. Independent checks at four responsive widths and ten public GETs on the two live domains passed; no Worker, D1 or DNS changes."
 }
