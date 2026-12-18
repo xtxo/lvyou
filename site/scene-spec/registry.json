@@ -11,7 +11,7 @@
     {"id":"spring", "kind":"era", "entry":"/era/?site=spring", "file":"spring-real-world.js"},
     {"id":"future", "kind":"era", "entry":"/era/?site=future", "file":"future.js"},
     {"id":"nanning", "kind":"portal", "entry":"/world/?site=nanning", "external":"https://nanningol.com/"},
-    {"id":"yuanmingyuan", "kind":"portal", "entry":"/world/?site=yuanmingyuan", "external":"https://www.yuanmingyuanpark.cn/ts/szzlg/"}
+    {"id":"yuanmingyuan", "kind":"portal", "entry":"/world/?site=yuanmingyuan", "external":"https://yuanmingyuan.whxs.xyz/"}
   ],
   "landmarks": ["post", "tide", "echo"]
 }
