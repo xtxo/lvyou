@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "745c4dd3ab0c086bde5a43f3bd9722f3aad6793b",
-  "pagesDeployment": "2c29f0f7-73e1-4387-89dd-6c87daf0fee1",
-  "verification": "Exact independently accepted preview ff944071 promoted. Nine small destination cards no longer carry redundant subtitles; the large Xiangshan and Xi’an subtitles remain on desktop and mobile. The new lead line is present exactly once. Four responsive preview checks plus ten public GETs across both live domains passed, including existing author and cover assets, search and works API. No other scenes, Workers, D1 or DNS changed."
+  "runtimeCommit": "f35d7357d6c1be06bb698f8a4e859e7af8716dc6",
+  "pagesDeployment": "34b5ada6-8f5a-49c2-ae78-255083964e20",
+  "verification": "Exact independently accepted preview dcd08504 promoted. The Yuanmingyuan Shanhe Wei Wang external recommendation follows West Lake; the original LVYOU Yuanmingyuan is unchanged. The credited author has an independent link and the supplied original portrait and screenshot are compressed same-origin WebP files. Dual-domain homepage, two image hashes, search script and read-only works API checks passed after a targeted purge of the stale www avatar URL. No Worker, D1 or DNS changes."
 }
