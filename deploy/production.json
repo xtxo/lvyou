@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "3a78f767d80395c7c94e4bf6d8be45ff05b7ee81",
-  "pagesDeployment": "c254670e-2474-4638-8346-7724edca9f2e",
-  "verification": "Approved preview 14d243a5 is the exact site tree. Xi’an Yongning Gate: connected upper and lower ramparts, improved close wall camera, half-height 116-degree orbit, steady warm city lights, and no poetry, chant, or associated effects. Validated 67,396 connected steps, 27,648 edge views, backwards walk, scene admission, both aliases and public read-only APIs. Existing homepage, contributor docs, audio preferences and other scenes retained; no Workers, D1 or DNS changes."
+  "runtimeCommit": "36b82044275c9ff1f944a8e4dca87836f8ef71f4",
+  "pagesDeployment": "bf95d41a-648d-4531-92e7-d64842979542",
+  "verification": "Exact independently accepted preview 173df382 promoted. The homepage editorial link for 西湖初雪 · 杭州 identifies the original author and uses a same-origin WebP avatar with a text fallback. Both live custom domains passed homepage, avatar-byte and read-only works API checks. No records, Workers, DNS, or other site files changed."
 }
