@@ -408,7 +408,14 @@ footer li a{text-decoration:underline}
 .westlake-card .card-copy{padding-bottom:49px}
 .westlake-card:hover,.westlake-card:focus-visible{transform:none}
 .westlake-card:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-.nearby-covers #westlake-card .westlake-card img{display:block}
+.nearby-covers #westlake-card .westlake-card img,.nearby-covers #yuanmingyuan-shanhe-card .shanhe-card img{display:block}
+.shanhe-card{background:linear-gradient(115deg,#172521,#34443b)}
+.shanhe-card img{left:auto;right:0;width:56%;object-fit:contain;object-position:right center;transform-origin:right center}
+.shanhe-card:hover img,.shanhe-card:focus-visible img{transform:none}
+.shanhe-card .card-copy{background:linear-gradient(90deg,#0b1715 12%,#0b1715de 41%,#0b171500 86%),linear-gradient(0deg,#071313de,transparent 48%)}
+.shanhe-card .card-copy h3{max-width:74%;font-size:clamp(1rem,1.47vw,1.53rem)}
+.shanhe-author .editorial-mark::after{background-image:url('./assets/yuanmingyuan-shanhe-author.webp')}
+@media(max-width:540px){.shanhe-card .card-copy p{letter-spacing:0;font-size:.57rem;padding-inline:4px;max-width:calc(100% - 35px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.shanhe-card .card-copy h3{font-size:.92rem;letter-spacing:0}}
 .destination-author{position:absolute;z-index:2;left:min(1.32vw,20px);bottom:1px;display:flex;align-items:center;gap:6px;min-height:44px;max-width:calc(100% - min(2.64vw,40px));width:fit-content;color:#edf5ff;font-size:.74rem;line-height:1.3;text-decoration:none;border-radius:8px}
 .destination-author>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .destination-author:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--lime)}
@@ -788,6 +795,14 @@ SOFTWARE.
         <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
       </a>
       <a href="https://x.com/evanpunk2077" target="_blank" rel="noopener noreferrer" class="destination-author"><span class="editorial-mark" aria-hidden="true">凡</span><span>赛博画师阿凡Evan</span></a>
+    </article>
+    <article class="destination-entry" id="yuanmingyuan-shanhe-card" data-city="北京" data-spot="圆明园" data-category="景点">
+      <a href="https://yuanmingyuan.whxs.xyz" target="_blank" rel="noopener noreferrer" class="card westlake-card shanhe-card">
+        <img src="./assets/yuanmingyuan-shanhe-cover.webp" alt="《圆明园 · 山河未忘》项目截图：垂柳与湖面" width="252" height="560" loading="lazy" decoding="async" fetchpriority="low">
+        <div class="card-copy"><p>北京 · 圆明园 · 景点</p><h3>圆明园 · 山河未忘</h3></div>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a href="https://www.xiaohongshu.com/user/profile/615b2bb400000000020207b2?xsec_token=ABZ7dYPiXichT-29xCHErLnZWwlVtGrIub4vp6rdrBUGc%3D&amp;xsec_source=pc_search" target="_blank" rel="noopener noreferrer" class="destination-author shanhe-author"><span class="editorial-mark" aria-hidden="true">作</span><span>原作者 · 小红书</span></a>
     </article>
     <a href="./era/?site=eiffel" class="card" data-place="eiffel" data-city="巴黎" data-spot="埃菲尔铁塔" data-category="景点" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
       <img data-home-source="assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
