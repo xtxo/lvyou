@@ -216,3 +216,10 @@ body[data-era=xian] #stops button[aria-pressed=true]:active {background:#ffe1af}
   #xian-claim {top:calc(max(183px,17.5vh + 48px) + env(safe-area-inset-top))}
 }
 @media(max-height:520px){#xian-claim {top:calc(164px + env(safe-area-inset-top))}}
+
+/* One short cue at the top of the view leaves the road, touch pad and
+   interaction surface free. No floating marker blocks the actual paper lamp. */
+.xi-ground-guide{position:absolute;z-index:4;top:max(12%,95px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;pointer-events:none;color:#fff0cd;background:#241b19e6;border:1px solid #b9884d99;border-radius:18px;padding:8px 15px;font:500 14px/1.35 var(--xi-song,serif);letter-spacing:.055em;text-align:center}
+@media(max-width:720px){.xi-ground-guide{top:auto;bottom:calc(142px + env(safe-area-inset-bottom));font-size:13px}}
+@media(max-height:530px){.xi-ground-guide{top:auto;bottom:calc(72px + env(safe-area-inset-bottom));padding:5px 12px}}
+.xi-ground-guide[hidden]{display:none}

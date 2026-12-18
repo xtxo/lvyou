@@ -39,6 +39,10 @@ dock.innerHTML = `
   </svg>
   <span>点灯</span>
 </button>`;
+const guide=document.createElement('div');
+guide.className='xi-ground-guide';guide.hidden=true;guide.setAttribute('aria-hidden','true');
+guide.textContent='沿城墙向前，靠近或轻点地上的灯';
+main.append(guide);
 const lamp = dock.querySelector('#xian-lantern');
 const caption = lamp.querySelector('span');
 const sound = document.createElement('button');
@@ -228,7 +232,7 @@ const announce = text => { live.textContent=text; };
 function clearLight(restore=false, clearWorld=true) {
   const focused = document.activeElement===claim;
   const reset = phase!=='idle';
-  phase='idle';
+  phase='idle';guide.hidden=true;
   clearTimeout(sparkTimer);
   spark.hidden = claim.hidden = true;
   claim.removeAttribute('aria-disabled');
@@ -261,7 +265,8 @@ function sendHome(){
 }
 claim.addEventListener('click',e=>{
   if (!e.isTrusted || e.detail!==0 || blocked()) return;
-  if (phase==='landed') window.dispatchEvent(new Event('lvyou:xian-claim-key'));
+  if (phase==='seeking') window.dispatchEvent(new Event('lvyou:xian-ground-key'));
+  else if (phase==='landed') window.dispatchEvent(new Event('lvyou:xian-claim-key'));
   else sendHome();
 });
 window.addEventListener('lvyou:xian-claim',()=>{
@@ -302,16 +307,16 @@ window.addEventListener('lvyou:xian-rejoined',()=>{
 window.addEventListener('keydown',e=>{
   if (e.key!=='Escape' || blocked() || phase==='idle') return;
   if (phase==='read') sendHome();
-  else if (phase==='landed'||phase==='lifting') clearLight(true);
+  else if (['routing','seeking','rising','landed','lifting'].includes(phase)) clearLight(true);
 });
 
 function refresh() {
   const ready = body.classList.contains('ready');
-  const hidden = !ready || !(near||selected) || body.classList.contains('lv-xian-climb');
+  const hidden = !ready || body.classList.contains('lv-xian-climb') || body.classList.contains('xi-above');
   sound.hidden = !audio || !ready;
   if (dock.hidden===hidden) return;
   dock.hidden = hidden;
-  if (hidden && !(ready && (phase==='unfold'||phase==='read'||phase==='depart'))) resetLight(false);
+  if (hidden && !(ready && (phase==='routing'||phase==='unfold'||phase==='read'||phase==='depart'))) resetLight(false);
 }
 function glintAt(e) {
   if (reduce.matches) return;
@@ -324,34 +329,56 @@ function glintAt(e) {
   spark.hidden = false;
   sparkTimer = setTimeout(() => spark.hidden = true,610);
 }
-function light(e) {
-  if (blocked() || dock.hidden || phase!=='idle') return;
+function beginSearch() {
+  if(blocked()||dock.hidden||phase!=='idle')return;
+  clearReceipt();phase='routing';caption.textContent='寻灯';
+  lamp.setAttribute('aria-disabled','true');announce('去城墙上找一盏灯');
+  window.dispatchEvent(new Event('lvyou:xian-guide-wall'));
+}
+function arriveSearch(){
+  clearReceipt();phase='seeking';$('#detail').hidden=true;
+  lamp.setAttribute('aria-disabled','false');
+  lamp.setAttribute('aria-label','取消寻灯');caption.textContent='取消';
+  guide.hidden=false;guide.textContent='沿城墙向前，靠近或轻点地上的灯';
+  announce(guide.textContent);claim.hidden=false;claim.textContent='点亮城墙地上的灯';
+  window.dispatchEvent(new Event('lvyou:xian-ground-seek'));
+}
+window.addEventListener('lvyou:xian-ground-kindled',()=>{
+  if(phase!=='seeking')return;
+  phase='rising';guide.hidden=true;claim.hidden=true;
+  lamp.setAttribute('aria-disabled','true');
+  lamp.setAttribute('aria-label','灯火正在升起');caption.textContent='升灯';
+  announce('灯火亮了，正从脚边升起');play('light');
+});
+window.addEventListener('lvyou:xian-ground-released',e=>{
+  if(phase!=='rising')return;
   phase='lifting';
   dock.classList.add('is-lit');
   lamp.setAttribute('aria-disabled','true');
   caption.textContent = '已亮';
   $('#detail').hidden = true;
   clearReceipt();
-  glintAt(e);
-  live.textContent = '灯已点亮，正飘向夜空';
-  play('light');
+  live.textContent = '抬头看，有一盏灯飞回来了';
   window.dispatchEvent(new CustomEvent('lvyou:xian-light',{detail:{reduced:reduce.matches}}));
-}
+});
 lamp.addEventListener('click',e=>{
   if (blocked()) return;
+  if (phase==='seeking'){clearLight(true);return;}
   if (phase==='landed') clearLight();
-  light(e);
+  beginSearch();
 });
-window.addEventListener('lvyou:xian-tap',light);
+window.addEventListener('lvyou:xian-tap',beginSearch);
 window.addEventListener('lvyou:xian-stop',e => {
   selected = e.detail?.index===2;
   if (!selected) near = false;
   if (e.detail?.index===-1) lastArrival=-Infinity;
-  if (phase!=='idle') resetLight(false);
+  if(phase==='routing'&&selected)arriveSearch();
+  else if (phase!=='idle') resetLight(false);
   refresh();
 });
 window.addEventListener('lvyou:xian-near',e => {
   near = !!e.detail?.near;
+  if(!near&&phase==='seeking')resetLight(false);
   refresh();
 });
 const observer = new MutationObserver(() => {

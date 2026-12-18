@@ -184,7 +184,66 @@ export function makeCourier(T,scene,blockers){
     embers.name='sparks';embers.frustumCulled=false;embers.renderOrder=6;scene.add(embers);
     return embers;
   }
-  let embers;
+  let embers,pool,anchor,groundAge=0,clockAt=0,seekReduced=false;
+  const groundCenter=V(),groundHit=V();
+  const groundCore=new T.Sphere(groundCenter,.56);
+  function makePool(){
+    // A low amber spill across the actual brick; the paper body above it casts
+    // its own contact shadow. Both disappear when the light leaves the stones.
+    const c=document.createElement('canvas');c.width=c.height=128;
+    const ck=c.getContext('2d'),g=ck.createRadialGradient(64,64,0,64,64,64);
+    for(const [k,color] of [[0,'rgba(30,10,6,.55)'],[.20,'rgba(60,25,9,.43)'],
+      [.36,'rgba(255,157,55,.57)'],[.56,'rgba(255,163,70,.26)'],[1,'rgba(255,167,75,0)']])g.addColorStop(k,color);
+    ck.fillStyle=g;ck.fillRect(0,0,128,128);
+    const texture=new T.CanvasTexture(c);
+    const m=new T.Mesh(new T.PlaneGeometry(2.8,2.8),new T.MeshBasicMaterial({
+      map:texture,transparent:true,depthWrite:false,toneMapped:false,
+      polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+    m.name='xi-light-on-bricks';m.rotation.x=-PI/2;m.renderOrder=2;scene.add(m);return m;
+  }
+  function seek(x,y,z){
+    reset();
+    if(!embers)embers=model();if(!pool)pool=makePool();
+    anchor=V(x,y,z);groundAge=0;clockAt=performance.now();
+    object.scale.setScalar(2.45);object.position.set(x,y+.446,z);
+    object.rotation.set(0,.3,0);pendant.visible=false;
+    groundCenter.copy(object.position);
+    pool.position.set(x,y+.012,z);pool.visible=true;pool.material.opacity=.85;
+    fire.value=.06;object.visible=true;embers.visible=false;state='ground';
+  }
+  function canTouchGround(){
+    return !document.hidden&&!document.querySelector('dialog[open],#lv-flight:not([hidden])')&&!document.body.classList.contains('xi-above');
+  }
+  function pickGround(ray){
+    return state==='ground'&&canTouchGround()&&ray.ray.origin.distanceToSquared(groundCenter)<13*13&&
+      !!ray.ray.intersectSphere(groundCore,groundHit);
+  }
+  function kindle(){
+    if(state!=='ground'||!canTouchGround())return;
+    state='rising';groundAge=0;clockAt=performance.now();
+    send('ground-kindled');
+  }
+  function advanceGround(rest){
+    const at=performance.now();
+    groundAge+=min(.12,max(0,(at-clockAt)/1000));clockAt=at;
+    if(state==='ground'){
+      const breath=rest?0:(1-cos(groundAge*2.0))*.5;
+      pool.material.opacity=.78+.22*breath;fire.value=.06+.09*breath;return;
+    }
+    const t=groundAge,life=rest?.8:2.6;
+    const u=ease((t-(rest?.16:.42))/(life-(rest?.16:.42)));
+    const ember=ease(t/(rest?.16:.4));
+    fire.value=.08+1.15*ember;
+    const rise=rest?.62:3.15;
+    object.position.set(anchor.x-u*(rest?.12:1.55),anchor.y+.446+rise*u,
+      anchor.z+u*(rest?.03:.22));
+    object.rotation.z=rest?0:.065*sin(u*PI*2);object.rotation.y=.3+(rest?.06:.57)*u;
+    object.scale.setScalar(2.45*(1-.16*u));pool.material.opacity=1-.98*u;
+    // Let the still-burning lantern recede behind the wall before the original
+    // fleet arrives from the moat. This also avoids a one-frame mesh teleport.
+    if(u>.62){shell.transparent=true;shell.depthWrite=false;fade.value=1-ease((u-.62)/.38);}
+    if(t>=life){reset();send('ground-released',{reduced:rest});}
+  }
   // Cull the large static mesh once per launch. Only triangles in the local
   // walkable space are relevant to the hit test (posts, crenellations etc).
   const faces=[],a=V(),b=V(),c=V(),hit=V(),probe=new T.Ray(),dir=V();
@@ -234,7 +293,7 @@ export function makeCourier(T,scene,blockers){
     if(pick(pickRay))request();
   }
   function reset(){
-    state='idle';object.visible=false;if(embers)embers.visible=false;
+    state='idle';object.visible=false;object.scale.setScalar(1);if(embers)embers.visible=false;if(pool)pool.visible=false;
     ribbon?.hide();
     if(escort)escort.group.visible=false;
     if(shell){shell.transparent=false;shell.depthWrite=true;}
@@ -392,6 +451,7 @@ export function makeCourier(T,scene,blockers){
     camera=cam;
     if(state==='idle')return;
     if(!camera){abort();return;}
+    if(state==='ground'||state==='rising'){advanceGround(rest);return;}
     // Preserve the arc rather than jumping straight to the destination if
     // shader compilation or a busy browser delays an individual frame.
     const age=(performance.now()-start)/1000;
@@ -435,6 +495,10 @@ export function makeCourier(T,scene,blockers){
   window.addEventListener('lvyou:xian-received',read);
   window.addEventListener('lvyou:xian-dismiss',dismiss);
   window.addEventListener('lvyou:xian-reset',reset);
-  return {object,launch,update,hover:pick,
-    tap(ray){if(pick(ray)){request();return true;}return state!=='idle';}};
+  window.addEventListener('lvyou:xian-ground-key',()=>{
+    if(state==='ground'&&canTouchGround()&&camera&&camera.position.distanceToSquared(groundCenter)<13*13)kindle();
+  });
+  return {object,launch,update,seek,contact(x,z){if(state==='ground'&&Math.hypot(x-anchor.x,z-anchor.z)<.79)kindle();},
+    hover(ray){return pickGround(ray)||pick(ray);},
+    tap(ray){if(pickGround(ray)){kindle();return true;}if(pick(ray)){request();return true;}return state!=='idle';}};
 }

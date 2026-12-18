@@ -1,7 +1,7 @@
 // 西安 · 永宁门 | Original nocturne, not a measured survey. Distances are
 // compressed so visitors can walk from the bank through the court to the wall.
 // Background reading: https://qjxq.xa.gov.cn/zjqj/gyqj/tsqj/5df21c5565cbd81235fc1efa.html
-import {makeCourier} from './xian-world-lantern.js?v=2';
+import {makeCourier} from './xian-world-lantern.js?v=seek1';
 import {cityLookout} from './xian-lookout.js?v=midturn2';
 import {night} from './xian-night.js?v=midturn2';
 
@@ -663,11 +663,18 @@ export function build(T,scene){
       window.dispatchEvent(new CustomEvent('lvyou:xian-tap',{detail}));break;
     }
   }
+  // The paper lantern sits on the walkable south rampart, between the posts,
+  // not on top of the merlon, and never adds a collision obstacle.
+  const lampX=31.15,lampZ=1.40;
+  window.addEventListener('lvyou:xian-ground-seek',()=>{
+    courier.seek(lampX,H+.035,lampZ);
+  });
   window.addEventListener('lvyou:xian-light',e=>{
     since=performance.now();rest=!!e.detail?.reduced;courier.launch(camera,rest);
   });
   function update(t,dt,reduced,cam){
     camera=cam;courier.update(cam,reduced);
+    if(near&&Number.isFinite(lastX))courier.contact(lastX,lastZ);
     un.now.value=reduced?0:t;
     const age=since<0?-1:(reduced||rest?5.44:(performance.now()-since)/1000);
     un.delay.value=age;
