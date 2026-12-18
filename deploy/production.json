@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "50cb971612909b26d63da82e1e86a3e540753feb",
-  "pagesDeployment": "c963895d-f08f-47d0-8e11-e4367ec12f53",
-  "verification": "Exact independently accepted preview 14e5035f promoted. The original West Lake author avatar and independent link sit within the lower-left card corner; the 44 px author target does not overlap the title, work link or arrow. Four responsive preview checks plus eight public live GETs across both domains passed. No other files, Workers, D1 or DNS changed."
+  "runtimeCommit": "c80d7da8708166990631100f4507dcbc70ebf827",
+  "pagesDeployment": "10b58d60-d9f7-4903-b79a-b00db5be31ec",
+  "verification": "Exact independently accepted preview f19788e2 promoted. The supplied project screenshot was resized to 768×570 and compressed directly to WebP without replacing or regenerating its content. Four responsive preview checks plus ten public live GETs across both domains passed; cover hash and author/search behavior preserved. No other scenes, Workers, D1 or DNS changed."
 }
