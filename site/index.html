@@ -399,7 +399,8 @@ footer li a{text-decoration:underline}
 .editorial-card>small{color:#d9e5af;letter-spacing:.05em}
 .community-catalog .editorial-card a{display:inline-flex;align-items:center;width:fit-content;min-height:44px;max-width:100%;gap:8px;padding:4px 0;border:0;border-radius:4px;background:none;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
 .community-catalog .editorial-card a:hover{color:var(--lime)}
-.editorial-mark{display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;border-radius:50%;background:#dce5c8;color:#172618!important;text-decoration:none}
+.editorial-mark{position:relative;overflow:hidden;display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;border-radius:50%;background:#dce5c8;color:#172618!important;text-decoration:none}
+.editorial-mark::after{content:'';position:absolute;inset:0;background:center/cover no-repeat url('./assets/evanpunk2077-avatar.webp')}
 @media(max-width:760px){.editorial-card{padding:14px}}
 
 .community-catalog a{min-width:0;display:grid;gap:9px;padding:17px 20px;border-radius:16px;border:1px solid #c4dbf52d;background:#11243be5;text-decoration:none;color:#f0f5fa}
