@@ -137,6 +137,7 @@
 })();
 </script>
 <script defer fetchpriority="low" src="./assets/community-works.js"></script>
+<script defer src="./assets/destination-search.js?v=1"></script>
 <!-- Styles generated from site/assets by tools/sync_home_styles.py. Edit sources, then sync. -->
 <style data-inline="home-v1.css">
 :root {
@@ -395,14 +396,21 @@ footer li a{text-decoration:underline}
 
 .community-catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .community-catalog[data-works]:not(:empty){margin-top:12px}
-.editorial-card{min-width:0;display:grid;gap:9px;padding:17px 20px;border-radius:16px;border:1px solid #c4dbf52d;background:#11243be5;color:#f0f5fa}
-.editorial-card>small{color:#d9e5af;letter-spacing:.05em}
-.community-catalog .editorial-card a{display:inline-flex;align-items:center;width:fit-content;min-height:44px;max-width:100%;gap:8px;padding:4px 0;border:0;border-radius:4px;background:none;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere}
-.community-catalog .editorial-card a:hover{color:var(--lime)}
+.destination-search{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;color:#cedbeb;font-size:.86rem}
+.destination-search input,.destination-search button{min-height:42px;border:1px solid #b9d2ec45;border-radius:12px;background:#102439;color:#f1f7fc;padding:7px 10px;font:inherit}
+.destination-search input{width:min(100%,337px);flex:0 1 337px;min-width:134px}
+.destination-search input::placeholder{color:#acbdd0}
+.destination-search p{margin:0}
+.destination-entry{min-width:0;scroll-margin-top:16px}
+.westlake-card{background:#294451}
+.nearby-covers #westlake-card .westlake-card img{display:block}
+.destination-author{display:flex;min-height:40px;align-items:center;gap:6px;overflow-wrap:anywhere;color:#cbdced;font-size:.76rem;line-height:1.3;text-decoration:none}
+.destination-author:hover,.destination-author:focus-visible,.community-recommendation:hover{color:var(--lime);text-decoration:underline}
+.community-recommendation{display:inline-block;margin-bottom:8px;color:#cbdced;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:540px){.destination-search input{flex-basis:200px}.destination-author{font-size:.69rem}}
 .editorial-mark{position:relative;overflow:hidden;display:grid;flex:0 0 28px;width:28px;height:28px;place-items:center;border-radius:50%;background:#dce5c8;color:#172618!important;text-decoration:none}
 .editorial-mark::after{content:'';position:absolute;inset:0;background:center/cover no-repeat url('./assets/evanpunk2077-avatar.webp')}
-@media(max-width:760px){.editorial-card{padding:14px}}
-
+@media(max-width:760px){
 .community-catalog a{min-width:0;display:grid;gap:9px;padding:17px 20px;border-radius:16px;border:1px solid #c4dbf52d;background:#11243be5;text-decoration:none;color:#f0f5fa}
 .community-catalog a:hover,.community-catalog a:focus-visible{border-color:var(--lime)}
 .community-catalog a small{color:#d9e5af;letter-spacing:.05em}
@@ -749,41 +757,50 @@ SOFTWARE.
 </section>
 <section id="destinations" class="dest" aria-labelledby="stops">
   <div class="dest-top"><h2 id="stops">今天去哪里？</h2><a href="./world/?view=map" id="map-link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 6 12 12 12h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>打开全景地图</span></a></div>
+  <div class="destination-search" id="destination-search" hidden><label for="destination-query">找景点</label><input id="destination-query" type="search" maxlength="60" placeholder="搜城市或景点，比如杭州、西湖" autocomplete="off"><button type="button" id="destination-clear" hidden>清除</button><p id="destination-results" role="status" aria-live="polite"></p></div>
   <!-- Permanent pair, in screen and keyboard order. Add all new destinations to the next grid. -->
   <div class="cards pinned-stops">
-    <a href="./era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.7">
+    <a href="./era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-city="北京" data-spot="香山" data-category="景点" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.7">
       <img data-home-source="assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>北京西山 · 红叶许愿</p><h3>香山 · 红叶有信</h3><span>走进深秋，在树上挂一张许愿红签</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
-    <a href="./era/?site=xian" class="card" data-place="xian" data-lat="34.2506" data-lon="108.9462" data-side="-0.92" data-row="1.7">
+    <a href="./era/?site=xian" class="card" data-place="xian" data-city="西安" data-spot="永宁门" data-category="景点" data-lat="34.2506" data-lon="108.9462" data-side="-0.92" data-row="1.7">
       <img data-home-source="assets/era-xian.webp" alt="西安永宁门夜游三维场景：护城河与灯光下的城楼" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-xian.webp" alt="西安永宁门夜游三维场景：护城河与灯光下的城楼" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>陕西西安 · 城墙夜游</p><h3>西安 · 永宁门</h3><span>过吊桥，穿瓮城，登城等长安亮灯</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
   </div>
   <div class="cards more-stops">
-    <a href="./era/?site=eiffel" class="card" data-place="eiffel" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
+    <article class="destination-entry" id="westlake-card" data-city="杭州" data-spot="西湖" data-category="景点">
+      <a href="https://fanhhh1103.github.io/west-lake-first-snow/" target="_blank" rel="noopener noreferrer" class="card westlake-card">
+        <img src="./assets/westlake-snow-cover.svg" alt="原创示意封面：飘雪的湖面与拱桥，并非作品截图" width="640" height="380" loading="lazy" decoding="async" fetchpriority="low">
+        <div class="card-copy"><p>杭州 · 西湖 · 景点</p><h3>西湖初雪</h3><span>从北山街望断桥，划船穿过雪中的西湖</span></div>
+        <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <a href="https://x.com/evanpunk2077" target="_blank" rel="noopener noreferrer" class="destination-author"><span class="editorial-mark" aria-hidden="true">凡</span><span>赛博画师阿凡Evan</span></a>
+    </article>
+    <a href="./era/?site=eiffel" class="card" data-place="eiffel" data-city="巴黎" data-spot="埃菲尔铁塔" data-category="景点" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
       <img data-home-source="assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>法国 · 巴黎</p><h3>埃菲尔铁塔</h3><span>乘电梯上铁塔，等塞纳河两岸亮灯</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
-    <a href="./world/?site=nanning" class="card" data-place="nanning" data-lat="22.82" data-lon="108.32" data-side="-0.8" data-row="3.4">
+    <a href="./world/?site=nanning" class="card" data-place="nanning" data-city="南宁" data-spot="邕江" data-category="城市游戏" data-lat="22.82" data-lon="108.32" data-side="-0.8" data-row="3.4">
       <img data-home-source="assets/featured-nanning-home.webp" alt="南宁总部基地夜色" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/featured-nanning-home.webp" alt="南宁总部基地夜色" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>广西 · 城市游戏</p><h3>网上南宁</h3><span>沿邕江穿过灯火里的城市</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
-    <a href="./world/?site=yuanmingyuan" class="card" data-place="yuanmingyuan" data-lat="40.01" data-lon="116.3" data-side="0.77" data-row="-3.4">
+    <a href="./world/?site=yuanmingyuan" class="card" data-place="yuanmingyuan" data-city="北京" data-spot="圆明园" data-category="景点" data-lat="40.01" data-lon="116.3" data-side="0.77" data-row="-3.4">
       <img data-home-source="assets/featured-yuanmingyuan-home.webp" alt="圆明园大水法遗址" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/featured-yuanmingyuan-home.webp" alt="圆明园大水法遗址" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>北京 · 遗址展览</p><h3>圆明园</h3><span>绕过石拱，走进秋日的西洋楼</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
-    <a href="./era/?site=tianmen" class="card" data-place="tianmen" data-lat="29.05" data-lon="110.48" data-side="-1" data-row="0">
+    <a href="./era/?site=tianmen" class="card" data-place="tianmen" data-city="" data-spot="云上天门" data-category="原创体验" data-lat="29.05" data-lon="110.48" data-side="-1" data-row="0">
       <img data-home-source="assets/tianmen-cover-home.webp" alt="云上天门原创三维场景，云海中的石拱与山峰" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/tianmen-cover-home.webp" alt="云上天门原创三维场景，云海中的石拱与山峰" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>山巅 · 原创体验</p><h3>云上天门</h3><span>沿栈道穿过山门，去听云台看群峰</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
     </a>
-    <a href="./song/" class="card" data-place="song" data-lat="34.8" data-lon="114.35" data-side="1" data-row="1.7">
+    <a href="./song/" class="card" data-place="song" data-city="开封 汴京" data-spot="虹桥 清明上河图" data-category="原创体验" data-lat="34.8" data-lon="114.35" data-side="1" data-row="1.7">
       <img data-home-source="assets/song-cover-home.webp" alt="汴河上的虹桥，清明上河图主题创作" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/song-cover-home.webp" alt="汴河上的虹桥，清明上河图主题创作" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>北宋 · 汴河虹桥</p><h3>清明上河图</h3><span>走入画卷，沿河逛汴京</span></div>
       <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>
@@ -814,15 +831,7 @@ SOFTWARE.
 </section>
 <section id="community-works" class="dest" aria-labelledby="community-title">
   <div class="dest-top"><h2 id="community-title">共建作品</h2><a href="./submit/">提交作品 →</a></div>
-  <div class="community-catalog" aria-label="站长推荐">
-    <article class="editorial-card">
-      <small>站长推荐 · 外链</small>
-      <h3>西湖初雪 · 杭州</h3>
-      <p>从北山街望断桥，也可以划船穿过雪中的西湖。</p>
-      <a href="https://x.com/evanpunk2077" target="_blank" rel="noopener noreferrer"><span class="editorial-mark" aria-hidden="true">凡</span>原作者：赛博画师阿凡Evan</a>
-      <a href="https://fanhhh1103.github.io/west-lake-first-snow/" target="_blank" rel="noopener noreferrer">打开作品原站 ↗</a>
-    </article>
-  </div>
+  <a class="community-recommendation" href="#westlake-card">站长推荐：西湖初雪 ↑</a>
   <div class="community-catalog" data-works></div>
 </section>
 <section id="join" class="dest community" aria-labelledby="join-title">
