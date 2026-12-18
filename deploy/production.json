@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "c80d7da8708166990631100f4507dcbc70ebf827",
-  "pagesDeployment": "10b58d60-d9f7-4903-b79a-b00db5be31ec",
-  "verification": "Exact independently accepted preview f19788e2 promoted. The supplied project screenshot was resized to 768×570 and compressed directly to WebP without replacing or regenerating its content. Four responsive preview checks plus ten public live GETs across both domains passed; cover hash and author/search behavior preserved. No other scenes, Workers, D1 or DNS changed."
+  "runtimeCommit": "745c4dd3ab0c086bde5a43f3bd9722f3aad6793b",
+  "pagesDeployment": "2c29f0f7-73e1-4387-89dd-6c87daf0fee1",
+  "verification": "Exact independently accepted preview ff944071 promoted. Nine small destination cards no longer carry redundant subtitles; the large Xiangshan and Xi’an subtitles remain on desktop and mobile. The new lead line is present exactly once. Four responsive preview checks plus ten public GETs across both live domains passed, including existing author and cover assets, search and works API. No other scenes, Workers, D1 or DNS changed."
 }
