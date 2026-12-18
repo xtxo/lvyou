@@ -225,7 +225,7 @@ export function makeCourier(T,scene,blockers){
   }
   function advanceGround(rest){
     const at=performance.now();
-    groundAge+=min(.12,max(0,(at-clockAt)/1000));clockAt=at;
+    groundAge+=min(state==='rising'?.65:.12,max(0,(at-clockAt)/1000));clockAt=at;
     if(state==='ground'){
       const breath=rest?0:(1-cos(groundAge*2.0))*.5;
       pool.material.opacity=.78+.22*breath;fire.value=.06+.09*breath;return;

@@ -253,7 +253,7 @@ window.addEventListener('lvyou:xian-abort',()=>resetLight(true));
 window.addEventListener('lvyou:xian-landed',()=>{
   if (phase!=='lifting' || dock.hidden || document.hidden) return;
   phase='landed';
-  claim.hidden=false;
+  claim.textContent='收下灯笼的祝福';claim.hidden=false;
   lamp.setAttribute('aria-disabled','false');
   lamp.setAttribute('aria-label','重新点灯，再迎一盏');
   caption.textContent='再放';
