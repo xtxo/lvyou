@@ -137,7 +137,7 @@
 })();
 </script>
 <script defer fetchpriority="low" src="./assets/community-works.js"></script>
-<script defer src="./assets/destination-search.js?v=827b83bb"></script>
+<script defer src="./assets/destination-search.js?v=2f20f679a8"></script>
 <!-- Styles generated from site/assets by tools/sync_home_styles.py. Edit sources, then sync. -->
 <style data-inline="home-v1.css">
 :root {
@@ -693,6 +693,19 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
   #destinations .more-stops .card-copy h3,.era-shelf .card-copy h3{font-size:clamp(1.08rem,1.28vw,1.25rem);line-height:1.23}
 }
 </style>
+<style>
+.destination-input-box{position:relative;flex:0 1 337px;min-width:0;max-width:100%}
+.destination-input-box #destination-query{width:100%;min-width:0;min-height:44px}
+.destination-suggestions{position:absolute;top:calc(100% + 6px);left:0;z-index:16;width:100%;box-sizing:border-box;max-height:var(--available-space,350px);padding:4px;margin:0;overflow:auto;overscroll-behavior:contain;background:#102439;color:#edf5fc;border:1px solid #bed4ed5e;border-radius:12px;box-shadow:0 12px 28px #030c1caa;list-style:none}
+.destination-suggestions[hidden],.dest[hidden]{display:none}
+.destination-suggestions[data-side=above]{top:auto;bottom:calc(100% + 6px)}
+.destination-suggestions li{min-height:44px;position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 9px;border-radius:7px;line-height:1.3;box-sizing:border-box;cursor:pointer}
+.destination-suggestions li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.destination-suggestions small{color:#b5c8da;font-size:.73rem;flex:none}
+.destination-suggestions li[aria-selected=true]{background:#234257;color:#fff;box-shadow:inset 2px 0 0 var(--lime)}
+@media(hover:hover){.destination-suggestions li:hover{background:#234257;color:#fff}}
+@media(max-width:540px){.destination-input-box{flex-basis:min(225px,73%)}}
+</style>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0">
@@ -797,14 +810,14 @@ SOFTWARE.
 </section>
 <section id="destinations" class="dest" aria-labelledby="stops">
   <div class="dest-top"><h2 id="stops">今天去哪里？</h2><a href="./world/?view=map" id="map-link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 6 12 12 12h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m5-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>打开全景地图</span></a></div>
-  <div class="destination-search" id="destination-search" hidden><label for="destination-query">找景点</label><input id="destination-query" type="search" maxlength="60" placeholder="搜城市或景点" autocomplete="off"><button type="button" id="destination-clear" hidden>清除</button><p id="destination-results" role="status" aria-live="polite"></p></div>
+  <div class="destination-search" id="destination-search" hidden><label for="destination-query">找景点</label><div class="destination-input-box"><input id="destination-query" type="search" role="combobox" maxlength="60" placeholder="搜城市或景点" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="destination-suggestions" aria-expanded="false"><ul id="destination-suggestions" class="destination-suggestions" role="listbox" aria-label="城市和景点" hidden></ul></div><button type="button" id="destination-clear" hidden>清除</button><p id="destination-results" role="status" aria-live="polite"></p></div>
   <!-- Permanent pair, in screen and keyboard order. Add all new destinations to the next grid. -->
   <div class="cards pinned-stops">
-    <a href="./era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-city="北京" data-spot="香山" data-category="景点" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.7">
+    <a href="./era/?site=xiangshan" class="card xiangshan-card" data-place="xiangshan" data-search-places="香山" data-pinyin="fragrant hills" data-city="北京" data-spot="香山" data-category="景点" data-lat="39.99" data-lon="116.18" data-side=".78" data-row="-1.7">
       <img data-home-source="assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-xiangshan.webp" alt="秋山间挂着红签的许愿树，原创三维场景" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>北京西山 · 红叶许愿</p><h3>香山 · 红叶有信</h3><span>走进深秋，在树上挂一张许愿红签</span></div>
     </a>
-    <a href="./era/?site=xian" class="card" data-place="xian" data-city="西安" data-spot="永宁门" data-category="景点" data-lat="34.2506" data-lon="108.9462" data-side="-0.92" data-row="1.7">
+    <a href="./era/?site=xian" class="card" data-place="xian" data-search-places="永宁门|西安城墙" data-city="西安" data-spot="永宁门" data-category="景点" data-lat="34.2506" data-lon="108.9462" data-side="-0.92" data-row="1.7">
       <img data-home-source="assets/era-xian.webp" alt="西安永宁门夜游三维场景：护城河与灯光下的城楼" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-xian.webp" alt="西安永宁门夜游三维场景：护城河与灯光下的城楼" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>陕西西安 · 城墙夜游</p><h3>西安 · 永宁门</h3><span>过吊桥，穿瓮城，登城等长安亮灯</span></div>
     </a>
@@ -824,42 +837,42 @@ SOFTWARE.
       </a>
       <a href="https://www.xiaohongshu.com/user/profile/615b2bb400000000020207b2?xsec_token=ABZ7dYPiXichT-29xCHErLnZWwlVtGrIub4vp6rdrBUGc%3D&amp;xsec_source=pc_search" target="_blank" rel="noopener noreferrer" class="destination-author shanhe-author" aria-label="鹏哥用AI的小红书主页"><span class="editorial-mark" aria-hidden="true">鹏</span><span>鹏哥用AI</span></a>
     </article>
-    <article class="destination-entry curated-stop" id="youyuan-night-card" data-city="苏州 姑苏" data-spot="苏式园林 月洞门 游园 夜游" data-category="景点 原创园林">
+    <article class="destination-entry curated-stop" id="youyuan-night-card" data-search-places="游园·姑苏夜游|月洞门" data-city="苏州 姑苏" data-spot="苏式园林 月洞门 游园 夜游" data-category="景点 原创园林">
       <a href="https://justaboringname.github.io/youyuan/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work youyuan-night" aria-label="游玩《游园·姑苏夜游》">
         <img src="./assets/youyuan-night-cover.webp" alt="游园项目画面：月下亭台和沿水石径的暖灯" width="799" height="450" loading="lazy" decoding="async" fetchpriority="low">
         <div class="card-copy"><h3>游园·姑苏夜游</h3></div>
       </a>
       <a href="https://github.com/Justaboringname" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 Yihan Zhu 的主页"><span class="curator-avatar" aria-hidden="true">YZ<img src="https://avatars.githubusercontent.com/u/115205196?s=64&amp;v=4" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>Yihan Zhu</span></a>
     </article>
-    <article class="destination-entry curated-stop" id="shuiyue-garden-card" data-city="苏州 姑苏" data-original-title="水月间·姑苏园林" data-spot="苏式园林 水月间 镜池 月洞门 拱桥 喂鱼 煮茶" data-category="景点 原创园林">
+    <article class="destination-entry curated-stop" id="shuiyue-garden-card" data-search-places="水月间|镜池|月洞门|拱桥" data-city="苏州 姑苏" data-original-title="水月间·姑苏园林" data-spot="苏式园林 水月间 镜池 月洞门 拱桥 喂鱼 煮茶" data-category="景点 原创园林">
       <a href="https://skynet2000.github.io/shuiyue-garden/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work shuiyue-garden" aria-label="游玩《苏州 · 水月间》">
         <img src="./assets/shuiyue-garden-cover.webp" alt="水月间项目画面：满月下，灯笼映着石拱桥和池水" width="900" height="623" loading="lazy" decoding="async" fetchpriority="low">
         <div class="card-copy"><h3>苏州 · 水月间</h3></div>
       </a>
       <a href="https://x.com/skynet_tiantian" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 冻梨 dlidex 的主页"><span class="curator-avatar" aria-hidden="true">冻<img src="https://avatars.githubusercontent.com/u/16285857?s=64&amp;v=4" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>冻梨 dlidex</span></a>
     </article>
-    <article class="destination-entry curated-stop" id="wuhan-roam-card" data-city="武汉" data-spot="武汉漫游 江汉路 江汉关 黄鹤楼 长江大桥" data-category="城市游戏 城市漫游">
+    <article class="destination-entry curated-stop" id="wuhan-roam-card" data-search-places="武汉漫游|江汉路|江汉关|黄鹤楼|长江大桥" data-city="武汉" data-spot="武汉漫游 江汉路 江汉关 黄鹤楼 长江大桥" data-category="城市游戏 城市漫游">
       <a href="https://lightyearzh.github.io/slop-wuhan/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work wuhan-roam" aria-label="游玩《Slop 武汉》">
         <img src="./assets/wuhan-roam-cover.webp" alt="Slop 武汉项目画面：黄鹤楼与武汉街区" width="800" height="427" loading="lazy" decoding="async" fetchpriority="low">
         <div class="card-copy"><h3>Slop 武汉</h3></div>
       </a>
       <a href="https://github.com/LightYearZh" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 LightYearZh 的主页"><span class="curator-avatar" aria-hidden="true">LY<img src="https://avatars.githubusercontent.com/u/3345956?s=64&amp;v=4" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>LightYearZh</span></a>
     </article>
-    <article class="destination-entry curated-stop" id="mont-saint-michel-card" data-city="法国 诺曼底 勒蒙圣米歇尔" data-spot="圣米歇尔山 圣米歇尔山修道院 圣米歇尔山湾 Mont-Saint-Michel Mont Saint Michel 潮汐 国王门 Grande Rue" data-category="景点 互动电影 3D漫游">
+    <article class="destination-entry curated-stop" id="mont-saint-michel-card" data-search-city="勒蒙圣米歇尔" data-search-places="圣米歇尔山|圣米歇尔山修道院|圣米歇尔山湾|国王门|Grande Rue" data-city="法国 诺曼底 勒蒙圣米歇尔" data-spot="圣米歇尔山 圣米歇尔山修道院 圣米歇尔山湾 Mont-Saint-Michel Mont Saint Michel 潮汐 国王门 Grande Rue" data-category="景点 互动电影 3D漫游">
       <a href="https://mont-saint-michel.openai.chatgpt.site/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work mont-saint-michel" aria-label="游玩《法国圣米歇尔山》">
         <svg class="mont-design" aria-hidden="true" viewBox="0 0 320 160" preserveAspectRatio="xMidYMid slice" width="320" height="160"><defs><linearGradient id="mont-sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#172d47"/><stop offset=".78" stop-color="#8b7773"/><stop offset="1" stop-color="#bda588"/></linearGradient><linearGradient id="mont-tide" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#6a7178"/><stop offset="1" stop-color="#344553"/></linearGradient></defs><path fill="url(#mont-sky)" d="M0 0h320v160H0z"/><circle cx="239" cy="44" r="19" fill="#efd1a2" opacity=".82"/><path fill="url(#mont-tide)" d="M0 103h320v57H0z"/><path fill="#3b4651" d="M0 106c55-1 96-5 117-6s35-5 58-5c32 0 15 9 82 9 27 0 37 1 63 5-72 2-160 1-320 4z"/><path fill="#262b38" d="m101 105 13-9 16-2v-9l7-8 8 7v-7l8-8 7 6V56l8-6 7 6V42h4l5-20 5 20h4v19l8 9v8l10-5 10 10v6h12v8l14 4 15 6z"/><path fill="#d2b792" opacity=".53" d="M161 73h2v4h-2zm20-19h2v8h-2zm5 0h2v8h-2zm-6 19h2v5h-2zm9 0h2v5h-2zm-49 15h2v4h-2zm12-3h2v4h-2zm51 2h2v4h-2z"/><path fill="none" stroke="#d7bd9a" stroke-opacity=".28" stroke-linecap="round" d="M69 118c41 1 80 0 116-3m20 3c34-2 64-4 90-2M54 132c62-4 84-1 126-2m31 1c22-3 49-3 83-2M13 145c56 2 100-1 151-3m20 0c48-1 58-2 108-1"/></svg>
         <div class="card-copy"><h3>法国圣米歇尔山</h3></div>
       </a>
       <a href="https://x.com/romainhuet" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 Romain Huet 的主页"><span class="curator-avatar" aria-hidden="true">RH<img src="https://github.com/romainhuet.png?size=64" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>Romain Huet</span></a>
     </article>
-    <article class="destination-entry curated-stop" id="guilin-online-card" data-city="广西 桂林" data-original-title="Guilin Online · 网上桂林" data-spot="象鼻山 象山 王城正阳门 正阳门 解放桥 漓江" data-category="城市游戏 城市漫游">
+    <article class="destination-entry curated-stop" id="guilin-online-card" data-search-city="桂林" data-search-places="象鼻山|王城正阳门|解放桥|漓江" data-city="广西 桂林" data-original-title="Guilin Online · 网上桂林" data-spot="象鼻山 象山 王城正阳门 正阳门 解放桥 漓江" data-category="城市游戏 城市漫游">
       <a href="https://glol.rcpd.cc/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work guilin-online" aria-label="游玩《网上桂林》">
         <img src="./assets/guilin-online-cover.webp" alt="网上桂林项目画面：落日下的漓江和象鼻山，右侧旅人立于观景台" width="900" height="647" loading="lazy" decoding="async" fetchpriority="low">
         <div class="card-copy"><h3>网上桂林</h3></div>
       </a>
       <a href="https://github.com/idoknow" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="idoknow 团队主页"><span class="curator-avatar" aria-hidden="true">id<img src="https://github.com/idoknow.png?size=64" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>idoknow 团队</span></a>
     </article>
-    <a href="./era/?site=eiffel" class="card" data-place="eiffel" data-city="巴黎" data-spot="埃菲尔铁塔" data-category="景点" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
+    <a href="./era/?site=eiffel" class="card" data-place="eiffel" data-search-places="埃菲尔铁塔" data-pinyin="eiffel paris" data-city="巴黎" data-spot="埃菲尔铁塔" data-category="景点" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
       <img data-home-source="assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>法国 · 巴黎</p><h3>埃菲尔铁塔</h3></div>
     </a>
@@ -871,7 +884,7 @@ SOFTWARE.
       <img data-home-source="assets/tianmen-cover-home.webp" alt="云上天门原创三维场景，云海中的石拱与山峰" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/tianmen-cover-home.webp" alt="云上天门原创三维场景，云海中的石拱与山峰" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>山巅 · 原创体验</p><h3>云上天门</h3></div>
     </a>
-    <a href="./song/" class="card" data-place="song" data-city="开封 汴京" data-spot="虹桥 清明上河图" data-category="原创体验" data-lat="34.8" data-lon="114.35" data-side="1" data-row="1.7">
+    <a href="./song/" class="card" data-place="song" data-search-places="清明上河图|虹桥" data-city="开封 汴京" data-spot="虹桥 清明上河图" data-category="原创体验" data-lat="34.8" data-lon="114.35" data-side="1" data-row="1.7">
       <img data-home-source="assets/song-cover-home.webp" alt="汴河上的虹桥，清明上河图主题创作" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/song-cover-home.webp" alt="汴河上的虹桥，清明上河图主题创作" width="900" height="560" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>北宋 · 汴河虹桥</p><h3>清明上河图</h3></div>
     </a>
