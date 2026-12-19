@@ -680,6 +680,8 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
 .curator-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .curator-avatar img[hidden]{display:none}
 .mont-saint-michel{background:#233d50}
+#destinations .guilin-online img{object-position:66% 39%}
+.curated-stop .guilin-online .card-copy{background:linear-gradient(0deg,#100f10f2,#100f1080 29%,transparent 55%)}
 .mont-design{position:absolute;inset:0;width:100%;height:100%;display:block}
 .shuiyue-garden{background:linear-gradient(145deg,#102e3c,#356064 58%,#223d47)}
 #destinations .shuiyue-garden img{object-position:57% 18%}
@@ -850,6 +852,13 @@ SOFTWARE.
       </a>
       <a href="https://x.com/romainhuet" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 Romain Huet 的主页"><span class="curator-avatar" aria-hidden="true">RH<img src="https://github.com/romainhuet.png?size=64" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>Romain Huet</span></a>
     </article>
+    <article class="destination-entry curated-stop" id="guilin-online-card" data-city="广西 桂林" data-original-title="Guilin Online · 网上桂林" data-spot="象鼻山 象山 王城正阳门 正阳门 解放桥 漓江" data-category="城市游戏 城市漫游">
+      <a href="https://glol.rcpd.cc/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work guilin-online" aria-label="游玩《网上桂林》">
+        <img src="./assets/guilin-online-cover.webp" alt="网上桂林项目画面：落日下的漓江和象鼻山，右侧旅人立于观景台" width="900" height="647" loading="lazy" decoding="async" fetchpriority="low">
+        <div class="card-copy"><h3>网上桂林</h3></div>
+      </a>
+      <a href="https://github.com/idoknow" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="idoknow 团队主页"><span class="curator-avatar" aria-hidden="true">id<img src="https://github.com/idoknow.png?size=64" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>idoknow 团队</span></a>
+    </article>
     <a href="./era/?site=eiffel" class="card" data-place="eiffel" data-city="巴黎" data-spot="埃菲尔铁塔" data-category="景点" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
       <img data-home-source="assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>法国 · 巴黎</p><h3>埃菲尔铁塔</h3></div>
@@ -922,6 +931,6 @@ if ('IntersectionObserver' in window) {
   covers.forEach(card=>watch.observe(card));
 }else covers.forEach(attachCover);
 </script>
-<footer><div class="footer-identity"><a class="brand" href="./"><svg aria-hidden="true"><use href="#brandmark"/></svg><span>LVYOU.APP</span></a><address class="footer-contact" id="contact">联系我们 <!--email_off--><a href="mailto:ai88@dotmail.com">ai88@dotmail.com</a><!--/email_off--></address></div><details><summary>图像来源</summary><ul><li>南宁实景：<a href="https://commons.wikimedia.org/wiki/File:总部基地夜间.jpg">MspreilsCN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，非游戏截图。</li><li>圆明园实景：<a href="https://commons.wikimedia.org/wiki/File:Yuanmingyuan_Ruins_of_Dashuifa_202510.jpg">Air7538</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</li><li>地球昼夜与云层贴图：<a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，在浏览器中实时渲染。</li><li>云上天门和汴河虹桥为本站原创场景，不是实景复原。</li><li>苏州、武汉、圣米歇尔山外链作品：<a href="./assets/curated-works-notices.txt">封面来源与许可</a>；武汉地图含 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>。</li></ul></details></footer>
+<footer><div class="footer-identity"><a class="brand" href="./"><svg aria-hidden="true"><use href="#brandmark"/></svg><span>LVYOU.APP</span></a><address class="footer-contact" id="contact">联系我们 <!--email_off--><a href="mailto:ai88@dotmail.com">ai88@dotmail.com</a><!--/email_off--></address></div><details><summary>图像来源</summary><ul><li>南宁实景：<a href="https://commons.wikimedia.org/wiki/File:总部基地夜间.jpg">MspreilsCN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，非游戏截图。</li><li>圆明园实景：<a href="https://commons.wikimedia.org/wiki/File:Yuanmingyuan_Ruins_of_Dashuifa_202510.jpg">Air7538</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</li><li>地球昼夜与云层贴图：<a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，在浏览器中实时渲染。</li><li>云上天门和汴河虹桥为本站原创场景，不是实景复原。</li><li>苏州、武汉、圣米歇尔山、桂林外链作品：<a href="./assets/curated-works-notices.txt">封面来源与许可</a>；武汉地图含 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>。</li></ul></details></footer>
 </body>
 </html>

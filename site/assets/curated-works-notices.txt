@@ -76,4 +76,12 @@ https://mont-saint-michel.openai.chatgpt.site/
 https://x.com/romainhuet
 潮汐和岛影是 LVYOU.APP 绘制的示意插图，不是该项目的截图，未转载该项目视频或素材。
 
+《网上桂林（Guilin Online）》— idoknow 团队及贡献者
+https://glol.rcpd.cc/
+https://github.com/idoknow/guilinol
+封面为收录方提供的项目场景画面，缩小、转 WebP，页面按卡片尺寸取景；仅链接原作品，不转载代码、地图或模型文件。
+地图来源：© OpenStreetMap contributors（ODbL）、Overture Maps Foundation 建筑层（ODbL）、东亚建筑数据（CC BY 4.0）和 Mapzen Terrarium 高程。详细来源和贡献者名单见项目 README、LICENSE。
+https://www.openstreetmap.org/copyright
+https://docs.overturemaps.org/attribution/
+
 作者头像引用其公开 GitHub 个人资料图片，仅作身份标识，未复制图片到本站仓库。
