@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "runtimeCommit": "a3e46146753c7c4f5d9f4a0e2cab993b34adf13a",
-  "pagesDeployment": "8f69ba95-e7e2-4593-aa38-c03b72713eff",
-  "verification": "Published the independently verified preview 0fb4d3c0, with identical 151-asset manifest. Removed only the duplicate West Lake recommendation link in the homepage community section. Destination, author, search, submission, public scene assets and prior Xi’an lantern release retained. No Worker, D1 or DNS changes."
+  "runtimeCommit": "f31fc7ee53b91b49ce6f897d4827955b16141fb4",
+  "pagesDeployment": "40b6b6c8-190f-4c26-83f4-17e879b4699d",
+  "verification": "Published four curated destinations and four-column desktop homepage from independently verified preview 4f6bf490; original Shuiyue Garden cover and author, city and landmark search retained. Preview ee11b41f verified a one-line content version for destination-search.js so existing browsers and CDN edges load the new original-title search; production matches its 155-asset manifest. Production curated_works D1 migration added exactly four rows and city/category indexes, with original creator submission count unchanged. No Worker, DNS, or wish storage changes."
 }
