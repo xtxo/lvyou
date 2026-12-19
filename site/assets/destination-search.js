@@ -76,7 +76,7 @@
   const defaultIds = new Set(defaults.map(choice => choice.id));
   const defaultChoices = [...defaults, ...choices.filter(choice => !defaultIds.has(choice.id))].slice(0, 10);
 
-  let visibleChoices = [], active = -1, composing = false, selected = null, suppressFocus = false;
+  let visibleChoices = [], active = -1, composing = false, selected = null, suppressFocus = false, dismissedByOutside = false;
   function filter() {
     const query = clean(input.value);
     const needles = query.split(' ');
@@ -156,9 +156,17 @@
     input.value = choice.label;
     filter();
     close();
+    focusInputSilently();
+  }
+  function focusInputSilently() {
     suppressFocus = true;
     input.focus({preventScroll:true});
     suppressFocus = false;
+  }
+  function onOutsidePress(event) {
+    if (event.target === input || list.contains(event.target)) return;
+    dismissedByOutside = true;
+    close();
   }
   function move(by) {
     if (list.hidden) show();
@@ -175,16 +183,23 @@
     if (composing) return;
     selected = null;
     filter();
-    show();
+    // A touch/click outside can commit an in-progress IME value before focus changes.
+    if (!dismissedByOutside && document.activeElement === input) show();
   }
-  input.addEventListener('focus', () => { if (!suppressFocus) show(); });
-  input.addEventListener('click', () => { if (list.hidden) show(); });
+  input.addEventListener('focus', () => {
+    if (!suppressFocus) { dismissedByOutside = false; show(); }
+  });
+  input.addEventListener('click', () => {
+    dismissedByOutside = false;
+    if (list.hidden) show();
+  });
   input.addEventListener('compositionstart', () => { composing = true; close(); });
   input.addEventListener('compositionend', () => { composing = false; onInput(); });
   input.addEventListener('input', e => { if (!e.isComposing) onInput(); });
   input.addEventListener('search', onInput);
   input.addEventListener('keydown', e => {
     if (composing || e.isComposing || e.keyCode === 229) return;
+    if (e.key !== 'Tab' && e.key !== 'Escape') dismissedByOutside = false;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); }
     else if (e.key === 'Enter' && !list.hidden) { e.preventDefault(); if (active >= 0) choose(visibleChoices[active]); else close(); }
     else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); close(); }
@@ -192,12 +207,25 @@
   });
   list.addEventListener('mousedown', e => { if (e.target.closest('[role="option"]')) e.preventDefault(); });
   list.addEventListener('click', e => { const choice = e.target.closest('[role="option"]'); if (choice) choose(visibleChoices[Number(choice.dataset.index)]); });
-  document.addEventListener('pointerdown', e => { if (!form.contains(e.target)) close(); }, true);
-  form.addEventListener('focusout', e => { if (e.relatedTarget && !form.contains(e.relatedTarget)) close(); });
+  // The search bar stretches across the row; only the actual input and list are inside.
+  document.addEventListener('pointerdown', onOutsidePress, true);
+  document.addEventListener('click', onOutsidePress, true);
+  input.addEventListener('focusout', e => {
+    if (e.relatedTarget && !list.contains(e.relatedTarget)) {
+      dismissedByOutside = true;
+      close();
+    }
+  });
   window.addEventListener('resize', position, {passive:true});
   window.addEventListener('scroll', position, {passive:true});
   window.visualViewport?.addEventListener('resize', position, {passive:true});
-  clear.addEventListener('click', () => { input.value = ''; onInput(); input.focus({preventScroll:true}); });
+  clear.addEventListener('click', () => {
+    input.value = '';
+    selected = null;
+    filter();
+    close();
+    focusInputSilently();
+  });
   document.querySelector('.community-recommendation')?.addEventListener('click', () => { if (input.value) { input.value = ''; selected = null; filter(); close(); } });
   form.hidden = false;
 })();
