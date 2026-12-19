@@ -8,7 +8,7 @@
   const rows = [...host.querySelectorAll('.cards')];
   const clean = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().trim();
   const cards = rows.flatMap(row => [...row.children]).filter(card => card.matches('.card, .destination-entry'))
-    .map(card => ({card, terms: clean([card.dataset.city, card.dataset.spot, card.dataset.category, card.querySelector('h3')?.textContent].join(' '))}));
+    .map(card => ({card, terms: clean([card.dataset.city, card.dataset.spot, card.dataset.category, card.dataset.originalTitle, card.querySelector('h3')?.textContent].join(' '))}));
   function filter() {
     const query = clean(input.value);
     const queryTerms = query.split(/\s+/);

@@ -642,7 +642,7 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
 .pinned-stops .xiangshan-card .card-copy p{color:#ffe1a7}
 .pinned-stops .xiangshan-card .card-copy span{color:#fff1dd}
 @media(min-width:960px){
-  #destinations .more-stops{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #destinations .more-stops{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:541px){
   .pinned-stops .card-copy{padding:clamp(14px,2.1vw,30px)}
@@ -687,6 +687,11 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
 .moon-design:before,.moon-design:after{content:"";position:absolute;left:35%;right:-8%;top:55%;aspect-ratio:3.7;border:1px solid #b5c8a976;border-radius:50%;box-shadow:0 7px 0 -2px #99bcab45,0 14px 0 -4px #73978049;transform:rotate(-8deg)}
 .moon-design:after{left:48%;right:3%;top:55%;opacity:.63}
 @media(max-width:540px){.curated-stop .curated-work .card-copy{padding-bottom:46px}.curated-work .card-copy h3{font-size:.97rem;letter-spacing:0}.curator-avatar{width:19px;height:19px;flex-basis:19px}}
+</style>
+<style>
+@media(min-width:791px){
+  #destinations .more-stops .card-copy h3,.era-shelf .card-copy h3{font-size:clamp(1.08rem,1.28vw,1.25rem);line-height:1.23}
+}
 </style>
 </head>
 <body>
@@ -826,10 +831,10 @@ SOFTWARE.
       </a>
       <a href="https://github.com/Justaboringname" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 Yihan Zhu 的主页"><span class="curator-avatar" aria-hidden="true">YZ<img src="https://avatars.githubusercontent.com/u/115205196?s=64&amp;v=4" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>Yihan Zhu</span></a>
     </article>
-    <article class="destination-entry curated-stop" id="shuiyue-garden-card" data-city="苏州 姑苏" data-spot="苏式园林 水月间 镜池 月洞门 拱桥 喂鱼 煮茶" data-category="景点 原创园林">
-      <a href="https://skynet2000.github.io/shuiyue-garden/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work shuiyue-garden" aria-label="游玩《水月间·姑苏园林》">
+    <article class="destination-entry curated-stop" id="shuiyue-garden-card" data-city="苏州 姑苏" data-original-title="水月间·姑苏园林" data-spot="苏式园林 水月间 镜池 月洞门 拱桥 喂鱼 煮茶" data-category="景点 原创园林">
+      <a href="https://skynet2000.github.io/shuiyue-garden/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work shuiyue-garden" aria-label="游玩《苏州 · 水月间》">
         <span class="moon-design" aria-hidden="true"></span>
-        <div class="card-copy"><h3>水月间·姑苏园林</h3></div>
+        <div class="card-copy"><h3>苏州 · 水月间</h3></div>
       </a>
       <a href="https://x.com/skynet_tiantian" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 冻梨 dlidex 的主页"><span class="curator-avatar" aria-hidden="true">冻<img src="https://avatars.githubusercontent.com/u/16285857?s=64&amp;v=4" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>冻梨 dlidex</span></a>
     </article>
