@@ -669,6 +669,23 @@ html.lv-fly-out :is(#globe,#stage,#song-stage){animation:lv-dive .32s ease-out b
 .footer-contact{margin-top:8px;font-size:.82rem;font-style:normal;line-height:1.5}
 .footer-contact a{color:var(--white);text-decoration:underline;text-underline-offset:.18em;overflow-wrap:anywhere}
 </style>
+
+<style>
+/* External works keep their native destination link separate from creator identity. */
+#destinations .curated-work img{display:block;object-position:center}
+.curated-stop .curated-work .card-copy{padding-bottom:45px;background:linear-gradient(0deg,#051018f2,#06121b8c 38%,transparent 75%)}
+.curated-work .card-copy h3{font-size:clamp(.99rem,1.48vw,1.5rem);text-wrap:balance}
+.curated-stop .destination-author{bottom:1px}
+.curator-avatar{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:50%;background:#c8ddcc;color:#173a3c;font:700 .6rem/1 sans-serif}
+.curator-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.curator-avatar img[hidden]{display:none}
+.shuiyue-garden{background:linear-gradient(145deg,#102e3c,#356064 58%,#223d47)}
+/* LVYOU editorial motif, deliberately not represented as a screenshot of the garden. */
+.moon-design{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 74% 23%,#e7d4a7 0 6%,transparent 6.4%),radial-gradient(ellipse at 67% 110%,#97a79344 0%,transparent 64%)}
+.moon-design:before,.moon-design:after{content:"";position:absolute;left:35%;right:-8%;top:55%;aspect-ratio:3.7;border:1px solid #b5c8a976;border-radius:50%;box-shadow:0 7px 0 -2px #99bcab45,0 14px 0 -4px #73978049;transform:rotate(-8deg)}
+.moon-design:after{left:48%;right:3%;top:55%;opacity:.63}
+@media(max-width:540px){.curated-stop .curated-work .card-copy{padding-bottom:46px}.curated-work .card-copy h3{font-size:.97rem;letter-spacing:0}.curator-avatar{width:19px;height:19px;flex-basis:19px}}
+</style>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0">
@@ -800,6 +817,27 @@ SOFTWARE.
       </a>
       <a href="https://www.xiaohongshu.com/user/profile/615b2bb400000000020207b2?xsec_token=ABZ7dYPiXichT-29xCHErLnZWwlVtGrIub4vp6rdrBUGc%3D&amp;xsec_source=pc_search" target="_blank" rel="noopener noreferrer" class="destination-author shanhe-author" aria-label="鹏哥用AI的小红书主页"><span class="editorial-mark" aria-hidden="true">鹏</span><span>鹏哥用AI</span></a>
     </article>
+    <article class="destination-entry curated-stop" id="youyuan-night-card" data-city="苏州 姑苏" data-spot="苏式园林 月洞门 游园 夜游" data-category="景点 原创园林">
+      <a href="https://justaboringname.github.io/youyuan/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work youyuan-night" aria-label="游玩《游园·姑苏夜游》">
+        <img src="./assets/youyuan-night-cover.webp" alt="游园项目画面：月下亭台和沿水石径的暖灯" width="800" height="450" loading="lazy" decoding="async" fetchpriority="low">
+        <div class="card-copy"><h3>游园·姑苏夜游</h3></div>
+      </a>
+      <a href="https://github.com/Justaboringname" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 Yihan Zhu 的主页"><span class="curator-avatar" aria-hidden="true">YZ<img src="https://avatars.githubusercontent.com/u/115205196?s=64&amp;v=4" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>Yihan Zhu</span></a>
+    </article>
+    <article class="destination-entry curated-stop" id="shuiyue-garden-card" data-city="苏州 姑苏" data-spot="苏式园林 水月间 喂鱼 煮茶" data-category="景点 原创园林">
+      <a href="https://skynet2000.github.io/shuiyue-garden/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work shuiyue-garden" aria-label="游玩《水月间·姑苏园林》">
+        <span class="moon-design" aria-hidden="true"></span>
+        <div class="card-copy"><h3>水月间·姑苏园林</h3></div>
+      </a>
+      <a href="https://x.com/skynet_tiantian" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 冻梨 dlidex 的主页"><span class="curator-avatar" aria-hidden="true">冻<img src="https://avatars.githubusercontent.com/u/16285857?s=64&amp;v=4" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>冻梨 dlidex</span></a>
+    </article>
+    <article class="destination-entry curated-stop" id="wuhan-roam-card" data-city="武汉" data-spot="武汉漫游 江汉路 江汉关 黄鹤楼 长江大桥" data-category="城市游戏 城市漫游">
+      <a href="https://lightyearzh.github.io/slop-wuhan/" target="_blank" rel="noopener noreferrer" class="card westlake-card curated-work wuhan-roam" aria-label="游玩《Slop 武汉》">
+        <img src="./assets/wuhan-roam-cover.webp" alt="Slop 武汉项目画面：黄鹤楼与武汉街区" width="800" height="427" loading="lazy" decoding="async" fetchpriority="low">
+        <div class="card-copy"><h3>Slop 武汉</h3></div>
+      </a>
+      <a href="https://github.com/LightYearZh" target="_blank" rel="noopener noreferrer" class="destination-author" aria-label="作者 LightYearZh 的主页"><span class="curator-avatar" aria-hidden="true">LY<img src="https://avatars.githubusercontent.com/u/3345956?s=64&amp;v=4" width="28" height="28" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" onerror="this.hidden=true"></span><span>LightYearZh</span></a>
+    </article>
     <a href="./era/?site=eiffel" class="card" data-place="eiffel" data-city="巴黎" data-spot="埃菲尔铁塔" data-category="景点" data-lat="48.8583" data-lon="2.2945" data-side="-0.65" data-row="-3.4">
       <img data-home-source="assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"><noscript><img src="./assets/era-eiffel.webp" alt="原创三维景色：塞纳河上的耶拿桥和落日中的埃菲尔铁塔" width="960" height="540" loading="lazy" decoding="async" fetchpriority="low"></noscript>
       <div class="card-copy"><p>法国 · 巴黎</p><h3>埃菲尔铁塔</h3></div>
@@ -872,6 +910,6 @@ if ('IntersectionObserver' in window) {
   covers.forEach(card=>watch.observe(card));
 }else covers.forEach(attachCover);
 </script>
-<footer><div class="footer-identity"><a class="brand" href="./"><svg aria-hidden="true"><use href="#brandmark"/></svg><span>LVYOU.APP</span></a><address class="footer-contact" id="contact">联系我们 <!--email_off--><a href="mailto:ai88@dotmail.com">ai88@dotmail.com</a><!--/email_off--></address></div><details><summary>图像来源</summary><ul><li>南宁实景：<a href="https://commons.wikimedia.org/wiki/File:总部基地夜间.jpg">MspreilsCN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，非游戏截图。</li><li>圆明园实景：<a href="https://commons.wikimedia.org/wiki/File:Yuanmingyuan_Ruins_of_Dashuifa_202510.jpg">Air7538</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</li><li>地球昼夜与云层贴图：<a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，在浏览器中实时渲染。</li><li>云上天门和汴河虹桥为本站原创场景，不是实景复原。</li></ul></details></footer>
+<footer><div class="footer-identity"><a class="brand" href="./"><svg aria-hidden="true"><use href="#brandmark"/></svg><span>LVYOU.APP</span></a><address class="footer-contact" id="contact">联系我们 <!--email_off--><a href="mailto:ai88@dotmail.com">ai88@dotmail.com</a><!--/email_off--></address></div><details><summary>图像来源</summary><ul><li>南宁实景：<a href="https://commons.wikimedia.org/wiki/File:总部基地夜间.jpg">MspreilsCN</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，非游戏截图。</li><li>圆明园实景：<a href="https://commons.wikimedia.org/wiki/File:Yuanmingyuan_Ruins_of_Dashuifa_202510.jpg">Air7538</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。</li><li>地球昼夜与云层贴图：<a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，在浏览器中实时渲染。</li><li>云上天门和汴河虹桥为本站原创场景，不是实景复原。</li><li>苏州、武汉外链作品：<a href="./assets/curated-works-notices.txt">封面来源与许可</a>；武汉地图含 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>。</li></ul></details></footer>
 </body>
 </html>
