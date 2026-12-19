@@ -23,6 +23,9 @@ with tempfile.TemporaryDirectory() as tmp:
         db.commit()
     with closing(sqlite3.connect(path)) as db:
         assert [x[0] for x in db.execute("SELECT id FROM curated_works ORDER BY display_order")] == expected
+        stored_cover = db.execute("SELECT cover_path FROM curated_works WHERE id='shuiyue-garden'").fetchone()
+        assert stored_cover == ("/assets/shuiyue-garden-cover.webp",)
+        assert (root.parent.parent / ("site" + stored_cover[0])).is_file()
         assert db.execute("SELECT id FROM works").fetchall() == [("intake-sentinel",)]
         assert db.execute("""SELECT city, original_title, display_title FROM curated_works
                              WHERE id='shuiyue-garden'""").fetchone() == ("苏州", "水月间·姑苏园林", "苏州 · 水月间")

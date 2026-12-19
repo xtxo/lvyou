@@ -32,7 +32,7 @@ SOFTWARE.
 
 《水月间·姑苏园林》— 冻梨 dlidex
 https://skynet2000.github.io/shuiyue-garden/
-月相和水纹为 LVYOU.APP 绘制的抽象封面，不是该项目的截图；未转载其建模或画面。
+封面为收录方提供的项目画面，裁去页面控制按钮、缩小并转为 WebP；原作品署名和链接如上。
 
 《Slop 武汉》— LightYearZh（改编自 Mr.doob 的 Slop New York）
 https://lightyearzh.github.io/slop-wuhan/
