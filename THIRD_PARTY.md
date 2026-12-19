@@ -8,4 +8,4 @@
 
 第三方素材继续按各自原有许可使用，不因在此仓库展示而改用统一许可。
 
-外链选介《游园·姑苏夜游》《水月间·姑苏园林》《Slop 武汉》的封面、署名及数据来源见[完整说明](site/assets/curated-works-notices.txt)。
+外链选介《游园·姑苏夜游》《水月间·姑苏园林》《Slop 武汉》《法国圣米歇尔山》的封面、署名及数据来源见[完整说明](site/assets/curated-works-notices.txt)。
